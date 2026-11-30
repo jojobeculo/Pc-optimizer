@@ -170,3 +170,27 @@ public sealed class MinWidthToVisibilityConverter : IValueConverter
         value is double w && double.TryParse(p?.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var min) && w >= min ? Visibility.Visible : Visibility.Collapsed;
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => Binding.DoNothing;
 }
+
+/// <summary>
+/// Page view-model → its view, built once and then reused: going back to a page is instant (no XAML parsing again)
+/// and keeps its scroll position. Texts ({i:Loc}) and colours (DynamicResource) stay live, so language and theme
+/// changes still apply to cached pages.
+/// </summary>
+public sealed class ViewCacheConverter : IValueConverter
+{
+    private readonly Dictionary<object, FrameworkElement> _views = new(ReferenceEqualityComparer.Instance);
+
+    public object? Convert(object? value, Type t, object p, CultureInfo c)
+    {
+        if (value == null) return null;
+        if (_views.TryGetValue(value, out var cached)) return cached;
+        if (Application.Current?.MainWindow?.TryFindResource(new DataTemplateKey(value.GetType())) is not DataTemplate template
+            || template.LoadContent() is not FrameworkElement view)
+            return value; // no template: let WPF resolve it as before
+        view.DataContext = value;
+        _views[value] = view;
+        return view;
+    }
+
+    public object ConvertBack(object value, Type t, object p, CultureInfo c) => Binding.DoNothing;
+}

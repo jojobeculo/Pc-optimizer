@@ -12,7 +12,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="Bd" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1.5"
-                                CornerRadius="{StaticResource Radius.Card}" Padding="20,18">
+                                CornerRadius="18" Padding="22,20">
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -21,8 +21,9 @@
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Ink}"/>
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Card}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
                         </ControlTemplate.Triggers>
@@ -33,7 +34,7 @@
         <DataTemplate x:Key="StepSegment">
             <StackPanel Margin="0,0,6,0">
                 <Border Height="6" CornerRadius="3" Background="{DynamicResource Brush.Inset}" ClipToBounds="True">
-                    <Border CornerRadius="3" Background="{DynamicResource Brush.Accent}" i:Motion.Fraction="{Binding Fraction}"/>
+                    <Border CornerRadius="3" Background="{DynamicResource Brush.AccentGradient}" i:Motion.Fraction="{Binding Fraction}"/>
                 </Border>
                 <TextBlock x:Name="Label" Text="{Binding Title}" Style="{StaticResource Text.Caption}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
@@ -58,7 +59,7 @@
                 <RadioButton Style="{StaticResource LevelCard}" GroupName="level" Command="{Binding PrepareCommand}" CommandParameter="Balanced"
                              IsChecked="{Binding SelectedProfile, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=Balanced}" i:Motion.Enter="0">
                     <StackPanel>
-                        <i:Icon Glyph="{StaticResource Icon.Shield}" Width="22" Height="22" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Left"/>
+                        <Border Width="38" Height="38" CornerRadius="11" Background="#22B35E" HorizontalAlignment="Left"><i:Icon Glyph="{StaticResource Icon.Shield}" Width="20" Height="20" StrokeWidth="2.1" Foreground="#FFFFFF"/></Border>
                         <TextBlock Text="{i:Loc profile.Balanced}" Style="{StaticResource Text.CardTitle}" FontSize="17" Margin="0,10,0,4"/>
                         <TextBlock Text="{i:Loc profile.Balanced.desc}" Style="{StaticResource Text.Muted}" MinHeight="54"/>
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,10,0,0">
@@ -69,7 +70,7 @@
                 <RadioButton Style="{StaticResource LevelCard}" GroupName="level" Command="{Binding PrepareCommand}" CommandParameter="Performance"
                              IsChecked="{Binding SelectedProfile, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=Performance}" i:Motion.Enter="1">
                     <StackPanel>
-                        <i:Icon Glyph="{StaticResource Icon.Gauge}" Width="22" Height="22" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Left"/>
+                        <Border Width="38" Height="38" CornerRadius="11" Background="#2F7BF6" HorizontalAlignment="Left"><i:Icon Glyph="{StaticResource Icon.Gauge}" Width="20" Height="20" StrokeWidth="2.1" Foreground="#FFFFFF"/></Border>
                         <TextBlock Text="{i:Loc profile.Performance}" Style="{StaticResource Text.CardTitle}" FontSize="17" Margin="0,10,0,4"/>
                         <TextBlock Text="{i:Loc profile.Performance.desc}" Style="{StaticResource Text.Muted}" MinHeight="54"/>
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,10,0,0">
@@ -80,7 +81,7 @@
                 <RadioButton Style="{StaticResource LevelCard}" GroupName="level" Command="{Binding PrepareCommand}" CommandParameter="Maximum"
                              IsChecked="{Binding SelectedProfile, Mode=OneWay, Converter={StaticResource Eq}, ConverterParameter=Maximum}" i:Motion.Enter="2">
                     <StackPanel>
-                        <i:Icon Glyph="{StaticResource Icon.Rocket}" Width="22" Height="22" Foreground="{DynamicResource Brush.Warning}" HorizontalAlignment="Left"/>
+                        <Border Width="38" Height="38" CornerRadius="11" Background="#FF6B2C" HorizontalAlignment="Left"><i:Icon Glyph="{StaticResource Icon.Rocket}" Width="20" Height="20" StrokeWidth="2.1" Foreground="#FFFFFF"/></Border>
                         <TextBlock Text="{i:Loc profile.Maximum}" Style="{StaticResource Text.CardTitle}" FontSize="17" Margin="0,10,0,4"/>
                         <TextBlock Text="{i:Loc profile.Maximum.desc}" Style="{StaticResource Text.Muted}" MinHeight="54"/>
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,10,0,0">
@@ -96,7 +97,7 @@
                             <Border DockPanel.Dock="Right" Background="{DynamicResource Brush.DangerSoft}" CornerRadius="9" Padding="8,2" VerticalAlignment="Center">
                                 <TextBlock Text="{i:Loc opt.extreme.badge}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Brush.Danger}" FontWeight="SemiBold"/>
                             </Border>
-                            <i:Icon Glyph="{StaticResource Icon.Power}" Width="22" Height="22" Foreground="{DynamicResource Brush.Danger}" HorizontalAlignment="Left"/>
+                            <Border Width="38" Height="38" CornerRadius="11" Background="#FF3D7F" HorizontalAlignment="Left"><i:Icon Glyph="{StaticResource Icon.Power}" Width="20" Height="20" StrokeWidth="2.1" Foreground="#FFFFFF"/></Border>
                         </DockPanel>
                         <TextBlock Text="{i:Loc profile.Extreme}" Style="{StaticResource Text.CardTitle}" FontSize="17" Margin="0,10,0,4"/>
                         <TextBlock Text="{i:Loc profile.Extreme.card}" Style="{StaticResource Text.Muted}" MinHeight="54"/>

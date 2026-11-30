@@ -22,6 +22,7 @@
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DetectiveViewModel}"><v:DetectiveView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:Cities2ViewModel}"><v:Cities2View/></DataTemplate>
+        <i:ViewCacheConverter x:Key="ViewCache"/>
     </Window.Resources>
 
     <Grid>
@@ -145,7 +146,7 @@
                 </DockPanel>
             </Border>
 
-            <i:TransitionContentControl Grid.Row="1" Content="{Binding CurrentPage}" Focusable="False"/>
+            <i:TransitionContentControl Grid.Row="1" Content="{Binding CurrentPage, Converter={StaticResource ViewCache}}" Focusable="False"/>
 
             <!-- Activity bar: always says what is running (indeterminate when the duration is unknown) -->
             <Border Grid.Row="2" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="40,12"
