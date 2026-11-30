@@ -1,4 +1,4 @@
-# Rapport de tests — FrameCore 2.1.0
+# Rapport de tests — FrameCore 2.2.0
 
 Deux environnements :
 
@@ -41,7 +41,7 @@ publiés comme artefacts de chaque exécution.
 | `CombinedStressTests` | Stress combiné du benchmark complet : arrêt immédiat au seuil thermique, durée limitée sans capteurs, erreurs de calcul = instable |
 | `DefenderHandlerTests` | Niveau Extrême : plafond des analyses planifiées et exclusion des dossiers de jeux appliqués puis restaurés exactement (Defender simulé), « 0 = aucune limite » (constaté sur Windows réel), rien de deviné sans droits, non applicable si Defender n'est pas l'antivirus |
 | `DetectiveTests` | Enquête : attribution de la latence au bon pilote, calcul des réveils par processus, classement des processus (connus, inconnus, suspects, services Windows) et actions par niveau (protégés jamais touchés), causes des écrans bleus, constats réseau et note de bufferbloat, motifs de saccades et limite d'images, comparaison avec l'état de départ, vérifications matérielles |
-| `LongTermRestoreTests` | Restauration des mois plus tard : listes figées des actions des versions 2.0.0 et 2.1.0, toujours acceptées par le processus élevé pour la restauration ; action retirée restaurable mais jamais applicable ; journal vieux de 7 mois rechargé et restauré sans catalogue |
+| `LongTermRestoreTests` | Restauration des mois plus tard : listes figées des actions des versions 2.0.0, 2.1.0 et 2.2.0, toujours acceptées par le processus élevé pour la restauration ; action retirée restaurable mais jamais applicable ; journal vieux de 7 mois rechargé et restauré sans catalogue |
 | `CpuOcGuideTests` | Guide d'overclocking CPU : famille reconnue (jamais devinée ; rien pour portable/VM), 3 niveaux par famille, chaque réglage situé dans le BIOS des 4 marques en FR/EN, aucune tension dangereuse |
 | `LocalizationConcurrencyTests` | Traductions chargées et lues depuis 64 tâches parallèles sans erreur (défaut réel de concurrence trouvé sur Windows en CI, corrigé) |
 | `CpuProcedureTests` | Procédure pas à pas affichée pour un Ryzen de bureau (paliers, retour aux réglages d'usine) ; aucune procédure inventée pour un processeur non identifié ou une machine virtuelle |

@@ -8,14 +8,6 @@
     "Action": "{\u0022type\u0022:\u0022bcdRemove\u0022,\u0022name\u0022:\u0022useplatformclock\u0022,\u0022delete\u0022:false}"
   },
   {
-    "TweakId": "cities2.defender.exclude",
-    "Action": "{\u0022type\u0022:\u0022handler\u0022,\u0022name\u0022:\u0022defender.cities2Folders\u0022,\u0022delete\u0022:false}"
-  },
-  {
-    "TweakId": "cities2.pagefile",
-    "Action": "{\u0022type\u0022:\u0022handler\u0022,\u0022name\u0022:\u0022storage.pagefile.large\u0022,\u0022delete\u0022:false}"
-  },
-  {
     "TweakId": "cleanup.temp.system",
     "Action": "{\u0022type\u0022:\u0022handler\u0022,\u0022name\u0022:\u0022cleanup.temp.system\u0022,\u0022delete\u0022:false}"
   },

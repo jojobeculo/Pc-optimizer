@@ -1,4 +1,4 @@
-# Vérification des exigences — FrameCore 2.1.0
+# Vérification des exigences — FrameCore 2.2.0
 
 Contrôle point par point des deux cahiers des charges, dans le dépôt (code, câblage dans l'interface, tests) et sur un
 vrai Windows (machine virtuelle jetable de CI, en administrateur **et** en utilisateur standard).
