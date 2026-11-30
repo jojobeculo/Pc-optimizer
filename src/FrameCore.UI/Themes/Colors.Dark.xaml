@@ -60,6 +60,13 @@
     <SolidColorBrush x:Key="Brush.CardGradient" Color="#201D1A"/>
     <SolidColorBrush x:Key="Brush.NavActive" Color="#2A2622"/>
     <SolidColorBrush x:Key="Brush.TitleGradient" Color="#F5F2ED"/>
+    <SolidColorBrush x:Key="Brush.Red" Color="#FF6B6B"/>
+    <SolidColorBrush x:Key="Brush.OrangeFill" Color="#33FF7A3D"/>
+    <SolidColorBrush x:Key="Brush.BlueFill" Color="#334D94FF"/>
+    <SolidColorBrush x:Key="Brush.PurpleFill" Color="#33A57BFF"/>
+    <SolidColorBrush x:Key="Brush.GreenFill" Color="#333DDC84"/>
+    <SolidColorBrush x:Key="Brush.YellowFill" Color="#33FFC93C"/>
+    <SolidColorBrush x:Key="Brush.PinkFill" Color="#33FF5C93"/>
     <!-- Cards: a hairline that is a touch darker at the bottom, like paper resting on wood -->
     <LinearGradientBrush x:Key="Brush.CardEdge" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#332E28" Offset="0"/><GradientStop Color="#28241F" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="Brush.HeroGradient" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#27231E" Offset="0"/><GradientStop Color="#201C19" Offset="1"/></LinearGradientBrush>

@@ -63,9 +63,9 @@ public static class Cs2Health
         if (f.DriverAgeDays is { } age)
             Add("driver", age <= 180 ? "ok" : "warn", T("driver.value", age), "nav:drivers");
         if (f.Mods > 0 || f.Exceptions > 0)
-            Add("errors", f.Exceptions == 0 ? "ok" : f.Exceptions > 100 ? "bad" : "warn", T("errors.value", f.Exceptions), "mods");
+            Add("errors", f.Exceptions == 0 ? "ok" : f.Exceptions > 100 ? "bad" : "warn", T("errors.value", f.Exceptions));
         if (f.Mods > 0)
-            Add("mods", f.Mods >= 150 ? "warn" : "ok", T("mods.value", f.Mods), "mods");
+            Add("mods", f.Mods >= 150 ? "warn" : "ok", T("mods.value", f.Mods));
         return c.OrderBy(x => x.Status == "bad" ? 0 : x.Status == "warn" ? 1 : 2).ToList();
     }
 

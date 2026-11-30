@@ -171,6 +171,8 @@ public static class UiTour
                         RamUsedPercent = 91 + rnd.NextDouble() * 6, PageReadsPerSec = 250 + rnd.NextDouble() * 1400 * (i % 9 == 0 ? 2.5 : 1), CpuMaxCore = 78 + rnd.NextDouble() * 18,
                         CpuTotal = 38 + rnd.NextDouble() * 10, GpuUtil = 52 + rnd.NextDouble() * 20, VramUsedGb = 6.9 + rnd.NextDouble() * 0.8, CommitGb = 21 + rnd.NextDouble() * 2,
                     });
+                session.FpsPerSecond = Enumerable.Range(0, 60).Select(i => Math.Round(15.5 + 3 * Math.Sin(i / 4.0) + rnd.NextDouble() * 2 - (i % 9 == 0 ? 9 : 0), 1)).ToList();
+                session.Stutters = 23; session.StuttersDuringPaging = 78;
                 session.Bottlenecks = FrameCore.BenchmarkManager.Cities2.Cs2SessionAnalyzer.Analyze(session);
                 cs.ShowSession(session);
                 pages.Add(await Visit(shell, window, dir, "flow-cities2-demo", () => { }, scrollShots: 7));

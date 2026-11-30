@@ -76,6 +76,11 @@ public sealed class LevelToBrushConverter : IValueConverter
             _ => "Neutral",
         };
         var soft = p is string ps && ps == "soft";
+        if (p is string pv && pv == "vivid")
+        {
+            var key = level switch { "Success" => "Brush.Green", "Warning" => "Brush.Yellow", "Danger" => "Brush.Red", "Info" => "Brush.Blue", "Accent" => "Brush.Orange", _ => "Brush.TextFaint" };
+            return Application.Current.TryFindResource(key) ?? Brushes.Gray;
+        }
         if (level == "Accent" && soft) return Application.Current.TryFindResource("Brush.AccentSoft") ?? Brushes.Transparent;
         return Application.Current.TryFindResource("Brush." + level + (soft ? "Soft" : "")) ?? Brushes.Gray;
     }

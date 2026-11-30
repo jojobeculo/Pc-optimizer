@@ -80,7 +80,7 @@
                         <TextBlock Text="{Binding Shell.Cities2.HealthSummary}" Style="{StaticResource Text.Muted}"/>
                     </StackPanel>
                     <Grid Grid.Column="2" Width="64" Height="64" Margin="0,0,18,0" VerticalAlignment="Center">
-                        <i:GaugeRing Value="{Binding Shell.Cities2.HealthFraction}" Thickness="7" Track="{DynamicResource Brush.Inset}" Fill="{Binding Shell.Cities2.HealthKey, Converter={StaticResource LevelBrush}}"/>
+                        <i:GaugeRing Value="{Binding Shell.Cities2.HealthFraction}" Thickness="7" Track="{DynamicResource Brush.Inset}" Fill="{Binding Shell.Cities2.HealthKey, Converter={StaticResource LevelBrush}, ConverterParameter=vivid}"/>
                         <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="18" i:Motion.CountTo="{Binding Shell.Cities2.HealthScore}" i:Motion.CountFormat="0"/>
                     </Grid>
                     <StackPanel Grid.Column="3" VerticalAlignment="Center">
@@ -112,7 +112,7 @@
                             </StackPanel>
                         </DockPanel>
                         <TextBlock Text="{Binding CpuDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
-                        <i:SparkChart Values="{Binding CpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart1}" Fill="{DynamicResource Brush.OrangeSoft}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
+                        <i:SparkChart Values="{Binding CpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart1}" Fill="{DynamicResource Brush.OrangeFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                         <WrapPanel Margin="0,8,0,0">
                             <TextBlock Text="{Binding CpuTemp}" Style="{StaticResource Text.Muted}" Margin="0,0,14,0"/>
                             <TextBlock Text="{Binding CpuClock}" Style="{StaticResource Text.Muted}"/>
@@ -129,7 +129,7 @@
                             </StackPanel>
                         </DockPanel>
                         <TextBlock Text="{Binding GpuDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
-                        <i:SparkChart Values="{Binding GpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart2}" Fill="{DynamicResource Brush.BlueSoft}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
+                        <i:SparkChart Values="{Binding GpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart2}" Fill="{DynamicResource Brush.BlueFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                         <WrapPanel Margin="0,8,0,0">
                             <TextBlock Text="{Binding GpuTemp}" Style="{StaticResource Text.Muted}" Margin="0,0,14,0"/>
                             <TextBlock Text="{Binding GpuVram}" Style="{StaticResource Text.Muted}"/>
@@ -146,7 +146,7 @@
                             </StackPanel>
                         </DockPanel>
                         <TextBlock Text="{Binding RamDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
-                        <i:SparkChart Values="{Binding RamHistory}" Height="54" Stroke="{DynamicResource Brush.Chart3}" Fill="{DynamicResource Brush.PurpleSoft}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
+                        <i:SparkChart Values="{Binding RamHistory}" Height="54" Stroke="{DynamicResource Brush.Chart3}" Fill="{DynamicResource Brush.PurpleFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="7">
