@@ -18,6 +18,20 @@ Animations : les cartes apparaissent l'une après l'autre (fondu + légère mont
 anneaux et les chiffres s'animent jusqu'à leur valeur, les boutons se compriment au clic ; tout est coupé si Windows
 désactive les animations.
 
+## Évolutions 2.3
+
+- **Actions principales et choix sélectionnés** : pilule en dégradé chaud #CC4A0A → #D6336C (texte blanc, contraste ≥ 4,6:1) avec
+  une lueur orange floue derrière ; au survol le bouton grossit de 3 % et le dégradé coule doucement, à la pression il se
+  comprime. Le choix sélectionné d'un groupe (segments, niveaux d'optimisation) prend le même dégradé et grossit de 4 %. Plus
+  aucun contour noir.
+- **Une couleur par composant**, partout (`Infrastructure/Palette.cs`) : processeur #FF6B2C, carte graphique #2F7BF6,
+  mémoire #8B5CF6, stockage #12A89A, système #F5A300, réseau #0EA5E9. Les valeurs restent écrites en couleur de texte (contraste).
+- **Échelle de température** (`TempScale`) : bleu 30 °C → vert 50 → jaune 68 → orange 80 → rouge 90 → violet 98, avec des
+  seuils de niveau propres au processeur et à la carte graphique ; courbes en dégradé vertical.
+- **Lecture progressive** : l'essentiel d'abord (cartes), le détail derrière « Qu'est-ce que c'est ? » ou « Voir les N mesures ».
+- **Graphiques au survol** : repère vertical, point et info-bulle (valeur, « il y a 12 s » en direct, « à 12 s » pour une mesure).
+- **Réduire les animations** (Paramètres) coupe les animations de FrameCore en plus du réglage de Windows.
+
 ## Jetons (`src/FrameCore.UI/Themes`)
 
 | Fichier | Contenu |

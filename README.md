@@ -7,7 +7,7 @@ explique ce qui limite ses performances et propose des optimisations adaptées *
 son mécanisme, son impact attendu, son niveau de preuve, ses risques et sa méthode de restauration. Chaque
 modification est enregistrée avec la valeur exacte d'origine et peut être annulée individuellement ou en bloc.
 
-> **État du projet — version 2.0.** Le moteur (catalogue, transactions, vérification, statistiques, estimation) est couvert
+> **État du projet — version 2.3.** Le moteur (catalogue, transactions, vérification, statistiques, estimation) est couvert
 > par des tests automatisés, et l'application est testée sur un vrai Windows (machine virtuelle jetable de CI) : chaque
 > optimisation y est appliquée puis restaurée à l'identique, chaque écran est visité et capturé, et les parcours
 > utilisateur (benchmark, optimisation mesurée, mode Pro, démarrage, restauration) y sont exécutés, en administrateur et en
@@ -22,6 +22,8 @@ modification est enregistrée avec la valeur exacte d'origine et peut être annu
 | Tableau de bord | Diagnostic hiérarchisé, jauge factuelle des réglages actifs, actions rapides, alerte d'opération interrompue |
 | Optimisation | 4 niveaux (Équilibré, Performances, Performance maximale, Extrême pour un PC dédié au jeu, avec avertissement), plan propre au PC avant application, mesure avant/après, progression réelle par étapes, vérification et réparation automatiques |
 | Jeux & FPS | 91 jeux : FPS estimés avant/après avec plage, limitation, confiance et origine du chiffre ; 3 jeux mis en avant ; explorateur ; calibration par vos mesures réelles |
+| Santé du PC (2.3) | Classe et forme du PC par composant, journal des problèmes (plantages, écrans bleus, gels, mémoire épuisée) avec cause et solution, santé et usure des SSD avec port PCIe, contrôle de sécurité léger, conseils d'amélioration classés, rapport PDF illustré |
+| Overlay (2.3) | Panneau toujours visible (Ctrl + Alt + O) : FPS, 1 % low, charges, températures colorées, fréquences, VRAM, RAM, ventilateurs… au choix, position/taille/opacité réglables |
 | Benchmark | Benchmark rapide (≈ 5 min ou 1 min 30), comparaison statistique partageable (HTML), laboratoire (CPU, RAM, GPU/VRAM, stockage, réactivité, calcul type IA, latence réseau, stress combiné), capture en jeu (ETW, PresentMon, CSV) |
 | Matériel | Détection complète avec **fiabilité de chaque donnée**, mesures en direct, procédure guidée XMP/EXPO |
 | Pilotes & BIOS | Inventaire, signataires, Windows Update, sources officielles, historique des versions ; BIOS : informations et liens officiels, jamais de flash |

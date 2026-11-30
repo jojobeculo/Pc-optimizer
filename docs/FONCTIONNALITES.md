@@ -1,4 +1,4 @@
-# État des fonctionnalités — FrameCore 2.0
+# État des fonctionnalités — FrameCore 2.3
 
 Légende : **Testée** = vérifiée automatiquement (tests unitaires et/ou exécution réelle sous Windows en CI) ·
 **Partielle** = une partie vérifiée, une partie dépend d'un matériel absent · **Non testable ici** = code écrit d'après la
@@ -57,6 +57,23 @@ AMD EPYC, 16 Go, pilote d'affichage de base Microsoft (pas de GPU), droits admin
 | Analyse des saccades et limite d'images conseillée | Testée (logique) | motifs périodique / démarrage / aléatoire couverts par des tests |
 | Mise à l'échelle DPI et redimensionnement | Testée | pages principales rendues à 1366×768 / 125 % et 1920×1080 / 150 % : aucun contenu coupé (contrôle automatique) |
 | Accessibilité : focus visible, noms accessibles, tailles, clavier | Testée | audit automatique pendant la visite + contrastes calculés (WCAG AA) |
+
+## Nouveautés 2.3
+
+| Fonctionnalité | État | Comment c'est vérifié |
+|---|---|---|
+| Test GPU du benchmark : envoi par lots (la carte n'attend plus les vérifications du processeur entre deux passes) | Non testable ici | pas de GPU sur la VM ; en 2.2 la carte restait vers 40–50 % de charge (vérifications du résultat sur le processeur après chaque passe), en 2.3 seules la première et la dernière passe sont vérifiées. Mesures GPU versionnées : jamais comparées à celles de la 2.2 |
+| Lecture des résultats : couleur par composant, unités expliquées (« points/s », « µs »…), sens « plus haut / plus bas = mieux », détails repliés, légende des barres, explication de chaque onglet et du Laboratoire | Testée (affichage) | captures de la visite automatique |
+| Températures pendant le benchmark : en direct, puis maximum / moyenne colorés et courbes seconde par seconde (bleu → violet) | Partielle | affichage testé ; aucun capteur sur la VM |
+| Graphiques au survol (valeur + « il y a 12 s » ou « à 12 s ») | Testée (affichage) | — |
+| Overlay en jeu (Ctrl + Alt + O) : 24 valeurs au choix, position, taille, opacité, disposition, couleurs de température, alerte de chauffe | Partielle | fenêtre, mise en page et image testées sur la VM ; FPS en direct (trace ETW persistante dans le processus élevé) non testable sans jeu ; invisible en plein écran exclusif (limite de Windows) |
+| Santé du PC — Bilan : classe (rang parmi les modèles de la base) et forme (100 moins chaque problème vérifié) | Testée (VM) | composants non répertoriés de la VM → classe « non évaluée » |
+| Santé du PC — Problèmes : écrans bleus, arrêts brutaux, WHEA, plantages du pilote graphique, programmes plantés ou figés, mémoire épuisée, erreurs de disque, ralentissements relevés par FrameCore, avec cause probable et solution | Partielle | lecture des journaux réelle sur la VM ; causes = règles écrites d'après les codes documentés |
+| Santé du PC — Stockage : usure, données écrites, durée de vie estimée, réserve de secours, température, erreurs, liaison PCIe NVMe, vitesse mesurée | Partielle | VM sans SSD NVMe physique ni SMART |
+| Santé du PC — Sécurité (contrôle léger, pas un antivirus) : protection, pare-feu, UAC, fichier hosts, proxy, programmes suspects / indésirables / inutiles | Testée (VM) | rien n'est supprimé ; VirusTotal ouvert avec l'empreinte du fichier seulement |
+| Santé du PC — Améliorer : conseils classés à partir des mesures (réglages gratuits d'abord) | Testée (VM) | — |
+| Rapport PDF illustré (Edge sans interface) | Testée | PDF produit sur la VM pendant la visite |
+| Boutons principaux et choix en dégradé lumineux, option « Réduire les animations » | Testée (affichage) | — |
 
 ## Réglages expérimentaux
 

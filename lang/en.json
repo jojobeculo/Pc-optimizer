@@ -2077,6 +2077,8 @@
  "quick.dir.lower": "Lower is better",
  "quick.done": "Quick benchmark finished and saved.",
  "quick.driverChanged": "graphics driver changed ({0} → {1})",
+ "quick.health.button": "See my PC's score",
+ "quick.health.text": "This benchmark also scores your PC: its class among known models and its condition (heat, throttling, links, errors).",
  "quick.higherBetter": "higher is better",
  "quick.history": "History",
  "quick.history.detail": "{0} metrics · {1} min · {2} active optimisation(s)",

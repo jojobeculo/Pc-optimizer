@@ -203,6 +203,15 @@
                 </StackPanel>
             </Border>
 
+            <!-- Link to the scores computed from this benchmark -->
+            <Border Style="{StaticResource Banner}" Background="{DynamicResource Brush.AccentSoft}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.SmallPrimary}" Content="{i:Loc quick.health.button}" Command="{Binding OpenHealthCommand}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Shield}" Width="18" Height="18" Foreground="{DynamicResource Brush.AccentText}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{i:Loc quick.health.text}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+
             <!-- 2. Temperatures and throttling -->
             <Border Style="{StaticResource Card}">
                 <StackPanel>

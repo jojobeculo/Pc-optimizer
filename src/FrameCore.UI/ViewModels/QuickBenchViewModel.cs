@@ -418,6 +418,9 @@ public sealed partial class QuickBenchViewModel : ObservableObject
 
     [RelayCommand] private void Cancel() => _cts?.Cancel();
 
+    /// <summary>From the results to the PC health page (class and condition scores use the latest benchmark).</summary>
+    [RelayCommand] private void OpenHealth() => _shell.Navigate("health");
+
     /// <summary>Lets the automated UI tour run the benchmark through the same code path as the Start button.</summary>
     public Task RunFromTourAsync() => Start();
 

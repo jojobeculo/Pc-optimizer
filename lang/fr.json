@@ -2077,6 +2077,8 @@
  "quick.dir.lower": "Plus c'est bas, mieux c'est",
  "quick.done": "Benchmark rapide terminé et enregistré.",
  "quick.driverChanged": "pilote graphique changé ({0} → {1})",
+ "quick.health.button": "Voir la note de mon PC",
+ "quick.health.text": "Ce benchmark sert aussi à noter votre PC : sa classe parmi les modèles connus et sa forme (chauffe, bridage, liaisons, erreurs).",
  "quick.higherBetter": "plus haut = mieux",
  "quick.history": "Historique",
  "quick.history.detail": "{0} mesures · {1} min · {2} optimisation(s) active(s)",
