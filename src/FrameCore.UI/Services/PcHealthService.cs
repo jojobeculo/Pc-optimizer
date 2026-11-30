@@ -209,8 +209,9 @@ public static class PcHealthService
         foreach (var c in s.Components) c.Health = Math.Clamp(100 - c.Checks.Sum(x => x.Ok ? 0 : x.Penalty), 0, 100);
         // Class of the PC: graphics card and processor weigh the most for games.
         var weights = new (ComponentScore c, double w)[] { (gpu, 0.45), (cpu, 0.30), (mem, 0.15), (sto, 0.10) };
+        // Without the graphics card and the processor in the table, a class built on memory and storage alone would mislead.
         var known = weights.Where(x => x.c.Rank != null).ToList();
-        s.Power = known.Count == 0 ? null : (int)Math.Round(known.Sum(x => x.c.Rank!.Value * x.w) / known.Sum(x => x.w));
+        s.Power = gpu.Rank == null || cpu.Rank == null ? null : (int)Math.Round(known.Sum(x => x.c.Rank!.Value * x.w) / known.Sum(x => x.w));
         s.Health = (int)Math.Round(s.Components.Average(c => c.Health) * 0.6 + s.Components.Min(c => c.Health) * 0.4);
         return s;
     }
@@ -409,7 +410,10 @@ public static class PcHealthService
                         : Loc.T("disk.link.ok", link.CurrentGen, link.CurrentWidth ?? 0, F(link.CurrentGBs ?? 0, "0.0"));
                     if (link.Downgraded) h.Alerts.Add(Loc.T("disk.alert.link"));
                 }
-                else if (links.Count > 1) h.LinkText = Loc.T("disk.link.several", links.Count);
+                else if (links.Count > 1)
+                    h.LinkText = Loc.T("disk.link.several", links.Count, string.Join(" ; ", links.Select(l => l.CurrentGen is { } g
+                        ? $"PCIe {g}.0 x{l.CurrentWidth}" + (l.Downgraded ? " (" + Loc.T("disk.link.max", l.MaxGen ?? 0, l.MaxWidth ?? 0) + ")" : "")
+                        : "?")));
                 else h.LinkText = Loc.T("disk.link.unknown");
             }
             else if (d.Media == MediaKind.Ssd) { h.LinkText = Loc.T("disk.link.sata"); h.LinkKey = "Neutral"; }

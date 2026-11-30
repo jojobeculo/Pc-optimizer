@@ -12,6 +12,8 @@ jobs:
     # The installer is built on Linux exactly like build/build.sh does locally (native x64 NSIS stub).
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -26,6 +28,18 @@ jobs:
           name: installer
           path: artifacts
           retention-days: 7
+      - name: Publish the installer to a download branch (ci-installer/<branch>)
+        # One orphan commit per working branch, force-pushed: the .exe can be downloaded without signing in to GitHub.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/inst"
+          cp artifacts/*.exe artifacts/SHA256SUMS.txt "$RUNNER_TEMP/inst/"
+          cd "$RUNNER_TEMP/inst"
+          git init -q && git checkout -q -b inst
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -q -m "Installer for $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "inst:refs/heads/ci-installer/${GITHUB_REF_NAME//\//-}"
 
   windows:
     needs: installer

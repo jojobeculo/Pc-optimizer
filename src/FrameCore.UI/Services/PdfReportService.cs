@@ -158,7 +158,7 @@ h2 .tile{{width:22px;height:22px;border-radius:6px;display:inline-block}}
 .card{{border:1px solid #E8E1D6;border-radius:14px;padding:12px 14px;margin-bottom:10px;page-break-inside:avoid;background:#fff}}
 .grid{{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
 .grid3{{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}}
-.k{{color:#6B645B;font-size:8.5pt;text-transform:uppercase;letter-spacing:0.6px}}
+.k{{color:#57514A;font-size:9pt;font-weight:600}}
 .v{{font-size:15pt;font-weight:700;margin-top:2px}}
 .small{{color:#57514A;font-size:8.8pt}}
 .bar{{height:8px;border-radius:4px;background:#EFE9E0;overflow:hidden;margin:6px 0 3px}}
