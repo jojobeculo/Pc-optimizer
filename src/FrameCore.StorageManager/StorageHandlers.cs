@@ -254,3 +254,94 @@ public sealed class HibernateHandler : IActionHandler
         if (!r.Success) throw new InvalidOperationException("powercfg: " + r.StdOut + r.StdErr);
     }
 }
+
+/// <summary>
+/// Page file sized for a large modded city (Cities: Skylines II with many mods often needs more memory than the RAM):
+/// a fixed initial size on the system drive avoids the stutter and crashes of the page file growing during play.
+/// Never removes the page file; the previous configuration (automatic or custom) is captured and restored exactly.
+/// </summary>
+public sealed class LargePagefileHandler : IActionHandler
+{
+    private readonly PagefileHandler _base = new();
+    public string Name => "storage.pagefile.large";
+    public bool RequiresElevation(ActionDefinition a) => true;
+
+    private static double RamGb()
+    {
+        var b = Wmi.First("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem")?.GetValueOrDefault("TotalPhysicalMemory");
+        return b == null ? 16 : Convert.ToDouble(b, CultureInfo.InvariantCulture) / 1073741824.0;
+    }
+
+    /// <summary>Initial = RAM (at least 16 GB), maximum = 3 × RAM (at most 64 GB).</summary>
+    public static (int Initial, int Maximum) Sizes(double ramGb)
+    {
+        var initial = (int)Math.Min(65536, Math.Max(16384, Math.Round(ramGb) * 1024));
+        return (initial, (int)Math.Min(65536, Math.Max(initial * 2, Math.Round(ramGb) * 3 * 1024)));
+    }
+
+    private static string SystemPagefile => Path.Combine(Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\", "pagefile.sys");
+
+    public ActionState Read(ActionDefinition a)
+    {
+        var (init, max) = Sizes(RamGb());
+        var auto = Wmi.First("SELECT AutomaticManagedPagefile FROM Win32_ComputerSystem").Bool("AutomaticManagedPagefile");
+        if (auto == null) return ActionState.Unreadable(Loc.Unknown);
+        var setting = Wmi.Query("SELECT Name, InitialSize, MaximumSize FROM Win32_PageFileSetting")
+            .FirstOrDefault(r => string.Equals(r.Str("Name"), SystemPagefile, StringComparison.OrdinalIgnoreCase));
+        var curInit = setting?.Int("InitialSize") ?? 0;
+        var curMax = setting?.Int("MaximumSize") ?? 0;
+        return new ActionState
+        {
+            Matches = auto == false && curInit >= init && curMax >= max,
+            Current = auto == true ? Loc.T("pagefile.auto") : setting == null ? Loc.T("pagefile.disabled") : Loc.T("pagefile.size", curInit / 1024, curMax / 1024),
+            Target = Loc.T("pagefile.size", init / 1024, max / 1024),
+        };
+    }
+
+    public StateSnapshot Capture(ActionDefinition a) => _base.Capture(a);
+
+    public void Apply(ActionDefinition a)
+    {
+        var (init, max) = Sizes(RamGb());
+        var drive = new DriveInfo(Path.GetPathRoot(SystemPagefile)!);
+        // Never fill the system drive: the maximum size plus 20 GB must stay free.
+        if (drive.AvailableFreeSpace < (max + 20L * 1024) * 1048576L) throw new NotApplicableException(Loc.T("pagefile.noSpace", max / 1024 + 20));
+        using (var cls = new ManagementClass("Win32_ComputerSystem"))
+            foreach (ManagementObject mo in cls.GetInstances())
+                using (mo) { mo["AutomaticManagedPagefile"] = false; mo.Put(); }
+        var found = false;
+        using (var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PageFileSetting"))
+            foreach (ManagementObject mo in searcher.Get())
+                using (mo)
+                {
+                    if (!string.Equals(mo["Name"]?.ToString(), SystemPagefile, StringComparison.OrdinalIgnoreCase)) continue;
+                    mo["InitialSize"] = (uint)init; mo["MaximumSize"] = (uint)max; mo.Put(); found = true;
+                }
+        if (!found)
+        {
+            using var cls = new ManagementClass("Win32_PageFileSetting");
+            using var inst = cls.CreateInstance();
+            inst["Name"] = SystemPagefile; inst["InitialSize"] = (uint)init; inst["MaximumSize"] = (uint)max;
+            inst.Put();
+        }
+    }
+
+    public void Restore(ActionDefinition a, StateSnapshot s)
+    {
+        // Back to the captured mode; the custom setting written by Apply is put back to its captured sizes (or removed if it did not exist).
+        var had = (s.Extra?.GetValueOrDefault("settings") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries).ToList();
+        using (var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PageFileSetting"))
+            foreach (ManagementObject mo in searcher.Get())
+                using (mo)
+                {
+                    var name = mo["Name"]?.ToString() ?? "";
+                    var before = had.FirstOrDefault(h => h.Split('|')[0].Equals(name, StringComparison.OrdinalIgnoreCase));
+                    if (before == null) { mo.Delete(); continue; }
+                    var p = before.Split('|');
+                    mo["InitialSize"] = uint.TryParse(p[1], out var i) ? i : 0u; mo["MaximumSize"] = uint.TryParse(p[2], out var m) ? m : 0u; mo.Put();
+                }
+        _base.Restore(a, s);
+    }
+
+    public bool Verify(ActionDefinition a, StateSnapshot s) => _base.Verify(a, s);
+}

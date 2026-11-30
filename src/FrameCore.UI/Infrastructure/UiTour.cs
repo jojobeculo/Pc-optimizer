@@ -133,6 +133,61 @@ public static class UiTour
             report["gamesEstimated"] = shell.Games.Rows.Count(r => r.Estimate.Fps != null);
             report["gamesShowcase"] = shell.Games.Showcase.Select(r => $"{r.Name}: {r.FpsText} ({r.RangeText}) {r.LimiterText} / {r.ConfidenceText} / {r.BasisText}").ToList();
 
+            // Cities: Skylines II page with a simulated inventory and session on the reference PC
+            // (Ryzen 7 5700X, RTX 4060 8 GB, 16 GB DDR4-3200, ~200 mods): nothing is changed on this machine.
+            {
+                var cs = shell.Cities2;
+                shell.CurrentKey = "cities2";
+                await Settle();
+                cs.Simulated = new FrameCore.BenchmarkManager.Cities2.Cs2Machine
+                {
+                    CpuName = "AMD Ryzen 7 5700X 8-Core Processor", RamGb = 16, RamSpeedMts = 3200, DualChannel = true, RamSticks = 2, RamSlots = 4,
+                    GpuName = "NVIDIA GeForce RTX 4060", VramGb = 8, Nvidia = true, ScreenHeight = 1080, RefreshHz = 144, BoardBrand = "Gigabyte Technology Co., Ltd.",
+                };
+                var rnd = new Random(7);
+                var mods = Enumerable.Range(1, 198).Select(i => new FrameCore.BenchmarkManager.Cities2.Cs2Mod
+                {
+                    Id = (70000 + i * 37).ToString(), Name = i % 3 == 0 ? $"#{70000 + i * 37}" : (i % 2 == 0 ? "AssetPack" : "CodeMod") + i,
+                    SizeBytes = (long)(rnd.NextDouble() * rnd.NextDouble() * 900_000_000), HasCode = i % 2 == 1, HasAssets = i % 2 == 0 || i % 5 == 0,
+                    DuplicateVersions = i % 17 == 0 ? 2 : 0,
+                }).OrderByDescending(m => m.SizeBytes).ToList();
+                var inv = new FrameCore.BenchmarkManager.Cities2.Cs2Inventory
+                {
+                    Install = new FrameCore.BenchmarkManager.Cities2.Cs2Install { GameDir = @"C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II", ExePath = @"C:\Program Files (x86)\Steam\steamapps\common\Cities Skylines II\Cities2.exe", Platform = "Steam", Version = "1.2.5", UserDataExists = true },
+                    Mods = mods,
+                    Saves = 23, SavesBytes = 3_400_000_000, SettingsModified = DateTime.Now.AddDays(-1), Exceptions = 1240,
+                    LogIssues = new()
+                    {
+                        new() { Source = mods[1].Name, ModId = mods[1].Id, Count = 812, Sample = "NullReferenceException: Object reference not set to an instance of an object" },
+                        new() { Source = mods[4].Name, ModId = mods[4].Id, Count = 301, Sample = "InvalidOperationException: Sequence contains no elements" },
+                        new() { Source = "game", Count = 127, Sample = "IndexOutOfRangeException: Index was outside the bounds of the array." },
+                    },
+                };
+                cs.ShowInventory(inv);
+                var session = new FrameCore.BenchmarkManager.Cities2.Cs2Session { RamTotalGb = 15.9, VramTotalGb = 8, NewExceptions = 140, AverageFps = 15.2, Low1Fps = 6.8, Seconds = 60 };
+                for (var i = 0; i < 60; i++)
+                    session.Samples.Add(new FrameCore.BenchmarkManager.Cities2.Cs2Sample
+                    {
+                        RamUsedPercent = 91 + rnd.NextDouble() * 6, PageReadsPerSec = 250 + rnd.NextDouble() * 1400 * (i % 9 == 0 ? 2.5 : 1), CpuMaxCore = 78 + rnd.NextDouble() * 18,
+                        CpuTotal = 38 + rnd.NextDouble() * 10, GpuUtil = 52 + rnd.NextDouble() * 20, VramUsedGb = 6.9 + rnd.NextDouble() * 0.8, CommitGb = 21 + rnd.NextDouble() * 2,
+                    });
+                session.Bottlenecks = FrameCore.BenchmarkManager.Cities2.Cs2SessionAnalyzer.Analyze(session);
+                cs.ShowSession(session);
+                pages.Add(await Visit(shell, window, dir, "flow-cities2-demo", () => { }, scrollShots: 7));
+                cs.PresetStyle = "fluid";
+                pages.Add(await Visit(shell, window, dir, "flow-cities2-fluid", () => { }, scrollShots: 0));
+                report["cities2Demo"] = new Dictionary<string, object?>
+                {
+                    ["verdict"] = cs.VerdictTitle, ["bottlenecks"] = session.Bottlenecks.Select(b => $"{b.Kind} {b.Score:0}").ToList(),
+                    ["actions"] = cs.Actions.Select(a => $"{a.Key}: {a.State} selected={a.IsSelected}").ToList(),
+                    ["advice"] = cs.Advice.Select(a => $"[{a.ImpactText}] {a.Title}").ToList(),
+                    ["presetRows"] = cs.PresetRows.Count, ["screens"] = cs.GameScreens.Count, ["mods"] = cs.Mods.Count, ["issues"] = cs.Issues.Count,
+                };
+                cs.Simulated = null;
+                cs.PresetStyle = "quality";
+                await cs.ScanAsync(); // back to this machine's real inventory
+            }
+
             // Windows start-up time (read only): what Windows recorded, with or without administrator rights.
             await WaitUntil(() => shell.Diagnostic?.StartupTask.IsCompleted ?? true, TimeSpan.FromSeconds(60));
             await Settle();

@@ -66,6 +66,9 @@ public sealed class AppServices
             new HibernateHandler(reg), new MaxRefreshHandler(), new AutotuningHandler(),
             // Extreme level only (consent-gated): scoped Microsoft Defender preferences through its official interface.
             new DefenderScanCpuHandler(Defender), new DefenderGameFolderExclusionsHandler(Defender, () => GameLibraryFolders.Detect(reg)),
+            // Cities: Skylines II: game folder + its user data (Paradox Mods cache, local mods, saves) — thousands of asset files.
+            new DefenderGameFolderExclusionsHandler(Defender, () => FrameCore.BenchmarkManager.Cities2.Cs2Scanner.FoldersToExclude(GameLibraryFolders.Detect(reg)), "defender.cities2Folders"),
+            new FrameCore.StorageManager.LargePagefileHandler(),
         };
         return new ExecutorRegistry(new IActionExecutor[]
         {

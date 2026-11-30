@@ -96,7 +96,7 @@ public static class SafetyPolicy
     {
         (@"HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity", "Enabled"),
     };
-    public static readonly string[] SecurityTradeOffHandlers = { "defender.scanCpuLimit", "defender.gameFolderExclusions" };
+    public static readonly string[] SecurityTradeOffHandlers = { "defender.scanCpuLimit", "defender.gameFolderExclusions", "defender.cities2Folders" };
 
     public static bool IsSecurityTradeOff(ActionDefinition a) =>
         (a.Type == "registry" && a.Path != null && SecurityTradeOffRegistry.Any(x => string.Equals(NormalizeRegistryPath(a.Path), x.Path, StringComparison.OrdinalIgnoreCase)

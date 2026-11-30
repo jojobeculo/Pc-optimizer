@@ -1,7 +1,7 @@
 # Catalogue des optimisations
 
 Généré automatiquement depuis `catalog/tweaks/*.json` (`python3 build/gen-catalog-doc.py`).
-**87 optimisations.** La valeur initiale est lue sur chaque machine au moment du diagnostic et enregistrée avant toute modification ; elle apparaît dans FrameCore (Mode Pro) et dans le journal de restauration.
+**89 optimisations.** La valeur initiale est lue sur chaque machine au moment du diagnostic et enregistrée avant toute modification ; elle apparaît dans FrameCore (Mode Pro) et dans le journal de restauration.
 
 Méthode commune à toutes les fiches : (1) lecture de la valeur actuelle, (2) vérification de la compatibilité, (3) enregistrement de l'état initial, (4) application, (5) relecture, (6) vérification de la prise en compte, (7) journalisation. En cas d'échec, les actions déjà faites sont annulées.
 
@@ -96,6 +96,8 @@ Méthode commune à toutes les fiches : (1) lecture de la valeur actuelle, (2) v
 | `task.werqueue` | File des rapports d'erreurs | Services | Probable | Nul | Extrême | Confidentialité, Réactivité du système |
 | `power.boost.aggressive` | Mode de boost du processeur : agressif | Power | Probable | Faible | Performances, Performance maximale, Extrême | Régularité des images, Réactivité du système |
 | `net.flowcontrol` | Contrôle de flux Ethernet désactivé | Réseau | Expérimental | Faible | Extrême | Latence réseau |
+| `cities2.pagefile` | Fichier d'échange dimensionné pour une grande ville moddée | Stockage | Probable | Faible | Mode Pro uniquement | Stabilité / réparation, Régularité des images |
+| `cities2.defender.exclude` | Exclure Cities: Skylines II et ses mods de l'analyse en temps réel | Sécurité | Probable | Moyen | Extrême | Régularité des images |
 
 ## Fiches détaillées
 
@@ -1615,6 +1617,41 @@ Méthode commune à toutes les fiches : (1) lecture de la valeur actuelle, (2) v
   - Carte réseau physique : propriété `*FlowControl` = `0`
 - **Vérification** : Relecture de la propriété avancée de la carte réseau
 - **Restauration** : Valeur d'origine de la propriété rétablie
+
+### Fichier d'échange dimensionné pour une grande ville moddée (`cities2.pagefile`)
+
+- **Catégorie** : Stockage — **Objectif** : Éviter les saccades et les plantages « mémoire insuffisante » quand la ville et les mods dépassent la RAM.
+- **Description** : Fixe la taille du fichier d'échange sur le disque système : taille initiale = RAM (16 Go au moins), maximale = 3 × RAM (64 Go au plus). Il n'a plus besoin de grandir pendant la partie.
+- **Impact attendu** : Moins de gels lors des sauvegardes et des chargements de quartiers ; aucun gain de FPS quand la RAM suffit.
+- **Peut influencer** : Stabilité / réparation, Régularité des images
+- **Régressions possibles** : Réserve de l'espace disque (la taille initiale) ; redémarrage nécessaire.
+- **Confiance** : Probable — **Risque** : Faible — **Redémarrage** : Redémarrage requis
+- **Persistance** : Permanent (survit au redémarrage)
+- **Profils** : Mode Pro uniquement — validation spécifique requise
+- **Compatibilité** : toutes les machines Windows 10/11 x64
+- **Conflits** : aucun
+- **Application** :
+  - Opération `storage.pagefile.large`
+- **Vérification** : Contrôle propre à l'opération
+- **Restauration** : Restauration propre à l'opération
+- **Sources** : https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows
+
+### Exclure Cities: Skylines II et ses mods de l'analyse en temps réel (`cities2.defender.exclude`)
+
+- **Catégorie** : Sécurité — **Objectif** : Moins d'analyse quand le jeu charge ou diffuse les assets des mods.
+- **Description** : Ajoute une exclusion Microsoft Defender pour le dossier du jeu et son dossier de données (cache des mods Paradox, mods locaux, sauvegardes) : des milliers de fichiers d'assets lus au chargement et pendant la partie.
+- **Impact attendu** : Chargements plus courts et moins de micro-gels au chargement des assets.
+- **Peut influencer** : Régularité des images
+- **Régressions possibles** : Un fichier piégé dans ces dossiers ne serait plus analysé à l'ouverture : n'installez des mods que depuis Paradox Mods. La restauration retire exactement les dossiers ajoutés.
+- **Confiance** : Probable — **Risque** : Moyen — **Redémarrage** : Aucun redémarrage
+- **Persistance** : Permanent (survit au redémarrage)
+- **Profils** : Extrême — validation spécifique requise
+- **Compatibilité** : toutes les machines Windows 10/11 x64
+- **Conflits** : aucun
+- **Application** :
+  - Opération `defender.cities2Folders`
+- **Vérification** : Contrôle propre à l'opération
+- **Restauration** : Restauration propre à l'opération
 
 ## Réglages écartés
 

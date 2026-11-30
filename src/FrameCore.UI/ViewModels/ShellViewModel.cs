@@ -41,12 +41,13 @@ public sealed partial class ShellViewModel : ObservableObject
     public DetectiveService Detective { get; }
     public DetectiveViewModel DetectivePage { get; }
     public GameProfileService GameProfile { get; }
+    public Cities2ViewModel Cities2 { get; }
 
     public ObservableCollection<NavItem> Navigation { get; } = new()
     {
         new() { Key = "home", Icon = "Home" },
         new() { Key = "performance", IsHeader = true },
-        new() { Key = "detective", Icon = "Search" }, new() { Key = "optimization", Icon = "Optimize" }, new() { Key = "games", Icon = "Games" }, new() { Key = "benchmark", Icon = "Bench" },
+        new() { Key = "detective", Icon = "Search" }, new() { Key = "optimization", Icon = "Optimize" }, new() { Key = "games", Icon = "Games" }, new() { Key = "cities2", Icon = "Board" }, new() { Key = "benchmark", Icon = "Bench" },
         new() { Key = "system", IsHeader = true },
         new() { Key = "hardware", Icon = "Hardware" }, new() { Key = "drivers", Icon = "Drivers" }, new() { Key = "overclock", Icon = "Overclock" },
         new() { Key = "control", IsHeader = true },
@@ -74,6 +75,7 @@ public sealed partial class ShellViewModel : ObservableObject
         Detective = new DetectiveService(this);
         GameProfile = new GameProfileService(this);
         DetectivePage = new DetectiveViewModel(this);
+        Cities2 = new Cities2ViewModel(this);
         Home = new HomeViewModel(this);
         Optimization = new OptimizationViewModel(this);
         Hardware = new HardwareViewModel(this);
@@ -101,7 +103,7 @@ public sealed partial class ShellViewModel : ObservableObject
         CurrentPage = value switch
         {
             "optimization" => Optimization, "hardware" => Hardware, "drivers" => Drivers, "overclock" => Overclock,
-            "pro" => Pro, "benchmark" => Benchmark, "settings" => Settings, "games" => Games, "restore" => Restore, "detective" => DetectivePage, _ => Home,
+            "pro" => Pro, "benchmark" => Benchmark, "settings" => Settings, "games" => Games, "restore" => Restore, "detective" => DetectivePage, "cities2" => Cities2, _ => Home,
         };
         (CurrentPage as IPageActivated)?.OnActivated();
     }

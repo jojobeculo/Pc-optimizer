@@ -13,7 +13,7 @@ public class CatalogTests
     private static readonly HashSet<string> KnownHandlers = new()
     {
         "cleanup.temp.user", "cleanup.temp.system", "storage.retrim", "storage.pagefile.auto", "storage.hibernate.off", "display.maxRefresh", "net.autotuning.normal",
-        "defender.scanCpuLimit", "defender.gameFolderExclusions",
+        "defender.scanCpuLimit", "defender.gameFolderExclusions", "defender.cities2Folders", "storage.pagefile.large",
     };
 
     [Fact]
@@ -78,7 +78,7 @@ public class CatalogTests
     public void Security_trade_offs_are_extreme_only_consent_gated_and_reversible()
     {
         var tradeOffs = Catalog.Tweaks.Where(t => t.Actions.Any(FrameCore.Core.Catalog.SafetyPolicy.IsSecurityTradeOff)).ToList();
-        Assert.Equal(3, tradeOffs.Count); // HVCI, Defender scan CPU limit, Defender game-folder exclusions
+        Assert.Equal(4, tradeOffs.Count); // HVCI, Defender scan CPU limit, game-folder and Cities: Skylines II exclusions
         foreach (var t in tradeOffs)
         {
             Assert.Equal(new[] { ProfileLevel.Extreme }, t.Profiles.ToArray());

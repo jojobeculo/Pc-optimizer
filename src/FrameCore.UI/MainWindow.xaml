@@ -21,6 +21,7 @@
         <DataTemplate DataType="{x:Type vm:RestoreViewModel}"><v:RestoreView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DetectiveViewModel}"><v:DetectiveView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:Cities2ViewModel}"><v:Cities2View/></DataTemplate>
     </Window.Resources>
 
     <Grid>

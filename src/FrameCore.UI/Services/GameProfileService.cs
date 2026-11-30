@@ -24,6 +24,7 @@ public sealed partial class GameProfileService : ObservableObject, IDisposable
     private readonly object _gate = new();
     private Guid? _previousScheme;
     private int _gamePid;
+    private bool _gameBoosted;
 
     [ObservableProperty] private bool _enabled;
     [ObservableProperty] private string _activeGame = "";
@@ -97,6 +98,9 @@ public sealed partial class GameProfileService : ObservableObject, IDisposable
         foreach (var v in verdicts.Where(v => !v.Protected && !v.HasWindow && v.Tier <= ProcessTier.LowValue
                                               || ProcessClassifier.ActionFor(v, level) != ProcessAction.None))
             foreach (var p in v.Pids) if (LowerPriority(p)) lowered++;
+        // Cities: Skylines II is limited by its simulation threads: its own priority goes one step up (restored at exit).
+        if (string.Equals(name, FrameCore.BenchmarkManager.Cities2.Cs2Scanner.ExeName, StringComparison.OrdinalIgnoreCase) && _shell.Services.Settings.Cs2PriorityBoost)
+            try { using var g = Process.GetProcessById(pid); g.PriorityClass = ProcessPriorityClass.AboveNormal; _gameBoosted = true; } catch { }
         // Fastest power plan available, put back afterwards.
         try
         {
@@ -142,6 +146,11 @@ public sealed partial class GameProfileService : ObservableObject, IDisposable
         {
             try { _shell.Services.Power.SetActiveScheme(prev); } catch { }
             _previousScheme = null;
+        }
+        if (_gameBoosted)
+        {
+            try { using var g = Process.GetProcessById(_gamePid); g.PriorityClass = ProcessPriorityClass.Normal; } catch { }
+            _gameBoosted = false;
         }
         var game = ActiveGame;
         _gamePid = 0;

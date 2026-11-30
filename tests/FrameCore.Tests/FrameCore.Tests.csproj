@@ -20,5 +20,6 @@
     <ProjectReference Include="..\..\src\FrameCore.StartupManager\FrameCore.StartupManager.csproj" />
     <ProjectReference Include="..\..\src\FrameCore.GpuManager\FrameCore.GpuManager.csproj" />
     <ProjectReference Include="..\..\src\FrameCore.CpuManager\FrameCore.CpuManager.csproj" />
+    <ProjectReference Include="..\..\src\FrameCore.StorageManager\FrameCore.StorageManager.csproj" />
   </ItemGroup>
 </Project>

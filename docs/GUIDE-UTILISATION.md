@@ -81,6 +81,29 @@ après (indice, latence des pilotes, nombre de processus et réveils du processe
 passent en priorité minimale et le plan d'alimentation le plus rapide est activé ; tout est rétabli à la fermeture du
 jeu. FrameCore doit rester ouvert (il peut être réduit).
 
+## 2 ter. Cities: Skylines II
+
+Page **Cities: Skylines II** (menu Performances), pensée pour une grande ville avec beaucoup de mods :
+
+1. **Mesurer une partie (60 s)** : chargez votre ville, revenez sur FrameCore (Alt+Tab) et cliquez. FrameCore
+   enregistre les FPS et le 1 % low, la RAM occupée, les **relectures depuis le fichier d'échange** (la preuve que la
+   RAM manque), le cœur processeur le plus chargé, la carte graphique, la mémoire vidéo et les erreurs écrites par les
+   mods, puis dit ce qui vous limite : RAM, processeur/simulation, carte graphique, VRAM ou mods. Rien n'est modifié.
+2. **Actions automatiques** (cochées puis confirmées, toutes annulables) : jeu sur la carte graphique dédiée, profil de
+   jeu automatique avec priorité « Supérieure à la normale » pour Cities2.exe, réglages Windows utiles à ce jeu,
+   fichier d'échange dimensionné pour une grande ville moddée (redémarrage), sauvegarde du fichier de réglages du jeu.
+   L'exclusion Defender du dossier du jeu et des mods est proposée mais **jamais cochée d'office** (compromis de
+   sécurité).
+3. **Libérer la RAM avant de jouer** : liste des programmes ouverts qui prennent de la mémoire sans servir au jeu ;
+   Steam, Discord, système, pilotes, anti-triche, audio et périphériques ne sont jamais proposés.
+4. **Vos mods** : les plus lourds (taille, code ou assets, anciennes versions en cache) et ceux qui écrivent des erreurs
+   dans les journaux du jeu, avec un lien vers leur page Paradox Mods.
+5. **Réglages dans le jeu** : l'écran Options › Graphismes reproduit avec les valeurs conseillées pour votre PC (deux
+   styles : « Moyen soigné » ou « Fluidité maximale ») et le coût mesuré de chaque option. FrameCore ne modifie pas le
+   fichier de réglages du jeu (format non documenté) : il le sauvegarde et le restaure seulement.
+6. **Tout le reste, classé par gain** : RAM (32 Go), vitesse de simulation, playset allégé, sauvegarde automatique,
+   panneau NVIDIA, PBO, Resizable BAR, conception de la ville, processeur X3D.
+
 ## 3. Jeux & FPS
 
 - **Sélection pour votre configuration** : trois jeux pertinents avec FPS estimés avant et après, plage, limitation

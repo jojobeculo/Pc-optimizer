@@ -121,8 +121,10 @@ public sealed class DefenderGameFolderExclusionsHandler : IActionHandler
 {
     private readonly IDefenderPreferences _d;
     private readonly Func<IReadOnlyList<string>> _gameFolders;
-    public DefenderGameFolderExclusionsHandler(IDefenderPreferences d, Func<IReadOnlyList<string>> gameFolders) { _d = d; _gameFolders = gameFolders; }
-    public string Name => "defender.gameFolderExclusions";
+    private readonly string _name;
+    public DefenderGameFolderExclusionsHandler(IDefenderPreferences d, Func<IReadOnlyList<string>> gameFolders, string name = "defender.gameFolderExclusions")
+    { _d = d; _gameFolders = gameFolders; _name = name; }
+    public string Name => _name;
     public bool RequiresElevation(ActionDefinition a) => true;
 
     private sealed record Snapshot(List<string> Before, List<string> Planned);

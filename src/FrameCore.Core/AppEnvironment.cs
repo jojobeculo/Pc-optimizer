@@ -72,6 +72,8 @@ public sealed class AppSettings
     public bool GameProfileEnabled { get; set; }
     /// <summary>How far the game profile goes (same levels as the optimisation: Balanced … Extreme).</summary>
     public ProfileLevel GameProfileLevel { get; set; } = ProfileLevel.Maximum;
+    /// <summary>Cities: Skylines II: its process gets "above normal" CPU priority while the game profile is active.</summary>
+    public bool Cs2PriorityBoost { get; set; } = true;
 
     public static AppSettings Load()
     {
