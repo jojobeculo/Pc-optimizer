@@ -103,6 +103,8 @@ public static class UiTour
             await shell.HealthPage.RefreshAsync();
             foreach (var section in new[] { "summary", "problems", "storage", "security", "upgrade" })
                 pages.Add(await Visit(shell, window, dir, "health-" + section, () => { shell.CurrentKey = "health"; shell.HealthPage.Section = section; }, scrollShots: 2));
+            try { report["pdfReport"] = await shell.HealthPage.ExportPdfToAsync(Path.Combine(dir, "FrameCore-rapport.pdf")); }
+            catch (Exception ex) { report["pdfReportError"] = ex.ToString(); }
             report["health"] = new Dictionary<string, object?>
             {
                 ["status"] = shell.HealthPage.Status, ["power"] = shell.HealthPage.PowerScore, ["condition"] = shell.HealthPage.HealthScore,

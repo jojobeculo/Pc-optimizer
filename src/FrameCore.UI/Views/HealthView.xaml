@@ -16,6 +16,12 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button Style="{StaticResource Button.Primary}" Command="{Binding ExportPdfCommand}" IsEnabled="{Binding Loading, Converter={StaticResource Not}}" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <i:Icon Glyph="{StaticResource Icon.File}" Width="14" Height="14" Foreground="#FFFFFF" Margin="0,0,7,0"/>
+                            <TextBlock Text="{i:Loc pdf.button}"/>
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource Button.Secondary}" Command="{Binding RefreshCommand}" IsEnabled="{Binding Loading, Converter={StaticResource Not}}">
                         <StackPanel Orientation="Horizontal">
                             <i:Icon Glyph="{StaticResource Icon.Refresh}" Width="14" Height="14" Foreground="{DynamicResource Brush.Text}" Margin="0,0,7,0"/>

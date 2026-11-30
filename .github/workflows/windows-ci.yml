@@ -113,6 +113,8 @@ jobs:
             $img.Dispose()
           }
           Copy-Item "$src\report.json" $dst -ErrorAction SilentlyContinue
+          Copy-Item "$src\*.pdf" $dst -ErrorAction SilentlyContinue
+          Copy-Item "$src\*.html" $dst -ErrorAction SilentlyContinue
           Copy-Item "$pwd\out\user-tour\report.json" (Join-Path $dst 'user-report.json') -ErrorAction SilentlyContinue
           Set-Location $dst
           git init -q

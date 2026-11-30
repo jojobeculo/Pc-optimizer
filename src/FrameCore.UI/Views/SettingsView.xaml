@@ -146,7 +146,8 @@
                     <TextBlock Text="{i:Loc settings.report.desc}" Style="{StaticResource Text.Muted}" Margin="0,0,0,8"/>
                     <CheckBox Style="{StaticResource Toggle}" Content="{i:Loc settings.anonymize}" IsChecked="{Binding AnonymizeReports}" Margin="0,0,0,10"/>
                     <StackPanel Orientation="Horizontal">
-                        <Button Content="{i:Loc settings.report.html}" Style="{StaticResource Button.Primary}" Command="{Binding ExportReportCommand}" CommandParameter="html" Margin="0,0,8,0"/>
+                        <Button Content="{i:Loc pdf.button}" Style="{StaticResource Button.Primary}" Command="{Binding ExportPdfReportCommand}" Margin="0,0,8,0"/>
+                        <Button Content="{i:Loc settings.report.html}" Style="{StaticResource Button.Secondary}" Command="{Binding ExportReportCommand}" CommandParameter="html" Margin="0,0,8,0"/>
                         <Button Content="{i:Loc settings.report.json}" Style="{StaticResource Button.Secondary}" Command="{Binding ExportReportCommand}" CommandParameter="json"/>
                     </StackPanel>
                     <TextBlock Text="{Binding ReportStatus}" Style="{StaticResource Text.Muted}" Margin="0,6,0,0"/>

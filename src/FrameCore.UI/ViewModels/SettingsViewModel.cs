@@ -204,6 +204,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand] private void OpenData() => Dialogs.OpenUri(AppPaths.Root);
     [RelayCommand] private void OpenDocs() => Dialogs.OpenUri(Path.Combine(AppPaths.InstallDir, "docs"));
 
+    /// <summary>Illustrated PDF report (scores, benchmark, problems, storage, security, upgrades).</summary>
+    [RelayCommand]
+    private async Task ExportPdfReport()
+    {
+        await _shell.HealthPage.ExportPdfCommand.ExecuteAsync(null);
+        ReportStatus = _shell.HealthPage.Status;
+    }
+
     [RelayCommand]
     private void ExportReport(string format)
     {

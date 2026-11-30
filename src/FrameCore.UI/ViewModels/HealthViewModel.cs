@@ -39,6 +39,8 @@ public sealed partial class HealthViewModel : ObservableObject, IPageActivated
     private List<StabilityEvent> _events = new();
     private List<NvmeLink> _links = new();
     private bool _loaded;
+    private FrameCore.BenchmarkManager.QuickBench.QuickBenchResult? _bench;
+    public bool Loaded => _loaded;
 
     public HealthViewModel(ShellViewModel shell) => _shell = shell;
 
@@ -101,7 +103,7 @@ public sealed partial class HealthViewModel : ObservableObject, IPageActivated
                 var b = _shell.Services.QuickBenches.LoadAll().FirstOrDefault(r => !r.Cancelled && r.Mode != "lab");
                 return (ev, ln, sec, b);
             });
-            _events = events; _links = links;
+            _events = events; _links = links; _bench = bench;
             var incidents = IncidentRecorder.Load();
             var lib = _shell.Services.Games;
 
@@ -152,6 +154,45 @@ public sealed partial class HealthViewModel : ObservableObject, IPageActivated
             Status = Loc.T("health.failed", ex.Message);
         }
         finally { Loading = false; }
+    }
+
+    /// <summary>Illustrated PDF report of this page (and the latest benchmark).</summary>
+    [RelayCommand]
+    private async Task ExportPdf()
+    {
+        if (!_loaded) await RefreshAsync();
+        if (_shell.Diagnostic == null || !_loaded) return;
+        var name = $"FrameCore-rapport-{DateTime.Now:yyyyMMdd-HHmm}.pdf";
+        string path;
+        if (Dialogs.Headless) path = Path.Combine(AppPaths.Reports, name);
+        else
+        {
+            var dlg = new Microsoft.Win32.SaveFileDialog { FileName = name, Filter = "PDF|*.pdf", InitialDirectory = AppPaths.Reports };
+            if (dlg.ShowDialog() != true) return;
+            path = dlg.FileName;
+        }
+        var written = await ExportPdfToAsync(path);
+        if (written != null && !Dialogs.Headless) Dialogs.OpenUri(written);
+    }
+
+    /// <summary>Writes the report (PDF, or HTML when Edge is not available); returns the file written.</summary>
+    public async Task<string?> ExportPdfToAsync(string path)
+    {
+        if (_shell.Diagnostic == null) return null;
+        Status = Loc.T("pdf.working");
+        try
+        {
+            var written = await PdfReportService.ExportAsync(path, _shell.Diagnostic.Profile, this, _bench);
+            Status = Loc.T(written.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? "pdf.done" : "pdf.htmlOnly", written);
+            _shell.StatusText = Status;
+            return written;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Health", "PDF export failed", ex);
+            Status = Loc.T("health.failed", ex.Message);
+            return null;
+        }
     }
 
     private static string Level(double score) => score >= 85 ? "Success" : score >= 60 ? "Warning" : "Danger";
