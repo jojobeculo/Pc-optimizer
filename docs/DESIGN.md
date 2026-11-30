@@ -1,12 +1,22 @@
 # Système de design FrameCore
 
-## Direction artistique
+## Direction artistique (2.2)
 
-**« Instrument de précision »** : un logiciel qui mesure avant d'affirmer. Fonds graphite profonds, surfaces à filets fins
-plutôt qu'à ombres, une seule couleur signature — le **vert « signal » #3BE8A0** — réservée aux actions principales, aux
-valeurs positives et à la progression ; un bleu de données (#6EA8FF) pour l'information, ambre et corail pour les
-avertissements et les erreurs. Les chiffres sont mis en scène (police d'affichage, chiffres tabulaires, comptage animé),
-le texte reste sobre. Pas de verre dépoli, pas de dégradés décoratifs, pas d'illustrations génériques.
+**« Nordique chaleureux »** : épuré comme une page produit, chaleureux comme un intérieur scandinave. Fond lin
+(#F6F3EE), cartes papier blanc à filet fin, barre latérale bouleau (#EFE9E0), texte encre (#1C1A17) ; le soir, un
+anthracite chaud (#141210) et un texte crème — jamais de bleu froid. Une seule famille de caractères (Inter), de grands
+titres gras, des libellés en minuscules. Les actions principales sont des **pilules encre** (blanc sur encre le jour,
+encre sur crème le soir).
+
+Les **couleurs vives** sont réservées aux détails : orange #FF6B2C, bleu #2F7BF6, violet #8B5CF6, vert #22C55E,
+jaune #FFB400, rose #FF3D7F (+ sarcelle, indigo, rouge, ciel pour les tuiles). Elles colorent les tuiles d'icône de la
+barre latérale et des en-têtes de page (comme des réglages système), les courbes, anneaux, barres, pastilles d'état et
+badges ; le texte coloré utilise des teintes plus foncées pour rester lisible. Signature : dégradé orange → corail sur
+les progressions.
+
+Animations : les cartes apparaissent l'une après l'autre (fondu + légère montée), les pages glissent en fondu, les
+anneaux et les chiffres s'animent jusqu'à leur valeur, les boutons se compriment au clic ; tout est coupé si Windows
+désactive les animations.
 
 ## Jetons (`src/FrameCore.UI/Themes`)
 
@@ -18,20 +28,20 @@ le texte reste sobre. Pas de verre dépoli, pas de dégradés décoratifs, pas d
 | `Styles.xaml` | Composants : textes, cartes, badges, bannières, boutons, navigation, segments, interrupteurs, cases, champs, listes déroulantes, tableaux, barres de défilement, info-bulles, anneau de focus |
 | `Templates.xaml` | Modèles métier : constats, fiches d'optimisation, valeurs actuelle/proposée, lignes de propriétés |
 
-Contrastes mesurés (WCAG) — thème sombre sur carte #14171C : texte principal 15,6:1, secondaire 7,6:1, discret (#7D8492)
-4,8:1, vert signal 11,3:1, ambre 10,2:1, corail 6,5:1, texte du bouton principal 12:1. Thème clair sur blanc : texte
-principal 18,4:1, secondaire 6,6:1, discret (#666D7A) 5,2:1 (4,8:1 sur le fond de page), vert (#087A55) 5,3:1, texte blanc sur bouton vert 5,3:1, ambre 5,6:1,
-rouge 4,5:1. Tous les textes atteignent le niveau AA (4,5:1).
+Contrastes mesurés (WCAG) — thème jour sur carte blanche : texte 17,4:1, secondaire 7,8:1, discret 5,8:1, vert 5,0:1,
+ambre 5,0:1, rouge 5,0:1, bleu 5,2:1, orange (texte) 5,2:1 ; sur le fond lin : discret 5,3:1, couleurs ≥ 4,5:1 ; bouton
+encre 17,4:1. Thème soir sur carte #201D1A : texte 14,9:1, secondaire 7,3:1, discret 5,1:1, couleurs ≥ 6:1. Tous les
+textes atteignent le niveau AA (4,5:1).
 
 ## Typographie
 
 | Rôle | Police | Taille / graisse |
 |---|---|---|
-| Titres de page, sections, grands chiffres | Space Grotesk | 30 / 24 / 18 px, demi-gras ; chiffres tabulaires |
-| Texte, interface | Inter | 13,5 px (corps), 12 px (secondaire), 11 px (légendes, petites capitales) |
-| Valeurs techniques (registre, versions, journal) | JetBrains Mono | 11–12 px |
+| Titres de page, sections, grands chiffres | Inter | 30 / 19 px gras, chiffres 30–40 px gras tabulaires |
+| Texte, interface | Inter | 13,5 px (corps), 14,5 px (sous-titres), 12 px (secondaire), 11 px (légendes) |
+| Valeurs techniques (registre, versions, journal) | Inter, chiffres tabulaires (Consolas dans les reproductions d'écrans BIOS) | 11–12 px |
 
-Trois familles seulement, embarquées (SIL OFL 1.1) pour un rendu identique hors ligne ; repli Segoe UI pour les glyphes absents.
+Une seule famille, embarquée (SIL OFL 1.1) pour un rendu identique hors ligne ; repli Segoe UI pour les glyphes absents.
 
 ## Composants
 

@@ -54,7 +54,7 @@ publiés comme artefacts de chaque exécution.
 
 | Parcours | Résultat mesuré |
 |---|---|
-| Premier lancement → fenêtre affichée | 0,9 s |
+| Premier lancement → fenêtre affichée | 0,72 s (ReadyToRun ; 0,9 s avant) |
 | Diagnostic complet (programmes au démarrage analysés en arrière-plan) | 5,8 s (17,4 s avant optimisation de l'analyse) |
 | Benchmark rapide « express » | 75 s ; CPU 1 cœur/tous cœurs/charge prolongée, mémoire, stockage, réactivité, médianes + IC 95 % ; GPU « non mesuré » (pas de GPU) ; aucun bridage détecté |
 | Profil **Équilibré** appliqué avec mesure avant/après | 12 modifications appliquées, 0 échec ; 9/9 vérifiées actives après relecture ; point de restauration indisponible sur Windows Server (message explicite) |
