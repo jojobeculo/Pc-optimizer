@@ -22,7 +22,7 @@ public sealed class NavItem
     public string Tint => Key switch
     {
         "home" => "#FF6B2C", "detective" => "#8B5CF6", "optimization" => "#22B35E", "games" => "#2F7BF6", "cities2" => "#F5A300",
-        "benchmark" => "#FF3D7F", "hardware" => "#12A89A", "drivers" => "#5B5FEF", "overclock" => "#EF4444", "restore" => "#0EA5E9",
+        "benchmark" => "#FF3D7F", "health" => "#10B981", "hardware" => "#12A89A", "drivers" => "#5B5FEF", "overclock" => "#EF4444", "restore" => "#0EA5E9",
         _ => "#8A8178",
     };
 }
@@ -51,6 +51,8 @@ public sealed partial class ShellViewModel : ObservableObject
     public GameProfileService GameProfile { get; }
     public OverlayService Overlay { get; }
     public Cities2ViewModel Cities2 { get; }
+    public HealthViewModel HealthPage { get; }
+    public IncidentRecorder Incidents { get; }
 
     public ObservableCollection<NavItem> Navigation { get; } = new()
     {
@@ -58,7 +60,7 @@ public sealed partial class ShellViewModel : ObservableObject
         new() { Key = "performance", IsHeader = true },
         new() { Key = "detective", Icon = "Search" }, new() { Key = "optimization", Icon = "Optimize" }, new() { Key = "games", Icon = "Games" }, new() { Key = "cities2", Icon = "Board" }, new() { Key = "benchmark", Icon = "Bench" },
         new() { Key = "system", IsHeader = true },
-        new() { Key = "hardware", Icon = "Hardware" }, new() { Key = "drivers", Icon = "Drivers" }, new() { Key = "overclock", Icon = "Overclock" },
+        new() { Key = "health", Icon = "Shield" }, new() { Key = "hardware", Icon = "Hardware" }, new() { Key = "drivers", Icon = "Drivers" }, new() { Key = "overclock", Icon = "Overclock" },
         new() { Key = "control", IsHeader = true },
         new() { Key = "restore", Icon = "Restore" }, new() { Key = "pro", Icon = "Pro" }, new() { Key = "settings", Icon = "Settings" },
     };
@@ -86,6 +88,8 @@ public sealed partial class ShellViewModel : ObservableObject
         Overlay = new OverlayService(this);
         DetectivePage = new DetectiveViewModel(this);
         Cities2 = new Cities2ViewModel(this);
+        HealthPage = new HealthViewModel(this);
+        Incidents = new IncidentRecorder(Monitoring);
         Home = new HomeViewModel(this);
         Optimization = new OptimizationViewModel(this);
         Hardware = new HardwareViewModel(this);
@@ -113,7 +117,7 @@ public sealed partial class ShellViewModel : ObservableObject
         CurrentPage = value switch
         {
             "optimization" => Optimization, "hardware" => Hardware, "drivers" => Drivers, "overclock" => Overclock,
-            "pro" => Pro, "benchmark" => Benchmark, "settings" => Settings, "games" => Games, "restore" => Restore, "detective" => DetectivePage, "cities2" => Cities2, _ => Home,
+            "pro" => Pro, "benchmark" => Benchmark, "settings" => Settings, "games" => Games, "restore" => Restore, "detective" => DetectivePage, "cities2" => Cities2, "health" => HealthPage, _ => Home,
         };
         (CurrentPage as IPageActivated)?.OnActivated();
     }

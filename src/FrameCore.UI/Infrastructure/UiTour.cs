@@ -98,6 +98,21 @@ public static class UiTour
             foreach (var section in new[] { "quick", "lab", "ingame" })
                 pages.Add(await Visit(shell, window, dir, "bench-" + section, () => { shell.CurrentKey = "benchmark"; shell.Benchmark.Section = section; }, scrollShots: 2));
 
+            // 2.3: PC health page, every section, with this VM's real data.
+            shell.CurrentKey = "health";
+            await shell.HealthPage.RefreshAsync();
+            foreach (var section in new[] { "summary", "problems", "storage", "security", "upgrade" })
+                pages.Add(await Visit(shell, window, dir, "health-" + section, () => { shell.CurrentKey = "health"; shell.HealthPage.Section = section; }, scrollShots: 2));
+            report["health"] = new Dictionary<string, object?>
+            {
+                ["status"] = shell.HealthPage.Status, ["power"] = shell.HealthPage.PowerScore, ["condition"] = shell.HealthPage.HealthScore,
+                ["scores"] = shell.HealthPage.Scores.Select(c => $"{c.Name}: {c.Health} · {c.RankText} · {c.TierText}").ToList(),
+                ["problems"] = shell.HealthPage.Problems.Select(p => $"[{p.Level}] {p.Title} ×{p.Count}").ToList(),
+                ["disks"] = shell.HealthPage.Disks.Select(d => $"{d.Name}: {d.HealthText} · {d.WearText} · {d.LinkText}").ToList(),
+                ["security"] = shell.HealthPage.Security.Select(x => $"[{x.Level}] {x.Title}").ToList(),
+                ["upgrades"] = shell.HealthPage.Upgrades.Select(u => $"{u.Rank}. {u.Title}").ToList(),
+            };
+
             // CPU overclocking guide: the test VM has a server CPU (no guide), so a desktop Ryzen 5 7600 profile is shown
             // for the screenshots only (nothing is read from or written to this machine), then the real profile is restored.
             {

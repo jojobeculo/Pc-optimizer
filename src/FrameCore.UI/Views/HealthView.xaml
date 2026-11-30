@@ -1,0 +1,346 @@
+<UserControl x:Class="FrameCore.UI.Views.HealthView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:i="clr-namespace:FrameCore.UI.Infrastructure">
+    <UserControl.Resources>
+        <!-- A coloured "level" pill (Success / Warning / Danger / Info) -->
+        <Style x:Key="LevelPill" TargetType="Border">
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="9,2"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{StaticResource Pad.Page}">
+            <!-- Header -->
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button Style="{StaticResource Button.Secondary}" Command="{Binding RefreshCommand}" IsEnabled="{Binding Loading, Converter={StaticResource Not}}">
+                        <StackPanel Orientation="Horizontal">
+                            <i:Icon Glyph="{StaticResource Icon.Refresh}" Width="14" Height="14" Foreground="{DynamicResource Brush.Text}" Margin="0,0,7,0"/>
+                            <TextBlock Text="{i:Loc common.refresh}"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="40" Height="40" CornerRadius="11" Background="#10B981" VerticalAlignment="Center">
+                        <i:Icon Glyph="{StaticResource Icon.Shield}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                    </Border>
+                    <TextBlock Text="{i:Loc health.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DockPanel>
+            <TextBlock Text="{i:Loc health.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,14" MaxWidth="820" HorizontalAlignment="Left" TextWrapping="Wrap"/>
+
+            <WrapPanel Margin="0,0,0,10">
+                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc health.tab.summary}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=summary}"/>
+                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc health.tab.problems}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=problems}"/>
+                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc health.tab.storage}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=storage}"/>
+                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc health.tab.security}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=security}"/>
+                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc health.tab.upgrade}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=upgrade}"/>
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Margin="2,-4,0,14">
+                <i:Icon Glyph="{StaticResource Icon.Info}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,7,0" VerticalAlignment="Top"/>
+                <TextBlock Text="{Binding SectionDescription}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" MaxWidth="820"/>
+            </StackPanel>
+            <ProgressBar IsIndeterminate="True" Margin="0,0,0,14" Visibility="{Binding Loading, Converter={StaticResource BoolToVis}}"/>
+
+            <!-- ============================================================ Summary -->
+            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=summary}">
+                <Border Style="{StaticResource Card.Hero}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <!-- Class of the PC -->
+                        <StackPanel Margin="0,0,28,0">
+                            <Grid Width="132" Height="132">
+                                <i:GaugeRing Value="{Binding PowerFraction}" Thickness="12" Track="{DynamicResource Brush.Inset}" Fill="{DynamicResource Brush.AccentGradient}"/>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock HorizontalAlignment="Center" Style="{StaticResource Text.Metric}" FontSize="34" i:Motion.CountTo="{Binding PowerScore}" i:Motion.CountFormat="0"/>
+                                    <TextBlock HorizontalAlignment="Center" Text="/ 100" Style="{StaticResource Text.Caption}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{i:Loc health.power.title}" Style="{StaticResource Text.CardTitle}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <!-- Health -->
+                        <StackPanel Grid.Column="1" Margin="0,0,28,0">
+                            <Grid Width="132" Height="132">
+                                <i:GaugeRing Value="{Binding HealthFraction}" Thickness="12" Track="{DynamicResource Brush.Inset}" Fill="{Binding HealthKey, Converter={StaticResource LevelBrush}, ConverterParameter=vivid}"/>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock HorizontalAlignment="Center" Style="{StaticResource Text.Metric}" FontSize="34" i:Motion.CountTo="{Binding HealthScore}" i:Motion.CountFormat="0"/>
+                                    <TextBlock HorizontalAlignment="Center" Text="/ 100" Style="{StaticResource Text.Caption}"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="{i:Loc health.health.title}" Style="{StaticResource Text.CardTitle}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SummaryLine}" Style="{StaticResource Text.Section}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap"><Run Text="{i:Loc health.power.title}" FontWeight="SemiBold"/><Run Text=" : "/><Run Text="{Binding PowerText, Mode=OneWay}"/></TextBlock>
+                            <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,4,0,0"><Run Text="{i:Loc health.health.title}" FontWeight="SemiBold"/><Run Text=" : "/><Run Text="{Binding HealthText, Mode=OneWay}"/></TextBlock>
+                            <ToggleButton x:Name="HowToggle" Style="{StaticResource Toggle.Link}" Content="{i:Loc health.how.toggle}" Margin="-4,10,0,0"/>
+                            <TextBlock Text="{i:Loc health.how}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding IsChecked, ElementName=HowToggle, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding Scores}" Margin="-6,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={StaticResource WidthToColumns}, ConverterParameter=900:2:3}"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="6" i:Motion.Enter="99">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Grid DockPanel.Dock="Right" Width="58" Height="58">
+                                            <i:GaugeRing Value="{Binding HealthFraction}" Thickness="6" Track="{DynamicResource Brush.Inset}" Fill="{Binding HealthKey, Converter={StaticResource LevelBrush}, ConverterParameter=vivid}"/>
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="16" i:Motion.CountTo="{Binding Health}" i:Motion.CountFormat="0"/>
+                                        </Grid>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+                                            <Border Width="30" Height="30" CornerRadius="8" Background="{Binding Tint}" VerticalAlignment="Top">
+                                                <i:Icon Glyph="{Binding Icon, Converter={StaticResource Res}}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                                            </Border>
+                                            <StackPanel Margin="10,0,0,0" MaxWidth="210">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Text.CardTitle}"/>
+                                                <TextBlock Text="{Binding Model}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Ellipse Width="8" Height="8" Fill="{Binding HealthKey, Converter={StaticResource LevelBrush}, ConverterParameter=vivid}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding HealthText}" Style="{StaticResource Text.Caption}"/>
+                                    </StackPanel>
+                                    <!-- Class among the models known to FrameCore -->
+                                    <StackPanel Margin="0,10,0,0" Visibility="{Binding HasRank, Converter={StaticResource BoolToVis}}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding TierText}" Style="{StaticResource Text.Caption}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{i:Loc health.rank.title}" Style="{StaticResource Text.Overline}"/>
+                                        </DockPanel>
+                                        <Border Height="8" CornerRadius="4" Background="{DynamicResource Brush.Inset}" ClipToBounds="True" Margin="0,5,0,3">
+                                            <Border CornerRadius="4" Background="{Binding Tint}" i:Motion.Fraction="{Binding RankFraction}"/>
+                                        </Border>
+                                        <TextBlock Text="{Binding RankText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <ToggleButton Style="{StaticResource Toggle.Link}" Content="{i:Loc health.checks.toggle}" IsChecked="{Binding ShowChecks}" Margin="-4,10,0,0"/>
+                                    <ItemsControl ItemsSource="{Binding Checks}" Margin="0,4,0,0" Visibility="{Binding ShowChecks, Converter={StaticResource BoolToVis}}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,3">
+                                                    <i:Icon x:Name="Ic" DockPanel.Dock="Left" Glyph="{StaticResource Icon.CheckCircle}" Width="14" Height="14" Foreground="{DynamicResource Brush.Success}" Margin="0,1,8,0" VerticalAlignment="Top"/>
+                                                    <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                                                </DockPanel>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Ok}" Value="False">
+                                                        <Setter TargetName="Ic" Property="Glyph" Value="{StaticResource Icon.XCircle}"/>
+                                                        <Setter TargetName="Ic" Property="Foreground" Value="{DynamicResource Brush.Danger}"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- ============================================================ Problems journal -->
+            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=problems}">
+                <DockPanel Margin="0,0,0,10">
+                    <WrapPanel DockPanel.Dock="Right">
+                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc problems.days.7}" IsChecked="{Binding ProblemDays, Converter={StaticResource Eq}, ConverterParameter=7}"/>
+                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc problems.days.30}" IsChecked="{Binding ProblemDays, Converter={StaticResource Eq}, ConverterParameter=30}"/>
+                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc problems.days.90}" IsChecked="{Binding ProblemDays, Converter={StaticResource Eq}, ConverterParameter=90}"/>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding ProblemsSummary}" Style="{StaticResource Text.CardTitle}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Problems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,10" i:Motion.Enter="99">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="36" Height="36" CornerRadius="10" VerticalAlignment="Top" Background="{Binding Level, Converter={StaticResource LevelBrush}, ConverterParameter=soft}">
+                                        <i:Icon Glyph="{Binding Icon, Converter={StaticResource Res}}" Width="19" Height="19" Foreground="{Binding Level, Converter={StaticResource LevelBrush}}"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                                <Border Style="{StaticResource Badge}" Margin="8,0,0,0" Background="{DynamicResource Brush.NeutralSoft}">
+                                                    <TextBlock Style="{StaticResource Text.Badge}"><Run Text="×"/><Run Text="{Binding Count, Mode=OneWay}"/></TextBlock>
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.CardTitle}" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Time, StringFormat='{}{0:g}'}" Style="{StaticResource Text.Caption}" Margin="0,2,0,8"/>
+                                        <TextBlock Text="{i:Loc problems.cause}" Style="{StaticResource Text.Overline}"/>
+                                        <TextBlock Text="{Binding Cause}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                                        <TextBlock Text="{i:Loc problems.fix}" Style="{StaticResource Text.Overline}"/>
+                                        <TextBlock Text="{Binding Fix}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                            <Button Style="{StaticResource Button.SmallPrimary}" Content="{Binding ActionLabel}" Visibility="{Binding CanFix, Converter={StaticResource BoolToVis}}"
+                                                    Command="{Binding DataContext.ActCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding ActionId}"/>
+                                            <TextBlock Text="{i:Loc problems.manual}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
+                                                       Visibility="{Binding CanFix, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{i:Loc problems.note}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <!-- ============================================================ Storage -->
+            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=storage}">
+                <ItemsControl ItemsSource="{Binding Disks}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,12" i:Motion.Enter="99">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Background="{Binding HealthKey, Converter={StaticResource LevelBrush}, ConverterParameter=soft}" VerticalAlignment="Top">
+                                            <TextBlock Style="{StaticResource Text.Badge}" Text="{Binding HealthText}" Foreground="{Binding HealthKey, Converter={StaticResource LevelBrush}}"/>
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="34" Height="34" CornerRadius="9" Background="#12A89A"><i:Icon Glyph="{StaticResource Icon.Disk}" Width="19" Height="19" StrokeWidth="2.1" Foreground="#FFFFFF"/></Border>
+                                            <StackPanel Margin="12,0,0,0">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Text.CardTitle}"/>
+                                                <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Type, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Size, Mode=OneWay}"/></TextBlock>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <!-- Alerts first -->
+                                    <ItemsControl ItemsSource="{Binding Alerts}" Margin="0,12,0,0" Visibility="{Binding HasAlerts, Converter={StaticResource BoolToVis}}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource Banner}" Background="{DynamicResource Brush.WarningSoft}" Margin="0,0,0,6" Padding="12,8">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <i:Icon Glyph="{StaticResource Icon.Warning}" Width="15" Height="15" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,8,0"/>
+                                                        <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="760"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{i:Loc disk.section.life}" Style="{StaticResource Text.Overline}"/>
+                                            <TextBlock Text="{Binding WearText}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,4,0,2" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding WrittenText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding LifeText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                            <TextBlock Text="{Binding ErrorsText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                            <TextBlock Text="{Binding TempText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{i:Loc disk.section.space}" Style="{StaticResource Text.Overline}"/>
+                                            <Border Height="10" CornerRadius="5" Background="{DynamicResource Brush.Inset}" ClipToBounds="True" Margin="0,6,0,4">
+                                                <Border CornerRadius="5" Background="#12A89A" i:Motion.Fraction="{Binding UsedFraction}"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding FreeText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{i:Loc disk.section.link}" Style="{StaticResource Text.Overline}" Margin="0,10,0,0"/>
+                                            <TextBlock Text="{Binding LinkText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{Binding LinkKey, Converter={StaticResource LevelBrush}}"/>
+                                            <TextBlock Text="{Binding SpeedText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource Button.Secondary}" Content="{i:Loc disk.testSpeed}" Command="{Binding ActCommand}" CommandParameter="nav:benchmark" Margin="0,0,8,0"/>
+                </StackPanel>
+                <TextBlock Text="{i:Loc disk.note}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            </StackPanel>
+
+            <!-- ============================================================ Security -->
+            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=security}">
+                <Border Style="{StaticResource Banner}" Background="{DynamicResource Brush.InfoSoft}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding SecuritySummary}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="{i:Loc security.disclaimer}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Security}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="18,14">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Ellipse Width="11" Height="11" Margin="0,5,12,0" VerticalAlignment="Top" Fill="{Binding Level, Converter={StaticResource LevelBrush}, ConverterParameter=vivid}"/>
+                                    <StackPanel Grid.Column="1">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Background="{DynamicResource Brush.NeutralSoft}" VerticalAlignment="Top">
+                                                <TextBlock Style="{StaticResource Text.Badge}" Text="{Binding CategoryText}"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        <TextBlock Text="{Binding Advice}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                        <WrapPanel Margin="0,8,0,0">
+                                            <Button Style="{StaticResource Button.Small}" Content="{Binding ActionLabel}" Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0"
+                                                    Command="{Binding DataContext.ActCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding ActionId}"/>
+                                            <Button Style="{StaticResource Button.Small}" Content="{i:Loc security.showFile}" Visibility="{Binding HasFile, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0"
+                                                    Command="{Binding DataContext.ShowFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            <Button Style="{StaticResource Button.Small}" Content="{i:Loc security.virustotal}" Visibility="{Binding HasFile, Converter={StaticResource BoolToVis}}"
+                                                    ToolTip="{i:Loc security.virustotal.tip}"
+                                                    Command="{Binding DataContext.CheckOnlineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- ============================================================ Upgrades -->
+            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=upgrade}">
+                <TextBlock Text="{i:Loc upgrade.none}" Style="{StaticResource Text.Muted}" Visibility="{Binding Upgrades.Count, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                <ItemsControl ItemsSource="{Binding Upgrades}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,10" i:Motion.Enter="99">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Width="38" Height="38" CornerRadius="19" VerticalAlignment="Top">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#CC4A0A" Offset="0"/><GradientStop Color="#D6336C" Offset="1"/></LinearGradientBrush>
+                                        </Border.Background>
+                                        <TextBlock Text="{Binding Rank}" Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Background="{DynamicResource Brush.AccentSoft}" VerticalAlignment="Top">
+                                                <TextBlock Style="{StaticResource Text.Badge}" Text="{Binding BudgetText}" Foreground="{DynamicResource Brush.AccentText}"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.CardTitle}" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                        <TextBlock Text="{i:Loc upgrade.why}" Style="{StaticResource Text.Overline}" Margin="0,8,0,0"/>
+                                        <TextBlock Text="{Binding Why}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                        <TextBlock Text="{i:Loc upgrade.gain}" Style="{StaticResource Text.Overline}" Margin="0,8,0,0"/>
+                                        <TextBlock Text="{Binding Gain}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{i:Loc upgrade.note}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

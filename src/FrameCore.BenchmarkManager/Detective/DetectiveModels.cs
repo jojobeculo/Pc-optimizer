@@ -84,10 +84,12 @@ public sealed class PingSummary
 public sealed class StabilityEvent
 {
     public DateTime Time { get; set; }
-    /// <summary>bugcheck | unexpectedShutdown | whea | gpuReset | appCrash | diskError | memoryTest</summary>
+    /// <summary>bugcheck | unexpectedShutdown | whea | gpuReset | appCrash | diskError | memoryTest | appHang | lowMemory | liveKernel</summary>
     public string Kind { get; set; } = "";
     public string Detail { get; set; } = "";
     public string? Code { get; set; }
+    /// <summary>Second piece of information (application crash: exception code; low memory: program that used the most).</summary>
+    public string? Extra { get; set; }
 }
 
 public sealed class ProcessVerdict

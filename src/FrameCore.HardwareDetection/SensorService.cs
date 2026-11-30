@@ -85,7 +85,7 @@ public sealed class SensorService : IDisposable
         foreach (var s in hw.Sensors)
         {
             if (s.SensorType is not (SensorType.Temperature or SensorType.Clock or SensorType.Power or SensorType.Voltage
-                or SensorType.Load or SensorType.Fan or SensorType.SmallData or SensorType.Data or SensorType.Control)) continue;
+                or SensorType.Load or SensorType.Fan or SensorType.SmallData or SensorType.Data or SensorType.Control or SensorType.Level)) continue;
             into.Add(new SensorReading
             {
                 Hardware = hw.Name, HardwareType = hw.HardwareType.ToString(), Name = s.Name, Type = s.SensorType.ToString(),

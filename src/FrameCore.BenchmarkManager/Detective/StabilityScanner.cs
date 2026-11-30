@@ -47,13 +47,41 @@ public static class StabilityScanner
         Read("System", Q("Provider[@Name='Microsoft-Windows-MemoryDiagnostics-Results']"),
             e => new StabilityEvent { Time = T(e), Kind = "memoryTest", Code = e.Id.ToString(), Detail = SafeDescription(e) }, 5);
         Read("Application", Q("Provider[@Name='Application Error'] and EventID=1000"),
-            e => new StabilityEvent { Time = T(e), Kind = "appCrash", Detail = Prop(e, 0) ?? "", Code = Prop(e, 3) });
+            e => new StabilityEvent { Time = T(e), Kind = "appCrash", Detail = Prop(e, 0) ?? "", Code = Prop(e, 3), Extra = ExceptionCode(Prop(e, 6)) });
+        // 2.3: frozen programs, Windows short of memory, and graphics hangs recovered without a blue screen.
+        Read("Application", Q("Provider[@Name='Application Hang'] and EventID=1002"),
+            e => new StabilityEvent { Time = T(e), Kind = "appHang", Detail = Prop(e, 0) ?? "" }, 100);
+        Read("System", Q("Provider[@Name='Microsoft-Windows-Resource-Exhaustion-Detector'] and EventID=2004"),
+            e => LowMemory(T(e), SafeDescription(e, 2000)), 50);
+        Read("Application", Q("Provider[@Name='Windows Error Reporting'] and EventID=1001"),
+            e => Prop(e, 2) == "LiveKernelEvent" ? new StabilityEvent { Time = T(e), Kind = "liveKernel", Code = Prop(e, 5) } : null, 100);
         return list.OrderByDescending(x => x.Time).ToList();
     }
 
-    private static string SafeDescription(EventRecord e)
+    private static string SafeDescription(EventRecord e, int max = 300)
     {
-        try { var d = e.FormatDescription() ?? ""; return d.Length > 300 ? d[..300] : d; } catch { return ""; }
+        try { var d = e.FormatDescription() ?? ""; return d.Length > max ? d[..max] : d; } catch { return ""; }
+    }
+
+    /// <summary>"0xc0000005" (any case, with or without 0x) → "0xC0000005".</summary>
+    public static string? ExceptionCode(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var t = text.Trim();
+        if (t.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) t = t[2..];
+        return ulong.TryParse(t, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out var v) ? "0x" + v.ToString("X8") : null;
+    }
+
+    /// <summary>Resource-Exhaustion-Detector 2004: the program that used the most virtual memory, from the event text.</summary>
+    public static StabilityEvent LowMemory(DateTime time, string description)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(description, @"([^\s:,()]+\.exe)\s*\((\d+)\)[^\d]+(\d{6,})");
+        return new StabilityEvent
+        {
+            Time = time, Kind = "lowMemory",
+            Detail = m.Success ? m.Groups[1].Value : "",
+            Extra = m.Success && long.TryParse(m.Groups[3].Value, out var bytes) ? (bytes / 1073741824.0).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : null,
+        };
     }
 
     /// <summary>"0x0000001a (0x…)" or "0x1a" → "0x1A".</summary>
