@@ -37,7 +37,8 @@ public sealed class D3D11GpuBench : IGpuBench
 
     public (double compute, double vramGBs) Run(TimeSpan duration, CancellationToken ct)
     {
-        var r = new D3D11StabilityTester(_luid, _temp) { VramMegabytes = 256 }.Run(duration, ct);
+        // Batched submission: keeps the GPU busy (≈ 100 %) instead of waiting for CPU-side checks between passes.
+        var r = new D3D11StabilityTester(_luid, _temp) { VramMegabytes = 256 }.RunThroughput(duration, ct);
         if (r.Error != null) throw new InvalidOperationException(r.Error);
         return (r.ComputeScore, r.BandwidthGBs);
     }

@@ -32,6 +32,20 @@ public sealed class ChartBar
     public bool IsCurrent { get; init; }
     public string Tip { get; init; } = "";
     public QuickRunRow? Run { get; init; }
+    /// <summary>Bar colour: the component colour for the run shown, its pale version for earlier runs.</summary>
+    public System.Windows.Media.Brush Fill { get; init; } = Palette.Neutral;
+}
+
+/// <summary>One temperature tile of the benchmark (value coloured with the temperature scale, plain-language level).</summary>
+public sealed class TempTile
+{
+    public string Name { get; init; } = "";
+    public double Value { get; init; } = double.NaN;
+    public string ValueText => double.IsNaN(Value) ? "—" : Value.ToString("0", CultureInfo.CurrentCulture) + " °C";
+    public string Level { get; init; } = "";
+    public System.Windows.Media.Brush Brush => TempScale.BrushAt(Value);
+    public IReadOnlyList<double> Series { get; init; } = Array.Empty<double>();
+    public bool HasSeries => Series.Count >= 2;
 }
 
 /// <summary>A measured value, readable at a glance and expandable (click) into what it means, every repetition and its history.</summary>
@@ -57,12 +71,26 @@ public sealed partial class MetricRow : ObservableObject
     public IReadOnlyList<ChartBar> History { get; init; } = Array.Empty<ChartBar>();
     public bool HasHistory => History.Count >= 2;
     public bool HasWhat => What.Length > 0;
+    /// <summary>Component key (Cpu, Gpu…) and its colour.</summary>
+    public string ComponentKey { get; init; } = "";
+    public System.Windows.Media.Brush Tint { get; init; } = Palette.Neutral;
+    public System.Windows.Media.Brush TintSoft { get; init; } = Palette.NeutralSoft;
+    /// <summary>What the unit means, in plain words ("points de calcul par seconde…").</summary>
+    public string UnitHelp { get; init; } = "";
+    public bool HasUnitHelp => UnitHelp.Length > 0;
+    public bool HigherIsBetter { get; init; } = true;
     [ObservableProperty] private bool _isExpanded;
 }
 
 /// <summary>Summary card for one component: main figure, what it is for, trend against the previous benchmark.</summary>
-public sealed class ComponentCard
+public sealed partial class ComponentCard : ObservableObject
 {
+    public string ComponentKey { get; init; } = "";
+    public System.Windows.Media.Brush Tint { get; init; } = Palette.Neutral;
+    public System.Windows.Media.Brush TintSoft { get; init; } = Palette.NeutralSoft;
+    public string UnitHelp { get; init; } = "";
+    /// <summary>The explanation is shown only when asked (small "What is it?" link).</summary>
+    [ObservableProperty] private bool _showWhat;
     public string Icon { get; init; } = "Icon.Chip";
     public string Name { get; init; } = "";
     public string What { get; init; } = "";
@@ -145,7 +173,80 @@ public sealed partial class QuickBenchViewModel : ObservableObject
     [ObservableProperty] private bool _networkConsent;
     [ObservableProperty] private int _stressMinutes = 5;
 
+    // ---- 2.3: readability
+    /// <summary>One sentence under the mode choice: what the selected mode does and how long it takes.</summary>
+    public string ModeDescription => Loc.T("quick.mode.desc." + Mode);
+    partial void OnModeChanged(string value) => OnPropertyChanged(nameof(ModeDescription));
+    /// <summary>The detailed list of measurements is folded by default (the cards above give the essentials).</summary>
+    [ObservableProperty] private bool _showAllMetrics;
+    public string AllMetricsTitle => Loc.T(ShowAllMetrics ? "quick.metrics.hide" : "quick.metrics.show", Metrics.Count);
+    partial void OnShowAllMetricsChanged(bool value) => OnPropertyChanged(nameof(AllMetricsTitle));
+    [RelayCommand] private void ToggleAllMetrics() => ShowAllMetrics = !ShowAllMetrics;
+    /// <summary>Temperatures recorded during the benchmark (max / average per component, coloured).</summary>
+    public ObservableCollection<TempTile> Temps { get; } = new();
+    [ObservableProperty] private bool _hasTemps;
+    [ObservableProperty] private double[] _resultCpuTemps = Array.Empty<double>();
+    [ObservableProperty] private double[] _resultGpuTemps = Array.Empty<double>();
+    // Live values while a benchmark runs (from the one-second monitoring loop).
+    [ObservableProperty] private double _liveCpuTemp = double.NaN;
+    [ObservableProperty] private double _liveGpuTemp = double.NaN;
+    [ObservableProperty] private double _liveCpuLoad = double.NaN;
+    [ObservableProperty] private double _liveGpuLoad = double.NaN;
+    [ObservableProperty] private double[] _liveCpuTemps = Array.Empty<double>();
+    [ObservableProperty] private double[] _liveGpuTemps = Array.Empty<double>();
+    [ObservableProperty] private double[] _liveCpuLoads = Array.Empty<double>();
+    [ObservableProperty] private double[] _liveGpuLoads = Array.Empty<double>();
+    public string LiveCpuLoadText => Loc.T("quick.live.loadValue", double.IsNaN(LiveCpuLoad) ? "—" : LiveCpuLoad.ToString("0", CultureInfo.CurrentCulture));
+    public string LiveGpuLoadText => Loc.T("quick.live.loadValue", double.IsNaN(LiveGpuLoad) ? "—" : LiveGpuLoad.ToString("0", CultureInfo.CurrentCulture));
+    partial void OnLiveCpuLoadChanged(double value) => OnPropertyChanged(nameof(LiveCpuLoadText));
+    partial void OnLiveGpuLoadChanged(double value) => OnPropertyChanged(nameof(LiveGpuLoadText));
+    /// <summary>The list of saved runs is folded under the history chart.</summary>
+    [ObservableProperty] private bool _showHistoryList;
+    public string HistoryListTitle => Loc.T(ShowHistoryList ? "quick.history.hide" : "quick.history.show", History.Count);
+    partial void OnShowHistoryListChanged(bool value) => OnPropertyChanged(nameof(HistoryListTitle));
+    [RelayCommand] private void ToggleHistoryList() => ShowHistoryList = !ShowHistoryList;
+    [ObservableProperty] private string _liveCpuLevel = "";
+    [ObservableProperty] private string _liveGpuLevel = "";
+    private readonly List<double> _liveCpuT = new(), _liveGpuT = new(), _liveCpuL = new(), _liveGpuL = new();
+
     public QuickBenchViewModel(ShellViewModel shell) => _shell = shell;
+
+    private void OnLiveSample(object? sender, MonitorSnapshot s) => ShellViewModel.Ui(() =>
+    {
+        static void Push(List<double> l, double v) { l.Add(v); if (l.Count > 300) l.RemoveAt(0); }
+        Push(_liveCpuT, s.CpuTemp ?? double.NaN);
+        Push(_liveGpuT, s.GpuTemp ?? double.NaN);
+        Push(_liveCpuL, s.Cpu.TotalPercent is { } c ? c : double.NaN);
+        Push(_liveGpuL, s.PrimaryGpu?.UtilizationPercent ?? double.NaN);
+        LiveCpuTemp = s.CpuTemp ?? double.NaN;
+        LiveGpuTemp = s.GpuTemp ?? double.NaN;
+        LiveCpuLoad = s.Cpu.TotalPercent is { } c2 ? c2 : double.NaN;
+        LiveGpuLoad = s.PrimaryGpu?.UtilizationPercent ?? double.NaN;
+        LiveCpuLevel = Loc.T("temp.level." + TempScale.Level(LiveCpuTemp, gpu: false));
+        LiveGpuLevel = Loc.T("temp.level." + TempScale.Level(LiveGpuTemp, gpu: true));
+        LiveCpuTemps = _liveCpuT.ToArray(); LiveGpuTemps = _liveGpuT.ToArray();
+        LiveCpuLoads = _liveCpuL.ToArray(); LiveGpuLoads = _liveGpuL.ToArray();
+    });
+
+    private void StartLive()
+    {
+        _liveCpuT.Clear(); _liveGpuT.Clear(); _liveCpuL.Clear(); _liveGpuL.Clear();
+        LiveCpuTemps = LiveGpuTemps = LiveCpuLoads = LiveGpuLoads = Array.Empty<double>();
+        LiveCpuTemp = LiveGpuTemp = LiveCpuLoad = LiveGpuLoad = double.NaN;
+        _shell.Monitoring.Updated -= OnLiveSample;
+        _shell.Monitoring.Updated += OnLiveSample;
+    }
+
+    private void StopLive() => _shell.Monitoring.Updated -= OnLiveSample;
+
+    /// <summary>Raw unit → short id used for the plain-language unit texts.</summary>
+    private static string UnitId(string unit) => unit switch
+    {
+        "u/s" => "ups", "passes/s" => "pps", "GB/s" => "gbs", "MB/s" => "mbs", "IOPS" => "iops", "µs" => "us", "ns" => "ns",
+        "%" => "pct", "GFLOPS" => "gflops", "ms" => "ms", "Go" => "go", "°C" => "c", _ => "",
+    };
+    public static string FriendlyUnit(string unit) => UnitId(unit) is { Length: > 0 } id ? Loc.T("unit." + id) : unit;
+    public static string UnitHelpText(string unit) => UnitId(unit) is { Length: > 0 } id ? Loc.T("unit." + id + ".what") : "";
 
     public void Load()
     {
@@ -155,6 +256,7 @@ public sealed partial class QuickBenchViewModel : ObservableObject
         if (History.Count >= 2 && CompareAfter == null) { CompareAfter = History[0]; CompareBefore = History[1]; }
         FillChartMetrics();
         BuildChart();
+        OnPropertyChanged(nameof(HistoryListTitle));
     }
 
     private QuickBenchResult? _shown;
@@ -170,8 +272,10 @@ public sealed partial class QuickBenchViewModel : ObservableObject
 
     private List<ChartBar> HistoryBars(string key, QuickBenchResult current)
     {
-        var runs = SameMachineRuns(current).Where(x => x.Get(key) is { Measured: true }).TakeLast(12).ToList();
+        var version = current.Get(key)?.Version ?? 1;
+        var runs = SameMachineRuns(current).Where(x => x.Get(key) is { Measured: true } m && m.Version == version).TakeLast(12).ToList();
         if (runs.Count == 0) return new();
+        var (strong, soft) = Palette.For(runs[^1].Get(key)!.Component.ToString());
         var values = runs.Select(x => x.Get(key)!.Median).ToList();
         var higher = runs[0].Get(key)!.HigherIsBetter;
         var max = values.Max(); var min = values.Min();
@@ -184,7 +288,8 @@ public sealed partial class QuickBenchViewModel : ObservableObject
             return new ChartBar
             {
                 Label = x.StartedUtc.ToLocalTime().ToString("d MMM", CultureInfo.CurrentCulture), Value = Num(v), Fraction = f,
-                IsCurrent = x.Id == current.Id, Tip = $"{x.StartedUtc.ToLocalTime():g} · {x.Label}\n{Num(v)} {unit}",
+                IsCurrent = x.Id == current.Id, Tip = $"{x.StartedUtc.ToLocalTime():g} · {x.Label}\n{Num(v)} {FriendlyUnit(unit)}",
+                Fill = x.Id == current.Id ? strong : soft,
                 Run = History.FirstOrDefault(h => h.Result.Id == x.Id),
             };
         }).ToList();
@@ -241,10 +346,13 @@ public sealed partial class QuickBenchViewModel : ObservableObject
             var trend = previous == null ? Loc.T("quick.summary.noPrevious")
                 : mc == null ? Loc.T("quick.trend.NotComparable")
                 : Loc.T("quick.trend." + mc.Verdict, mc.ImprovementPercent is { } p ? (p >= 0 ? "+" : "") + p.ToString("0.0", CultureInfo.CurrentCulture) + " %" : "");
+            var (tint, soft) = Palette.For(c.ToString());
             Components.Add(new ComponentCard
             {
-                Icon = icon, Name = Capitalize(Loc.T("bench.component." + c)), What = Loc.T("bench.component." + c + ".what"), Headline = Loc.T("metric." + key),
-                Value = m.Measured ? Num(m.Median) : "—", Unit = m.Measured ? m.Unit : Loc.T("quick.unavailable." + (m.UnavailableReason ?? "unknown")),
+                ComponentKey = c.ToString(), Tint = tint, TintSoft = soft, UnitHelp = m.Measured ? UnitHelpText(m.Unit) : "",
+                Icon = icon, Name = Capitalize(Loc.T("bench.component." + c)), What = Loc.T("bench.component." + c + ".what") + " " + Loc.T("metric." + key + ".what"),
+                Headline = Loc.T("metric." + key),
+                Value = m.Measured ? Num(m.Median) : "—", Unit = m.Measured ? FriendlyUnit(m.Unit) : Loc.T("quick.unavailable." + (m.UnavailableReason ?? "unknown")),
                 Trend = trend,
                 TrendKey = mc?.Verdict switch { ChangeVerdict.Improved => "Success", ChangeVerdict.Regressed => "Danger", ChangeVerdict.Inconclusive => "Warning", _ => "Neutral" },
                 History = m.Measured ? HistoryBars(key, r) : new(),
@@ -265,6 +373,7 @@ public sealed partial class QuickBenchViewModel : ObservableObject
         if (_shell.Diagnostic == null) { Dialogs.Info(Loc.T("quick.title"), Loc.T("quick.needDiagnostic")); return; }
         if (!Dialogs.Confirm(Loc.T("quick.confirm.title"), Loc.T("quick.confirm." + Mode), Loc.T("quick.start"), danger: Mode == "complete")) return;
         Running = true;
+        StartLive();
         _cts = new CancellationTokenSource();
         Steps.Clear();
         foreach (var k in StepKeysFor(Mode)) Steps.Add(new StepItem { Key = k, Title = Loc.T("quick.step." + k) });
@@ -301,7 +410,7 @@ public sealed partial class QuickBenchViewModel : ObservableObject
             Core.Log.Error("QuickBench", "Run failed", ex);
             Dialogs.Error(ex.Message);
         }
-        finally { Running = false; CurrentStep = ""; }
+        finally { Running = false; CurrentStep = ""; StopLive(); }
     }
 
     [RelayCommand] private void Cancel() => _cts?.Cancel();
@@ -313,9 +422,23 @@ public sealed partial class QuickBenchViewModel : ObservableObject
     {
         _shown = r;
         Metrics.Clear();
-        foreach (var m in r.Metrics) Metrics.Add(ToRow(m, HistoryBars(m.Key, r)));
+        foreach (var m in r.Metrics.OrderBy(m => m.Component)) Metrics.Add(ToRow(m, HistoryBars(m.Key, r)));
+        OnPropertyChanged(nameof(AllMetricsTitle));
         BuildComponents(r);
         var t = r.Thermals;
+        Temps.Clear();
+        void Tile(string key, double? v, bool gpu, IReadOnlyList<double>? series = null)
+        {
+            if (v is not { } x) return;
+            Temps.Add(new TempTile { Name = Loc.T(key), Value = x, Level = Loc.T("temp.level." + TempScale.Level(x, gpu)), Series = series ?? Array.Empty<double>() });
+        }
+        Tile("quick.temps.cpuMax", t.CpuTempMaxC, false);
+        Tile("quick.temps.cpuAvg", t.CpuTempAvgC, false);
+        Tile("quick.temps.gpuMax", t.GpuTempMaxC, true);
+        Tile("quick.temps.gpuAvg", t.GpuTempAvgC, true);
+        HasTemps = Temps.Count > 0;
+        ResultCpuTemps = t.CpuTempSeries?.Select(x => x ?? double.NaN).ToArray() ?? Array.Empty<double>();
+        ResultGpuTemps = t.GpuTempSeries?.Select(x => x ?? double.NaN).ToArray() ?? Array.Empty<double>();
         ThermalText = t.Samples == 0 ? Loc.T("quick.thermal.none")
             : Loc.T("quick.thermal", Fmt(t.CpuTempMaxC, "0"), Fmt(t.GpuTempMaxC, "0"), Fmt(t.CpuClockAvgMhz, "0"), Fmt(t.CpuClockMinUnderLoadMhz, "0"), Fmt(t.PerformanceLimitMinPercent, "0"));
         ThrottleKey = r.Throttling.ToString();
@@ -334,9 +457,11 @@ public sealed partial class QuickBenchViewModel : ObservableObject
     public static MetricRow ToRow(BenchMetric m, IReadOnlyList<ChartBar>? history = null)
     {
         var (lo, hi) = m.Ci95;
+        var (tint, soft) = Palette.For(m.Component.ToString());
         return new MetricRow
         {
-            Key = m.Key, Name = Loc.T("metric." + m.Key), Component = Loc.T("bench.component." + m.Component), Unit = m.Unit,
+            ComponentKey = m.Component.ToString(), Tint = tint, TintSoft = soft, UnitHelp = UnitHelpText(m.Unit), HigherIsBetter = m.HigherIsBetter,
+            Key = m.Key, Name = Loc.T("metric." + m.Key), Component = Capitalize(Loc.T("bench.component." + m.Component)), Unit = FriendlyUnit(m.Unit),
             What = Loc.Instance.Has("metric." + m.Key + ".what") ? Loc.T("metric." + m.Key + ".what") : "",
             Noise = Loc.T("quick.details.noise", m.NoiseFloorPercent.ToString("0.#", CultureInfo.CurrentCulture)),
             Measured = m.Measured, Samples = m.Measured ? m.Samples.ToList() : Array.Empty<double>(),
@@ -464,15 +589,15 @@ public sealed partial class QuickBenchViewModel : ObservableObject
                     if (comp == BenchComponent.Cpu) LabStatus = Loc.T("throttle." + r.Throttling, r.ThrottlingDetail ?? "");
                     else LabStatus = Loc.T("lab.done");
                     if (comp == BenchComponent.Gpu && profile.PrimaryGpu?.DedicatedVramBytes is > 0 and var vram)
-                        LabResults.Add(new MetricRow { Name = Loc.T("lab.vramCapacity"), Component = Loc.T("bench.component.Gpu"), Value = (vram / 1073741824.0).ToString("0.#"), Unit = "Go" });
+                        LabResults.Add(new MetricRow { Tint = Palette.Gpu, Name = Loc.T("lab.vramCapacity"), Component = Loc.T("bench.component.Gpu"), Value = (vram / 1073741824.0).ToString("0.#"), Unit = "Go" });
                     break;
                 }
                 case "inference":
                 {
                     var single = await Task.Run(() => InferenceProxy.Gflops(TimeSpan.FromSeconds(6), 1, ct));
                     var multi = await Task.Run(() => InferenceProxy.Gflops(TimeSpan.FromSeconds(8), Environment.ProcessorCount, ct));
-                    LabResults.Add(new MetricRow { Name = Loc.T("lab.inference.single"), Component = Loc.T("bench.component.Cpu"), Value = single.ToString("N1"), Unit = "GFLOPS" });
-                    LabResults.Add(new MetricRow { Name = Loc.T("lab.inference.multi"), Component = Loc.T("bench.component.Cpu"), Value = multi.ToString("N1"), Unit = "GFLOPS" });
+                    LabResults.Add(new MetricRow { Tint = Palette.Cpu, Name = Loc.T("lab.inference.single"), Component = Loc.T("bench.component.Cpu"), Value = single.ToString("N1"), Unit = "GFLOPS" });
+                    LabResults.Add(new MetricRow { Tint = Palette.Cpu, Name = Loc.T("lab.inference.multi"), Component = Loc.T("bench.component.Cpu"), Value = multi.ToString("N1"), Unit = "GFLOPS" });
                     LabStatus = Loc.T("lab.inference.note");
                     break;
                 }
@@ -481,10 +606,10 @@ public sealed partial class QuickBenchViewModel : ObservableObject
                     var target = test == "lan" ? profile.Network.FirstOrDefault(n => n.IsUp && n.Gateway != null)?.Gateway : "1.1.1.1";
                     if (target == null) { LabStatus = Loc.T("lab.net.noGateway"); break; }
                     var p = await NetworkManager.LatencyTester.PingAsync(target, 50, 100, ct);
-                    LabResults.Add(new MetricRow { Name = Loc.T("lab.net.avg"), Component = target, Value = Fmt(p.AvgMs, "0.0"), Unit = "ms" });
-                    LabResults.Add(new MetricRow { Name = Loc.T("lab.net.jitter"), Component = target, Value = Fmt(p.JitterMs, "0.0"), Unit = "ms" });
-                    LabResults.Add(new MetricRow { Name = Loc.T("lab.net.max"), Component = target, Value = Fmt(p.MaxMs, "0.0"), Unit = "ms" });
-                    LabResults.Add(new MetricRow { Name = Loc.T("lab.net.loss"), Component = target, Value = p.LossPercent.ToString("0.#"), Unit = "%" });
+                    LabResults.Add(new MetricRow { Tint = Palette.Network, Name = Loc.T("lab.net.avg"), Component = target, Value = Fmt(p.AvgMs, "0.0"), Unit = "ms" });
+                    LabResults.Add(new MetricRow { Tint = Palette.Network, Name = Loc.T("lab.net.jitter"), Component = target, Value = Fmt(p.JitterMs, "0.0"), Unit = "ms" });
+                    LabResults.Add(new MetricRow { Tint = Palette.Network, Name = Loc.T("lab.net.max"), Component = target, Value = Fmt(p.MaxMs, "0.0"), Unit = "ms" });
+                    LabResults.Add(new MetricRow { Tint = Palette.Network, Name = Loc.T("lab.net.loss"), Component = target, Value = p.LossPercent.ToString("0.#"), Unit = "%" });
                     LabStatus = Loc.T("lab.net.note");
                     break;
                 }
@@ -527,10 +652,10 @@ public sealed partial class QuickBenchViewModel : ObservableObject
         }
         var cpu = await cpuTask;
         var g = await gpuTask;
-        LabResults.Add(new MetricRow { Name = Loc.T("lab.stress.cpuErrors"), Component = Loc.T("bench.component.Cpu"), Value = cpu.Errors.ToString(), Unit = "" });
-        if (g != null) LabResults.Add(new MetricRow { Name = Loc.T("lab.stress.gpuErrors"), Component = Loc.T("bench.component.Gpu"), Value = (g.ComputeErrors + g.MemoryErrors).ToString(), Unit = "" });
-        LabResults.Add(new MetricRow { Name = Loc.T("lab.stress.maxCpu"), Component = Loc.T("bench.component.Cpu"), Value = double.IsNaN(maxCpu) ? "—" : maxCpu.ToString("0"), Unit = "°C" });
-        LabResults.Add(new MetricRow { Name = Loc.T("lab.stress.maxGpu"), Component = Loc.T("bench.component.Gpu"), Value = double.IsNaN(maxGpu) ? "—" : maxGpu.ToString("0"), Unit = "°C" });
+        LabResults.Add(new MetricRow { Tint = Palette.Cpu, Name = Loc.T("lab.stress.cpuErrors"), Component = Loc.T("bench.component.Cpu"), Value = cpu.Errors.ToString(), Unit = "" });
+        if (g != null) LabResults.Add(new MetricRow { Tint = Palette.Gpu, Name = Loc.T("lab.stress.gpuErrors"), Component = Loc.T("bench.component.Gpu"), Value = (g.ComputeErrors + g.MemoryErrors).ToString(), Unit = "" });
+        LabResults.Add(new MetricRow { Tint = Palette.Cpu, Name = Loc.T("lab.stress.maxCpu"), Component = Loc.T("bench.component.Cpu"), Value = double.IsNaN(maxCpu) ? "—" : maxCpu.ToString("0"), Unit = "°C" });
+        LabResults.Add(new MetricRow { Tint = Palette.Gpu, Name = Loc.T("lab.stress.maxGpu"), Component = Loc.T("bench.component.Gpu"), Value = double.IsNaN(maxGpu) ? "—" : maxGpu.ToString("0"), Unit = "°C" });
         var passed = cpu.Errors == 0 && (g == null || g.Passed) && abortReason == null && !outer.IsCancellationRequested;
         LabStatus = abortReason ?? (outer.IsCancellationRequested ? Loc.T("lab.cancelled") : Loc.T(passed ? "lab.stress.pass" : "lab.stress.fail"))
                   + (sensorsAvailable ? "" : " " + Loc.T("lab.stress.noSensors"));

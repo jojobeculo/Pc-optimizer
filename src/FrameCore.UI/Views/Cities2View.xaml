@@ -90,7 +90,7 @@
                         <TextBlock Text="{Binding HealthSummary}" Style="{StaticResource Text.Muted}" FontSize="13"/>
                         <WrapPanel Margin="0,16,0,0">
                             <Button Style="{StaticResource Button.Primary}" Command="{Binding PrepareGameCommand}" IsEnabled="{Binding Preparing, Converter={StaticResource Not}}" Margin="0,0,10,8">
-                                <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Games}" Width="16" Height="16" Foreground="{DynamicResource Brush.OnInk}" Margin="0,0,9,0"/><TextBlock Text="{i:Loc cs2.prepare.button}"/></StackPanel>
+                                <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Games}" Width="16" Height="16" Foreground="#FFFFFF" Margin="0,0,9,0"/><TextBlock Text="{i:Loc cs2.prepare.button}"/></StackPanel>
                             </Button>
                             <Button Style="{StaticResource Button.Secondary}" Command="{Binding AnalyzeCommand}" IsEnabled="{Binding Analyzing, Converter={StaticResource Not}}" MinHeight="42" Margin="0,0,10,8">
                                 <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Activity}" Width="15" Height="15" Foreground="{DynamicResource Brush.Text}" Margin="0,0,8,0"/><TextBlock Text="{i:Loc cs2.analyze.start}"/></StackPanel>
@@ -141,7 +141,7 @@
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
                             <Button Style="{StaticResource Button.Primary}" Command="{Binding AnalyzeCommand}" IsEnabled="{Binding Analyzing, Converter={StaticResource Not}}" MinWidth="220">
-                                <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Activity}" Width="15" Height="15" Foreground="{DynamicResource Brush.OnInk}" Margin="0,0,8,0"/><TextBlock Text="{i:Loc cs2.analyze.start}"/></StackPanel>
+                                <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Activity}" Width="15" Height="15" Foreground="#FFFFFF" Margin="0,0,8,0"/><TextBlock Text="{i:Loc cs2.analyze.start}"/></StackPanel>
                             </Button>
                             <Button Style="{StaticResource Button.Secondary}" Content="{i:Loc common.cancel}" Command="{Binding CancelAnalyzeCommand}" Margin="0,8,0,0" Visibility="{Binding Analyzing, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
@@ -212,9 +212,9 @@
                             </StackPanel>
                             <StackPanel Visibility="{Binding SessionBars.Count, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="{i:Loc cs2.fps.history}" Style="{StaticResource Text.Overline}"/>
-                                <ItemsControl ItemsSource="{Binding SessionBars}" ItemTemplate="{StaticResource Bar}" Height="44" Width="240" Margin="0,6,0,0">
-                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                                </ItemsControl>
+                                <ItemsControl ItemsSource="{Binding SessionBars}" ItemTemplate="{StaticResource HistoryBar}" ItemsPanel="{StaticResource HistoryBarsPanel}" Margin="-2,6,0,0"/>
+                                <TextBlock Text="{i:Loc cs2.fps.history.one}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" MaxWidth="220" Margin="0,4,0,0"
+                                           Visibility="{Binding SessionBars.Count, Converter={StaticResource EqVis}, ConverterParameter=1}"/>
                             </StackPanel>
                         </WrapPanel>
                         <TextBlock Text="{i:Loc cs2.bn.title}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,6"/>
@@ -267,7 +267,7 @@
                     </ItemsControl>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                         <Button Style="{StaticResource Button.Primary}" Command="{Binding ApplyActionsCommand}" MinWidth="240">
-                            <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Optimize}" Width="15" Height="15" Foreground="{DynamicResource Brush.OnInk}" Margin="0,0,8,0"/><TextBlock Text="{i:Loc cs2.act.apply}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Optimize}" Width="15" Height="15" Foreground="#FFFFFF" Margin="0,0,8,0"/><TextBlock Text="{i:Loc cs2.act.apply}"/></StackPanel>
                         </Button>
                         <Button Style="{StaticResource Button.Secondary}" Content="{i:Loc cs2.backup.restore}" Command="{Binding RestoreSettingsCommand}" Margin="10,0,0,0"/>
                     </StackPanel>

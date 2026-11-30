@@ -25,6 +25,7 @@
             <i:WidthToColumnsConverter x:Key="WidthToColumns"/>
             <i:ResourceKeyConverter x:Key="Res"/>
             <i:MinWidthToVisibilityConverter x:Key="MinWidthVis"/>
+            <i:TempToBrushConverter x:Key="TempBrush"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

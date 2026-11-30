@@ -16,6 +16,8 @@ public sealed class BenchMetric
     public double NoiseFloorPercent { get; set; } = 3;
     /// <summary>Why the metric could not be measured (null when measured).</summary>
     public string? UnavailableReason { get; set; }
+    /// <summary>Method version: two results of different versions are never compared (1 = FrameCore ≤ 2.2).</summary>
+    public int Version { get; set; } = 1;
 
     [JsonIgnore] public bool Measured => Samples.Count > 0 && UnavailableReason == null;
     [JsonIgnore] public double Median => BenchStatistics.Median(Samples);
@@ -29,6 +31,10 @@ public sealed class ThermalSummary
     public double? CpuTempMaxC { get; set; }
     public double? CpuTempAvgC { get; set; }
     public double? GpuTempMaxC { get; set; }
+    public double? GpuTempAvgC { get; set; }
+    /// <summary>Temperatures read every second under load (null = no reading), for the temperature chart (2.3).</summary>
+    public List<double?>? CpuTempSeries { get; set; }
+    public List<double?>? GpuTempSeries { get; set; }
     public double? CpuClockAvgMhz { get; set; }
     public double? CpuClockMinUnderLoadMhz { get; set; }
     public double? GpuClockAvgMhz { get; set; }

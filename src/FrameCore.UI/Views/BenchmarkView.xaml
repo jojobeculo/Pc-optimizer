@@ -13,11 +13,16 @@
             </StackPanel>
             <TextBlock Text="{i:Loc bench.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,14" MaxWidth="820" HorizontalAlignment="Left"/>
 
-            <WrapPanel Margin="0,0,0,14">
+            <WrapPanel Margin="0,0,0,10">
                 <RadioButton Style="{StaticResource Segment}" Content="{i:Loc bench.tab.quick}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=quick}"/>
                 <RadioButton Style="{StaticResource Segment}" Content="{i:Loc bench.tab.lab}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=lab}"/>
                 <RadioButton Style="{StaticResource Segment}" Content="{i:Loc bench.tab.ingame}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=ingame}"/>
             </WrapPanel>
+            <!-- What the chosen tab is for -->
+            <StackPanel Orientation="Horizontal" Margin="2,-6,0,14">
+                <i:Icon Glyph="{StaticResource Icon.Info}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,7,0" VerticalAlignment="Top"/>
+                <TextBlock Text="{Binding SectionDescription}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" MaxWidth="820"/>
+            </StackPanel>
 
             <ContentControl Content="{Binding Quick}" Focusable="False" Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=quick}">
                 <ContentControl.ContentTemplate><DataTemplate><v:QuickBenchPanel/></DataTemplate></ContentControl.ContentTemplate>

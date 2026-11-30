@@ -15,7 +15,7 @@ public static class QuickBenchComparer
             var a = after.Get(b.Key);
             var m = new MetricComparison { Key = b.Key, Component = b.Component, Unit = b.Unit, NoiseFloorPercent = b.NoiseFloorPercent };
             cmp.Metrics.Add(m);
-            if (a == null || !a.Measured || !b.Measured || b.Median == 0 || double.IsNaN(b.Median) || double.IsNaN(a.Median))
+            if (a == null || !a.Measured || !b.Measured || a.Version != b.Version || b.Median == 0 || double.IsNaN(b.Median) || double.IsNaN(a.Median))
             {
                 m.Verdict = ChangeVerdict.NotComparable;
                 continue;

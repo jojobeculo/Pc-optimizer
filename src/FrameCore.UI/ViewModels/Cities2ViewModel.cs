@@ -587,7 +587,9 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
         foreach (var b in s.Bottlenecks)
             Bottlenecks.Add(new BottleneckRow
             {
-                Title = Loc.T("cs2.bn.title." + b.Kind), Evidence = b.Evidence, Advice = Loc.T("cs2.bn.advice." + b.Kind),
+                // A component that barely limits the game gets the "you have headroom" text, never the "it limits you" advice.
+                Title = Loc.T("cs2.bn.title." + b.Kind), Evidence = b.Evidence,
+                Advice = Loc.T(b.Score < 15 ? "cs2.bn.ok." + b.Kind : "cs2.bn.advice." + b.Kind),
                 Fraction = b.Score / 100, Score = b.Score.ToString("0"), Key = b.Score >= 60 ? "Danger" : b.Score >= 35 ? "Warning" : b.Score >= 15 ? "Accent" : "Success",
             });
         var top = s.Bottlenecks.FirstOrDefault();
@@ -625,6 +627,7 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
             {
                 Label = s.StartedUtc.ToLocalTime().ToString("d MMM", CultureInfo.CurrentCulture), Value = s.AverageFps!.Value.ToString("0"),
                 Fraction = s.AverageFps.Value / Math.Max(1, max), IsCurrent = s == list[^1],
+                Fill = s == list[^1] ? FrameCore.UI.Infrastructure.Palette.Cpu : FrameCore.UI.Infrastructure.Palette.CpuSoft,
                 Tip = $"{s.StartedUtc.ToLocalTime():g}\n{s.AverageFps:0.0} FPS · 1 % low {s.Low1Fps:0.0}",
             });
         if (!HasSession) ShowSession(list[^1]);

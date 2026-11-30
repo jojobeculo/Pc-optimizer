@@ -4,14 +4,22 @@ using System.Windows.Media;
 
 namespace FrameCore.UI.Infrastructure;
 
-/// <summary>Lightweight area/line chart drawn in OnRender (no charting dependency). Bind Values to a new array to refresh.</summary>
+/// <summary>
+/// Lightweight area/line chart drawn in OnRender (no charting dependency). Bind Values to a new array to refresh.
+/// Hovering shows the value under the mouse and how long ago it was measured; HeatScale colours the curve with the
+/// temperature scale (blue → purple) instead of a single colour.
+/// </summary>
 public sealed class SparkChart : FrameworkElement
 {
     public static readonly DependencyProperty ValuesProperty = DependencyProperty.Register(nameof(Values), typeof(IReadOnlyList<double>), typeof(SparkChart),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(nameof(Maximum), typeof(double), typeof(SparkChart),
         new FrameworkPropertyMetadata(100.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty MinimumProperty = DependencyProperty.Register(nameof(Minimum), typeof(double), typeof(SparkChart),
+        new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty AutoScaleProperty = DependencyProperty.Register(nameof(AutoScale), typeof(bool), typeof(SparkChart),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty HeatScaleProperty = DependencyProperty.Register(nameof(HeatScale), typeof(bool), typeof(SparkChart),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(nameof(Stroke), typeof(Brush), typeof(SparkChart),
         new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -21,14 +29,49 @@ public sealed class SparkChart : FrameworkElement
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty CapacityProperty = DependencyProperty.Register(nameof(Capacity), typeof(int), typeof(SparkChart),
         new FrameworkPropertyMetadata(60, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty UnitProperty = DependencyProperty.Register(nameof(Unit), typeof(string), typeof(SparkChart),
+        new FrameworkPropertyMetadata(" %"));
+    public static readonly DependencyProperty SecondsPerSampleProperty = DependencyProperty.Register(nameof(SecondsPerSample), typeof(double), typeof(SparkChart),
+        new FrameworkPropertyMetadata(1.0));
+    public static readonly DependencyProperty ValueFormatProperty = DependencyProperty.Register(nameof(ValueFormat), typeof(string), typeof(SparkChart),
+        new FrameworkPropertyMetadata("0"));
 
     public IReadOnlyList<double>? Values { get => (IReadOnlyList<double>?)GetValue(ValuesProperty); set => SetValue(ValuesProperty, value); }
     public double Maximum { get => (double)GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
+    public double Minimum { get => (double)GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }
     public bool AutoScale { get => (bool)GetValue(AutoScaleProperty); set => SetValue(AutoScaleProperty, value); }
+    public bool HeatScale { get => (bool)GetValue(HeatScaleProperty); set => SetValue(HeatScaleProperty, value); }
     public Brush Stroke { get => (Brush)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
     public Brush? Fill { get => (Brush?)GetValue(FillProperty); set => SetValue(FillProperty, value); }
     public Brush? GridBrush { get => (Brush?)GetValue(GridBrushProperty); set => SetValue(GridBrushProperty, value); }
     public int Capacity { get => (int)GetValue(CapacityProperty); set => SetValue(CapacityProperty, value); }
+    /// <summary>Unit appended to the hovered value (" %", " °C", " FPS"…).</summary>
+    public string Unit { get => (string)GetValue(UnitProperty); set => SetValue(UnitProperty, value); }
+    public double SecondsPerSample { get => (double)GetValue(SecondsPerSampleProperty); set => SetValue(SecondsPerSampleProperty, value); }
+    public string ValueFormat { get => (string)GetValue(ValueFormatProperty); set => SetValue(ValueFormatProperty, value); }
+
+    private int _hover = -1;
+    private readonly System.Windows.Controls.ToolTip _tip = new() { Placement = System.Windows.Controls.Primitives.PlacementMode.Mouse };
+
+    public SparkChart()
+    {
+        ToolTip = _tip;
+        System.Windows.Controls.ToolTipService.SetInitialShowDelay(this, 0);
+        System.Windows.Controls.ToolTipService.SetBetweenShowDelay(this, 0);
+        System.Windows.Controls.ToolTipService.SetShowDuration(this, int.MaxValue);
+        _tip.Opened += (_, _) => _tip.Content = TipText();
+        System.Windows.Controls.ToolTipService.SetIsEnabled(this, false);
+    }
+
+    private (double min, double max) Scale(IReadOnlyList<double> values)
+    {
+        var min = Minimum;
+        var max = AutoScale ? Math.Max(min + 1e-6, values.Where(v => !double.IsNaN(v)).DefaultIfEmpty(min + 1).Max() * 1.15) : Math.Max(min + 1e-6, Maximum);
+        return (min, max);
+    }
+
+    private double StepX(int count) => ActualWidth / (Math.Max(Capacity, count) - 1);
+    private double OffsetX(int count) => (Math.Max(Capacity, count) - count) * StepX(count);
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -42,10 +85,10 @@ public sealed class SparkChart : FrameworkElement
         }
         var values = Values;
         if (values == null || values.Count < 2 || values.All(double.IsNaN)) return;
-        var max = AutoScale ? Math.Max(1e-6, values.Where(v => !double.IsNaN(v)).Max() * 1.15) : Math.Max(1e-6, Maximum);
-        var cap = Math.Max(Capacity, values.Count);
-        var step = w / (cap - 1);
-        var offset = (cap - values.Count) * step;
+        var (min, max) = Scale(values);
+        var step = StepX(values.Count);
+        var offset = OffsetX(values.Count);
+        double Y(double v) => h - Math.Clamp((v - min) / (max - min), 0, 1) * (h - 2) - 1;
         var geo = new StreamGeometry();
         using (var ctx = geo.Open())
         {
@@ -53,25 +96,73 @@ public sealed class SparkChart : FrameworkElement
             for (var i = 0; i < values.Count; i++)
             {
                 if (double.IsNaN(values[i])) { open = false; continue; }
-                var p = new Point(offset + i * step, h - Math.Clamp(values[i] / max, 0, 1) * (h - 2) - 1);
+                var p = new Point(offset + i * step, Y(values[i]));
                 if (!open) { ctx.BeginFigure(p, false, false); open = true; } else ctx.LineTo(p, true, true);
             }
         }
         geo.Freeze();
-        if (Fill != null && !values.Any(double.IsNaN))
+        var stroke = HeatScale ? TempScale.Vertical(min, max, h) : Stroke;
+        var fill = HeatScale ? TempScale.Vertical(min, max, h, 0x30) : Fill;
+        if (fill != null && !values.Any(double.IsNaN))
         {
             var area = new StreamGeometry();
             using (var ctx = area.Open())
             {
                 ctx.BeginFigure(new Point(offset, h), true, true);
-                for (var i = 0; i < values.Count; i++)
-                    ctx.LineTo(new Point(offset + i * step, h - Math.Clamp(values[i] / max, 0, 1) * (h - 2) - 1), true, true);
+                for (var i = 0; i < values.Count; i++) ctx.LineTo(new Point(offset + i * step, Y(values[i])), true, true);
                 ctx.LineTo(new Point(offset + (values.Count - 1) * step, h), true, true);
             }
             area.Freeze();
-            dc.DrawGeometry(Fill, null, area);
+            dc.DrawGeometry(fill, null, area);
         }
-        dc.DrawGeometry(null, new Pen(Stroke, 1.6) { LineJoin = PenLineJoin.Round }, geo);
+        dc.DrawGeometry(null, new Pen(stroke, HeatScale ? 2.2 : 1.6) { LineJoin = PenLineJoin.Round }, geo);
+
+        // Hover: vertical guide + dot on the value under the mouse.
+        if (_hover >= 0 && _hover < values.Count && !double.IsNaN(values[_hover]))
+        {
+            var x = Math.Round(offset + _hover * step) + 0.5;
+            var guide = GridBrush ?? Brushes.Gray;
+            dc.DrawLine(new Pen(guide, 1) { DashStyle = DashStyles.Dash }, new Point(x, 0), new Point(x, h));
+            var dotBrush = HeatScale ? TempScale.BrushAt(values[_hover]) : (Stroke as SolidColorBrush ?? Brushes.Gray);
+            dc.DrawEllipse(Brushes.White, new Pen(dotBrush, 2.2), new Point(x, Y(values[_hover])), 4, 4);
+        }
+    }
+
+    private string TipText()
+    {
+        var values = Values;
+        if (values == null || _hover < 0 || _hover >= values.Count || double.IsNaN(values[_hover])) return "";
+        var ago = (values.Count - 1 - _hover) * SecondsPerSample;
+        var when = ago < 1 ? FrameCore.Core.Localization.Loc.T("chart.now")
+                 : ago < 120 ? FrameCore.Core.Localization.Loc.T("chart.secondsAgo", Math.Round(ago).ToString("0", CultureInfo.CurrentCulture))
+                 : FrameCore.Core.Localization.Loc.T("chart.minutesAgo", (ago / 60).ToString("0.#", CultureInfo.CurrentCulture));
+        return values[_hover].ToString(ValueFormat, CultureInfo.CurrentCulture) + Unit + " · " + when;
+    }
+
+    protected override void OnMouseMove(System.Windows.Input.MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        var values = Values;
+        if (values == null || values.Count < 2) return;
+        var step = StepX(values.Count);
+        var i = (int)Math.Round((e.GetPosition(this).X - OffsetX(values.Count)) / Math.Max(1e-6, step));
+        i = Math.Clamp(i, 0, values.Count - 1);
+        if (i != _hover)
+        {
+            _hover = i;
+            System.Windows.Controls.ToolTipService.SetIsEnabled(this, true);
+            _tip.Content = TipText();
+            InvalidateVisual();
+        }
+    }
+
+    protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        _hover = -1;
+        System.Windows.Controls.ToolTipService.SetIsEnabled(this, false);
+        _tip.IsOpen = false;
+        InvalidateVisual();
     }
 }
 

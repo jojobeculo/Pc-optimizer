@@ -31,6 +31,8 @@ jobs:
     needs: installer
     runs-on: windows-latest
     timeout-minutes: 80
+    permissions:
+      contents: write
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
@@ -88,6 +90,40 @@ jobs:
           while ((Get-Process FrameCore -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 3 }
           Get-Process FrameCore -ErrorAction SilentlyContinue | Stop-Process -Force
           Get-Content "$dir\report.json" -ErrorAction SilentlyContinue | Select-Object -First 120
+
+      - name: Publish the tour screenshots to a review branch (ci-shots/<branch>)
+        # Screenshots as JPEG + the tour reports, force-pushed to one orphan branch per working branch, so the design can
+        # be reviewed without downloading the artifact. Pushes made with GITHUB_TOKEN never start another workflow run.
+        if: always()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $src = "$pwd\out\tour"
+          if (-not (Test-Path $src)) { "no tour output"; exit 0 }
+          $dst = Join-Path $env:RUNNER_TEMP "shots"
+          New-Item -ItemType Directory -Force $dst | Out-Null
+          Add-Type -AssemblyName System.Drawing
+          $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+          $ep = New-Object System.Drawing.Imaging.EncoderParameters 1
+          $ep.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter ([System.Drawing.Imaging.Encoder]::Quality), 80L
+          Get-ChildItem $src -Filter *.png | ForEach-Object {
+            $img = [System.Drawing.Image]::FromFile($_.FullName)
+            $img.Save((Join-Path $dst ($_.BaseName + '.jpg')), $codec, $ep)
+            $img.Dispose()
+          }
+          Copy-Item "$src\report.json" $dst -ErrorAction SilentlyContinue
+          Copy-Item "$pwd\out\user-tour\report.json" (Join-Path $dst 'user-report.json') -ErrorAction SilentlyContinue
+          Set-Location $dst
+          git init -q
+          git checkout -q -b shots
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Tour screenshots for $env:GITHUB_SHA"
+          $branch = "ci-shots/" + ($env:GITHUB_REF_NAME -replace '/', '-')
+          git push -q -f "https://x-access-token:$env:GH_TOKEN@github.com/$env:GITHUB_REPOSITORY.git" "shots:refs/heads/$branch"
+          "pushed $branch"
 
       - uses: actions/download-artifact@v4
         if: success() || failure()

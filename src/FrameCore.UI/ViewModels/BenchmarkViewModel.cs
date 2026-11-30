@@ -65,6 +65,9 @@ public sealed partial class BenchmarkViewModel : ObservableObject, IDiagnosticCo
 
     /// <summary>quick | lab | ingame | history</summary>
     [ObservableProperty] private string _section = "quick";
+    /// <summary>What the selected tab is for, in one sentence (2.3).</summary>
+    public string SectionDescription => Loc.T("bench.tab." + Section + ".desc");
+    partial void OnSectionChanged(string value) => OnPropertyChanged(nameof(SectionDescription));
     public QuickBenchViewModel Quick { get; }
     /// <summary>Optional: the library game being captured, so the measurement calibrates its FPS estimate.</summary>
     public ObservableCollection<FrameCore.BenchmarkManager.Games.GameInfo> GameChoices { get; } = new();

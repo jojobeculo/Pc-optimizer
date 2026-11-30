@@ -248,8 +248,9 @@ public sealed class QuickBenchRunner
     // ------------------------------------------------------------------ GPU
     private void Gpu(QuickBenchResult r, int runs, double seconds, Action<double> p, CancellationToken ct)
     {
-        var compute = new BenchMetric { Key = "gpu.compute", Component = BenchComponent.Gpu, Unit = "passes/s", NoiseFloorPercent = 3 };
-        var vram = new BenchMetric { Key = "gpu.vram", Component = BenchComponent.Gpu, Unit = "GB/s", NoiseFloorPercent = 4 };
+        // Version 2 (FrameCore 2.3): batched GPU work, the card is fully loaded; not comparable with 2.2 results.
+        var compute = new BenchMetric { Key = "gpu.compute", Component = BenchComponent.Gpu, Unit = "passes/s", NoiseFloorPercent = 3, Version = 2 };
+        var vram = new BenchMetric { Key = "gpu.vram", Component = BenchComponent.Gpu, Unit = "GB/s", NoiseFloorPercent = 4, Version = 2 };
         r.Metrics.Add(compute); r.Metrics.Add(vram);
         if (_o.Gpu == null || _o.Gpu.UnavailableReason != null)
         {
@@ -347,6 +348,9 @@ public sealed class QuickBenchRunner
         t.CpuTempMaxC = Max(s.Select(x => x.CpuTempC));
         t.CpuTempAvgC = Avg(s.Select(x => x.CpuTempC));
         t.GpuTempMaxC = Max(s.Select(x => x.GpuTempC));
+        t.GpuTempAvgC = Avg(s.Select(x => x.GpuTempC));
+        t.CpuTempSeries = s.Count == 0 ? null : s.Select(x => x.CpuTempC is { } c ? Math.Round(c, 1) : (double?)null).ToList();
+        t.GpuTempSeries = s.Count == 0 ? null : s.Select(x => x.GpuTempC is { } g ? Math.Round(g, 1) : (double?)null).ToList();
         t.CpuClockAvgMhz = Avg(s.Select(x => x.CpuClockMhz));
         t.CpuClockMinUnderLoadMhz = Min(s.Select(x => x.CpuClockMhz));
         t.GpuClockAvgMhz = Avg(s.Select(x => x.GpuClockMhz));
