@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using FrameCore.Core;
 using FrameCore.Core.Localization;
+using FrameCore.Core.Models;
 using FrameCore.Core.Platform;
 using FrameCore.StartupManager;
 using Microsoft.Win32;
