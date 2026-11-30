@@ -145,7 +145,7 @@
 
             <!-- Showcase -->
             <DockPanel Margin="0,8,0,10">
-                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Command="{Binding ToggleExplorerCommand}">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Command="{Binding ToggleExplorerCommand}" AutomationProperties.Name="{i:Loc games.explore}">
                     <StackPanel Orientation="Horizontal">
                         <i:Icon Glyph="{StaticResource Icon.List}" Width="15" Height="15" Foreground="{DynamicResource Brush.Text}" Margin="0,0,8,0"/>
                         <TextBlock>

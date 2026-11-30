@@ -177,8 +177,8 @@ public static class UiTour
                 cs.ShowSession(session);
                 pages.Add(await Visit(shell, window, dir, "flow-cities2-demo", () => { }, scrollShots: 7));
                 cs.PresetStyle = "fluid";
-                pages.Add(await Visit(shell, window, dir, "flow-cities2-fluid", () => { }, scrollShots: 0));
-                pages.Add(await Visit(shell, window, dir, "flow-home-cs2", () => shell.CurrentKey = "home", scrollShots: 0));
+                pages.Add(await Visit(shell, window, dir, "flow-cities2-fluid", () => { }, scrollShots: 1));
+                pages.Add(await Visit(shell, window, dir, "flow-home-cs2", () => shell.CurrentKey = "home", scrollShots: 1));
                 report["cities2Demo"] = new Dictionary<string, object?>
                 {
                     ["verdict"] = cs.VerdictTitle, ["bottlenecks"] = session.Bottlenecks.Select(b => $"{b.Kind} {b.Score:0}").ToList(),
