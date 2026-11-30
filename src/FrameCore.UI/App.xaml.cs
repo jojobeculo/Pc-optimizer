@@ -38,6 +38,7 @@ public partial class App : Application
         // 2.2 redesign: the new warm light theme is shown once to everyone (the former default was dark); the choice stays in Settings.
         if (settings.DesignVersion < 3) { settings.Theme = "Light"; settings.DesignVersion = 3; try { settings.Save(); } catch { } }
         ApplyTheme(settings.Theme);
+        Motion.UserReduced = settings.ReduceMotion;
         Log.Info("App", $"FrameCore {AppInfo.Version} starting (elevated={AppInfo.IsElevated}, os={Environment.OSVersion.Version})");
 
         var services = new AppServices(settings);
@@ -49,6 +50,8 @@ public partial class App : Application
         Loc.Instance.LanguageChanged += (_, _) => SyncWindowLanguage(window);
         if (tourDir != null) { window.Width = 1440; window.Height = 900; window.WindowStartupLocation = WindowStartupLocation.CenterScreen; }
         MainWindow = window;
+        var shell = _shell;
+        window.SourceInitialized += (_, _) => shell.Overlay.AttachHotkey(window);
         window.Show();
         if (tourDir != null) _ = UiTour.RunAsync(tourDir, _shell, window, startClock);
         else _ = _shell.StartupAsync();
@@ -89,6 +92,7 @@ public partial class App : Application
     {
         try
         {
+            _shell?.Overlay.Dispose();
             _shell?.GameProfile.Dispose();
             _shell?.Monitoring.Dispose();
             _shell?.Services.Broker.Dispose();

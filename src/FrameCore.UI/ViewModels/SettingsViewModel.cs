@@ -22,6 +22,20 @@ public sealed class UpdateManifest
     public string? Notes { get; set; }
 }
 
+/// <summary>One value the overlay can show (check box in Settings).</summary>
+public sealed partial class OverlayItemChoice : ObservableObject
+{
+    private readonly Action<OverlayItemChoice> _changed;
+    public OverlayItemChoice(Action<OverlayItemChoice> changed) => _changed = changed;
+    public string Key { get; init; } = "";
+    public string Group { get; init; } = "";
+    public string Label { get; init; } = "";
+    public string Description { get; init; } = "";
+    public System.Windows.Media.Brush Tint { get; init; } = Palette.Neutral;
+    [ObservableProperty] private bool _isChecked;
+    partial void OnIsCheckedChanged(bool value) => _changed(this);
+}
+
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly ShellViewModel _shell;
@@ -39,6 +53,18 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string _pawnIoStatus = "";
     [ObservableProperty] private string _updateStatus = "";
     [ObservableProperty] private string _reportStatus = "";
+    // ---- 2.3: animations and overlay
+    [ObservableProperty] private bool _reduceMotion;
+    [ObservableProperty] private bool _overlayEnabled;
+    [ObservableProperty] private string _overlayPosition;
+    [ObservableProperty] private string _overlaySize;
+    [ObservableProperty] private string _overlayOpacity;
+    [ObservableProperty] private string _overlayLayout;
+    [ObservableProperty] private bool _overlayHeatAlerts;
+    [ObservableProperty] private bool _overlayShowLabels;
+    public System.Collections.ObjectModel.ObservableCollection<OverlayItemChoice> OverlaySimpleItems { get; } = new();
+    public System.Collections.ObjectModel.ObservableCollection<OverlayItemChoice> OverlayAdvancedItems { get; } = new();
+    private bool _loadingOverlay;
 
     public string Version => AppInfo.Version;
     public string DataFolder => AppPaths.Root;
@@ -55,7 +81,73 @@ public sealed partial class SettingsViewModel : ObservableObject
         _updateUrl = S.UpdateManifestUrl ?? "";
         _presentMonPath = S.PresentMonPath ?? "";
         PawnIoStatus = SensorService.PawnIoInstalled ? Loc.T("settings.pawnio.installed") : Loc.T("settings.pawnio.missing");
+        _reduceMotion = S.ReduceMotion;
+        _overlayEnabled = S.Overlay.Enabled;
+        _overlayPosition = S.Overlay.Position;
+        _overlaySize = S.Overlay.Scale switch { < 0.9 => "s", < 1.1 => "m", < 1.4 => "l", _ => "xl" };
+        _overlayOpacity = S.Overlay.Opacity switch { < 0.5 => "40", < 0.7 => "60", < 0.9 => "80", _ => "100" };
+        _overlayLayout = S.Overlay.Layout;
+        _overlayHeatAlerts = S.Overlay.HeatAlerts;
+        _overlayShowLabels = S.Overlay.ShowLabels;
+        BuildOverlayItems();
+        shell.Overlay.Toggled += (_, _) => { _overlayEnabled = S.Overlay.Enabled; OnPropertyChanged(nameof(OverlayEnabled)); };
+        Loc.Instance.LanguageChanged += (_, _) => BuildOverlayItems();
     }
+
+    private void BuildOverlayItems()
+    {
+        _loadingOverlay = true;
+        OverlaySimpleItems.Clear(); OverlayAdvancedItems.Clear();
+        foreach (var d in OverlayService.Catalog)
+        {
+            var item = new OverlayItemChoice(OnOverlayItemChanged)
+            {
+                Key = d.Key, Group = d.Group, Label = Loc.T("overlay.item." + d.Key), Description = Loc.T("overlay.item." + d.Key + ".desc"),
+                Tint = Palette.For(d.Component).strong, IsChecked = S.Overlay.Items.Contains(d.Key),
+            };
+            (d.Group == "simple" ? OverlaySimpleItems : OverlayAdvancedItems).Add(item);
+        }
+        _loadingOverlay = false;
+    }
+
+    private void OnOverlayItemChanged(OverlayItemChoice item)
+    {
+        if (_loadingOverlay) return;
+        // Keep the catalogue order so the overlay reads the same way every time.
+        S.Overlay.Items = OverlayService.Catalog.Select(c => c.Key)
+            .Where(k => OverlaySimpleItems.Concat(OverlayAdvancedItems).FirstOrDefault(i => i.Key == k)?.IsChecked == true).ToList();
+        SaveOverlay();
+        if (item.IsChecked && item.Key is "fps" or "fpsLow" or "frametime" && S.Overlay.Enabled) _ = EnsureWorkerForFpsAsync();
+    }
+
+    private void SaveOverlay()
+    {
+        S.Save();
+        _shell.Overlay.Apply();
+    }
+
+    /// <summary>The frame counter reads the game's present events, which needs administrator rights (one UAC prompt).</summary>
+    private async Task EnsureWorkerForFpsAsync()
+    {
+        if (_shell.Privileged.IsConnected) return;
+        try { await Task.Run(() => _shell.Privileged.Ensure()); }
+        catch (ElevationDeclinedException) { /* the overlay shows "admin" instead of the FPS */ }
+        catch (Exception ex) { Log.Warn("Settings", "overlay elevation: " + ex.Message); }
+    }
+
+    partial void OnReduceMotionChanged(bool value) { S.ReduceMotion = value; S.Save(); Motion.UserReduced = value; }
+    partial void OnOverlayEnabledChanged(bool value)
+    {
+        S.Overlay.Enabled = value;
+        SaveOverlay();
+        if (value && S.Overlay.Items.Any(k => k is "fps" or "fpsLow" or "frametime")) _ = EnsureWorkerForFpsAsync();
+    }
+    partial void OnOverlayPositionChanged(string value) { S.Overlay.Position = value; SaveOverlay(); }
+    partial void OnOverlaySizeChanged(string value) { S.Overlay.Scale = value switch { "s" => 0.85, "l" => 1.25, "xl" => 1.5, _ => 1.0 }; SaveOverlay(); }
+    partial void OnOverlayOpacityChanged(string value) { S.Overlay.Opacity = value switch { "40" => 0.4, "60" => 0.6, "100" => 1.0, _ => 0.8 }; SaveOverlay(); }
+    partial void OnOverlayLayoutChanged(string value) { S.Overlay.Layout = value; SaveOverlay(); }
+    partial void OnOverlayHeatAlertsChanged(bool value) { S.Overlay.HeatAlerts = value; SaveOverlay(); }
+    partial void OnOverlayShowLabelsChanged(bool value) { S.Overlay.ShowLabels = value; SaveOverlay(); }
 
     partial void OnLanguageChanged(string value)
     {

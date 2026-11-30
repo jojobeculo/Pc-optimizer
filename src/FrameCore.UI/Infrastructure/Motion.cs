@@ -13,7 +13,9 @@ namespace FrameCore.UI.Infrastructure;
 /// </summary>
 public static class Motion
 {
-    public static bool Enabled => SystemParameters.ClientAreaAnimation && !Dialogs.Headless;
+    public static bool Enabled => SystemParameters.ClientAreaAnimation && !Dialogs.Headless && !UserReduced;
+    /// <summary>"Reduce animations" in FrameCore's settings (2.3).</summary>
+    public static bool UserReduced { get; set; }
 
     private static readonly IEasingFunction Ease = new CubicEase { EasingMode = EasingMode.EaseOut };
 

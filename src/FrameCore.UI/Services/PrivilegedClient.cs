@@ -43,6 +43,10 @@ public sealed class PrivilegedClient
     public DriverInstallResult InstallDriverUpdates(List<string> ids) =>
         Call("wu.install", ids, () => WindowsUpdateDrivers.Install(ids), TimeSpan.FromMinutes(45));
 
+    /// <summary>Overlay frame counter: frame times of one process since the previous call (fast, no new trace).</summary>
+    public LiveFpsReading LiveFps(int processId) =>
+        Call("fps.read", new LiveFpsRequest { ProcessId = processId }, () => LiveFpsMeter.Read(new LiveFpsRequest { ProcessId = processId }), TimeSpan.FromSeconds(10));
+
     public CaptureResult CaptureEtw(CaptureRequest r) =>
         Call("bench.etw", r, () => EtwPresentCapture.Capture(r), TimeSpan.FromSeconds(r.DurationSeconds + 60));
 

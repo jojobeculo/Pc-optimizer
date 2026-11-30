@@ -191,6 +191,10 @@ public static class UiTour
                 await cs.ScanAsync(); // back to this machine's real inventory
             }
 
+            // 2.3 overlay: shown with every value for a few seconds, pictured, then closed (settings left as they were).
+            try { await shell.Overlay.CaptureForTourAsync(Path.Combine(dir, "overlay.png")); report["overlay"] = File.Exists(Path.Combine(dir, "overlay.png")); }
+            catch (Exception ex) { report["overlayError"] = ex.ToString(); }
+
             // Windows start-up time (read only): what Windows recorded, with or without administrator rights.
             await WaitUntil(() => shell.Diagnostic?.StartupTask.IsCompleted ?? true, TimeSpan.FromSeconds(60));
             await Settle();

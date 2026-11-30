@@ -49,6 +49,7 @@ public sealed partial class ShellViewModel : ObservableObject
     public DetectiveService Detective { get; }
     public DetectiveViewModel DetectivePage { get; }
     public GameProfileService GameProfile { get; }
+    public OverlayService Overlay { get; }
     public Cities2ViewModel Cities2 { get; }
 
     public ObservableCollection<NavItem> Navigation { get; } = new()
@@ -82,6 +83,7 @@ public sealed partial class ShellViewModel : ObservableObject
         TweakService = new TweakService(services, Privileged, Diagnostics);
         Detective = new DetectiveService(this);
         GameProfile = new GameProfileService(this);
+        Overlay = new OverlayService(this);
         DetectivePage = new DetectiveViewModel(this);
         Cities2 = new Cities2ViewModel(this);
         Home = new HomeViewModel(this);
@@ -121,6 +123,7 @@ public sealed partial class ShellViewModel : ObservableObject
         await RunDiagnostic();
         Monitoring.Gpus = Diagnostic?.Profile.Gpus ?? new();
         Monitoring.Start();
+        Overlay.Apply();
     }
 
     [RelayCommand]

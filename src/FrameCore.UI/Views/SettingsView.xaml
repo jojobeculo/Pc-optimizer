@@ -25,6 +25,90 @@
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.theme.light}" IsChecked="{Binding Theme, Converter={StaticResource Eq}, ConverterParameter=Light}"/>
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.theme.dark}" IsChecked="{Binding Theme, Converter={StaticResource Eq}, ConverterParameter=Dark}"/>
                     </WrapPanel>
+                    <CheckBox Style="{StaticResource Toggle}" Content="{i:Loc settings.reduceMotion}" IsChecked="{Binding ReduceMotion}" Margin="0,12,0,0"/>
+                    <TextBlock Text="{i:Loc settings.reduceMotion.note}" Style="{StaticResource Text.Caption}" Margin="50,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 2.3: performance overlay -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Border Width="30" Height="30" CornerRadius="8" Background="#2F7BF6"><i:Icon Glyph="{StaticResource Icon.Activity}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/></Border>
+                        <TextBlock Text="{i:Loc settings.overlay.title}" Style="{StaticResource Text.CardTitle}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="{i:Loc settings.overlay.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <CheckBox Style="{StaticResource Toggle}" Content="{i:Loc settings.overlay.enable}" IsChecked="{Binding OverlayEnabled}"/>
+                    <TextBlock Text="{i:Loc settings.overlay.hotkey}" Style="{StaticResource Text.Caption}" Margin="50,4,0,12" TextWrapping="Wrap"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{i:Loc settings.overlay.position}" Style="{StaticResource Text.Caption}"/>
+                            <WrapPanel Margin="0,4,0,8">
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.pos.TopLeft}" IsChecked="{Binding OverlayPosition, Converter={StaticResource Eq}, ConverterParameter=TopLeft}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.pos.TopCenter}" IsChecked="{Binding OverlayPosition, Converter={StaticResource Eq}, ConverterParameter=TopCenter}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.pos.TopRight}" IsChecked="{Binding OverlayPosition, Converter={StaticResource Eq}, ConverterParameter=TopRight}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.pos.BottomLeft}" IsChecked="{Binding OverlayPosition, Converter={StaticResource Eq}, ConverterParameter=BottomLeft}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.pos.BottomRight}" IsChecked="{Binding OverlayPosition, Converter={StaticResource Eq}, ConverterParameter=BottomRight}"/>
+                            </WrapPanel>
+                            <TextBlock Text="{i:Loc settings.overlay.layout}" Style="{StaticResource Text.Caption}"/>
+                            <WrapPanel Margin="0,4,0,8">
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.layout.vertical}" IsChecked="{Binding OverlayLayout, Converter={StaticResource Eq}, ConverterParameter=vertical}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.layout.horizontal}" IsChecked="{Binding OverlayLayout, Converter={StaticResource Eq}, ConverterParameter=horizontal}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{i:Loc settings.overlay.size}" Style="{StaticResource Text.Caption}"/>
+                            <WrapPanel Margin="0,4,0,8">
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.size.s}" IsChecked="{Binding OverlaySize, Converter={StaticResource Eq}, ConverterParameter=s}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.size.m}" IsChecked="{Binding OverlaySize, Converter={StaticResource Eq}, ConverterParameter=m}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.size.l}" IsChecked="{Binding OverlaySize, Converter={StaticResource Eq}, ConverterParameter=l}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.overlay.size.xl}" IsChecked="{Binding OverlaySize, Converter={StaticResource Eq}, ConverterParameter=xl}"/>
+                            </WrapPanel>
+                            <TextBlock Text="{i:Loc settings.overlay.opacity}" Style="{StaticResource Text.Caption}"/>
+                            <WrapPanel Margin="0,4,0,8">
+                                <RadioButton Style="{StaticResource Segment}" Content="40 %" IsChecked="{Binding OverlayOpacity, Converter={StaticResource Eq}, ConverterParameter=40}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="60 %" IsChecked="{Binding OverlayOpacity, Converter={StaticResource Eq}, ConverterParameter=60}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="80 %" IsChecked="{Binding OverlayOpacity, Converter={StaticResource Eq}, ConverterParameter=80}"/>
+                                <RadioButton Style="{StaticResource Segment}" Content="100 %" IsChecked="{Binding OverlayOpacity, Converter={StaticResource Eq}, ConverterParameter=100}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Grid>
+                    <CheckBox Style="{StaticResource Toggle}" Content="{i:Loc settings.overlay.heat}" IsChecked="{Binding OverlayHeatAlerts}" Margin="0,4,0,0"/>
+                    <CheckBox Style="{StaticResource Toggle}" Content="{i:Loc settings.overlay.labels}" IsChecked="{Binding OverlayShowLabels}" Margin="0,8,0,12"/>
+
+                    <TextBlock Text="{i:Loc settings.overlay.items.simple}" Style="{StaticResource Text.Overline}" Margin="0,4,0,6"/>
+                    <ItemsControl ItemsSource="{Binding OverlaySimpleItems}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsChecked}" Margin="0,0,12,8" ToolTip="{Binding Description}" ToolTipService.InitialShowDelay="200">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="8" Height="8" Fill="{Binding Tint}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                        <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{i:Loc settings.overlay.items.advanced}" Style="{StaticResource Text.Overline}" Margin="0,8,0,6"/>
+                    <ItemsControl ItemsSource="{Binding OverlayAdvancedItems}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsChecked}" Margin="0,0,12,8" ToolTip="{Binding Description}" ToolTipService.InitialShowDelay="200">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="8" Height="8" Fill="{Binding Tint}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                        <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Style="{StaticResource Banner}" Background="{DynamicResource Brush.InfoSoft}" Margin="0,8,0,0">
+                        <TextBlock Text="{i:Loc settings.overlay.notes}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                    </Border>
                 </StackPanel>
             </Border>
 
