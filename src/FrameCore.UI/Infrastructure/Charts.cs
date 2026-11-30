@@ -35,6 +35,8 @@ public sealed class SparkChart : FrameworkElement
         new FrameworkPropertyMetadata(1.0));
     public static readonly DependencyProperty ValueFormatProperty = DependencyProperty.Register(nameof(ValueFormat), typeof(string), typeof(SparkChart),
         new FrameworkPropertyMetadata("0"));
+    public static readonly DependencyProperty TimeModeProperty = DependencyProperty.Register(nameof(TimeMode), typeof(string), typeof(SparkChart),
+        new FrameworkPropertyMetadata("ago"));
 
     public IReadOnlyList<double>? Values { get => (IReadOnlyList<double>?)GetValue(ValuesProperty); set => SetValue(ValuesProperty, value); }
     public double Maximum { get => (double)GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
@@ -49,6 +51,8 @@ public sealed class SparkChart : FrameworkElement
     public string Unit { get => (string)GetValue(UnitProperty); set => SetValue(UnitProperty, value); }
     public double SecondsPerSample { get => (double)GetValue(SecondsPerSampleProperty); set => SetValue(SecondsPerSampleProperty, value); }
     public string ValueFormat { get => (string)GetValue(ValueFormatProperty); set => SetValue(ValueFormatProperty, value); }
+    /// <summary>"ago" (live chart: "12 s ago"), "elapsed" (recorded measurement: "at 12 s") or "none" (value only).</summary>
+    public string TimeMode { get => (string)GetValue(TimeModeProperty); set => SetValue(TimeModeProperty, value); }
 
     private int _hover = -1;
     private readonly System.Windows.Controls.ToolTip _tip = new() { Placement = System.Windows.Controls.Primitives.PlacementMode.Mouse };
@@ -132,11 +136,15 @@ public sealed class SparkChart : FrameworkElement
     {
         var values = Values;
         if (values == null || _hover < 0 || _hover >= values.Count || double.IsNaN(values[_hover])) return "";
+        var text = values[_hover].ToString(ValueFormat, CultureInfo.CurrentCulture) + Unit;
+        if (TimeMode == "none") return text;
+        if (TimeMode == "elapsed")
+            return text + " · " + FrameCore.Core.Localization.Loc.T("chart.atSecond", Math.Round(_hover * SecondsPerSample).ToString("0", CultureInfo.CurrentCulture));
         var ago = (values.Count - 1 - _hover) * SecondsPerSample;
         var when = ago < 1 ? FrameCore.Core.Localization.Loc.T("chart.now")
                  : ago < 120 ? FrameCore.Core.Localization.Loc.T("chart.secondsAgo", Math.Round(ago).ToString("0", CultureInfo.CurrentCulture))
                  : FrameCore.Core.Localization.Loc.T("chart.minutesAgo", (ago / 60).ToString("0.#", CultureInfo.CurrentCulture));
-        return values[_hover].ToString(ValueFormat, CultureInfo.CurrentCulture) + Unit + " · " + when;
+        return text + " · " + when;
     }
 
     protected override void OnMouseMove(System.Windows.Input.MouseEventArgs e)

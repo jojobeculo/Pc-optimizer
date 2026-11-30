@@ -19,10 +19,10 @@
                 <RadioButton Style="{StaticResource Segment}" Content="{i:Loc bench.tab.ingame}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=ingame}"/>
             </WrapPanel>
             <!-- What the chosen tab is for -->
-            <StackPanel Orientation="Horizontal" Margin="2,-6,0,14">
-                <i:Icon Glyph="{StaticResource Icon.Info}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,7,0" VerticalAlignment="Top"/>
-                <TextBlock Text="{Binding SectionDescription}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" MaxWidth="820"/>
-            </StackPanel>
+            <DockPanel Margin="2,-6,0,14" MaxWidth="860" HorizontalAlignment="Left">
+                <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Info}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,2,7,0" VerticalAlignment="Top"/>
+                <TextBlock Text="{Binding SectionDescription}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"/>
+            </DockPanel>
 
             <ContentControl Content="{Binding Quick}" Focusable="False" Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=quick}">
                 <ContentControl.ContentTemplate><DataTemplate><v:QuickBenchPanel/></DataTemplate></ContentControl.ContentTemplate>
@@ -154,7 +154,7 @@
                             <TextBlock Text="{Binding SelectedSession.Title}" Style="{StaticResource Text.CardTitle}" Margin="0,0,0,8"/>
                             <ItemsControl ItemsSource="{Binding SelectedStats}" ItemTemplate="{StaticResource PropertyRowTemplate}"/>
                             <TextBlock Text="{i:Loc bench.frametimes}" Style="{StaticResource Text.Caption}" Margin="0,8,0,4"/>
-                            <i:SparkChart Values="{Binding FrameTimes}" Height="90" AutoScale="True" Capacity="1500" Stroke="{DynamicResource Brush.Chart2}" GridBrush="{DynamicResource Brush.Grid}"/>
+                            <i:SparkChart TimeMode="none" Unit=" ms" ValueFormat="0.0" Values="{Binding FrameTimes}" Height="90" AutoScale="True" Capacity="1500" Stroke="{DynamicResource Brush.Chart2}" GridBrush="{DynamicResource Brush.Grid}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}" Margin="0,0,0,12">

@@ -308,6 +308,7 @@
  "channels.Single": "Simple canal",
  "channels.Unknown": "Indéterminé",
  "channels.probable": "{0} (probable)",
+ "chart.atSecond": "à {0} s",
  "chart.minutesAgo": "il y a {0} min",
  "chart.now": "à l'instant",
  "chart.secondsAgo": "il y a {0} s",

@@ -117,6 +117,9 @@ public sealed partial class ComparisonRow : ObservableObject
     public string Confidence { get; init; } = "";
     public double BeforeFraction { get; init; } = double.NaN;
     public double AfterFraction { get; init; } = double.NaN;
+    /// <summary>Before = pale component colour, after = component colour.</summary>
+    public System.Windows.Media.Brush BeforeBrush { get; init; } = Palette.NeutralSoft;
+    public System.Windows.Media.Brush AfterBrush { get; init; } = Palette.Neutral;
     public string What { get; init; } = "";
     public string Direction { get; init; } = "";
     public string Noise { get; init; } = "";
@@ -483,9 +486,10 @@ public sealed partial class QuickBenchViewModel : ObservableObject
         if (CompareBefore == null || CompareAfter == null || ReferenceEquals(CompareBefore, CompareAfter)) return;
         var cmp = QuickBenchComparer.Compare(CompareBefore.Result, CompareAfter.Result);
         _lastComparison = cmp;
-        foreach (var m in cmp.Metrics)
+        foreach (var m in cmp.Metrics.OrderBy(x => x.Component))
         {
-            var unit = m.Unit;
+            var unit = FriendlyUnit(m.Unit);
+            var (strongBrush, softBrush) = Palette.For(m.Component.ToString());
             var higher = CompareAfter.Result.Get(m.Key)?.HigherIsBetter ?? CompareBefore.Result.Get(m.Key)?.HigherIsBetter ?? true;
             double bf = 0, af = 0; // not comparable: empty bars
             if (m.Before is { } bv && m.After is { } av && bv > 0 && av > 0)
@@ -496,7 +500,7 @@ public sealed partial class QuickBenchViewModel : ObservableObject
             }
             Comparison.Add(new ComparisonRow
             {
-                BeforeFraction = bf, AfterFraction = af,
+                BeforeFraction = bf, AfterFraction = af, BeforeBrush = softBrush, AfterBrush = strongBrush,
                 What = Loc.Instance.Has("metric." + m.Key + ".what") ? Loc.T("metric." + m.Key + ".what") : "",
                 Direction = higher ? Loc.T("quick.dir.higher") : Loc.T("quick.dir.lower"),
                 Noise = Loc.T("quick.details.noise", m.NoiseFloorPercent.ToString("0.#", CultureInfo.CurrentCulture)),

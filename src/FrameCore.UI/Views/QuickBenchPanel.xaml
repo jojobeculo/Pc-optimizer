@@ -179,7 +179,7 @@
                                             <Border Width="28" Height="28" CornerRadius="8" Background="{Binding Tint}">
                                                 <i:Icon Glyph="{Binding Icon, Converter={StaticResource Res}}" Width="16" Height="16" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                                             </Border>
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.CardTitle}" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.CardTitle}" Margin="9,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="150"/>
                                         </StackPanel>
                                         <TextBlock Text="{Binding Headline}" Style="{StaticResource Text.Caption}" Margin="0,10,0,0" TextWrapping="Wrap"/>
                                         <WrapPanel>
@@ -232,12 +232,12 @@
                         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/></Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="{i:Loc quick.temps.cpuCurve}" Style="{StaticResource Text.Overline}"/>
-                            <i:SparkChart Values="{Binding ResultCpuTemps}" HeatScale="True" Minimum="25" Maximum="105" Capacity="2" Height="64" Margin="0,6,0,0"
+                            <i:SparkChart TimeMode="elapsed" Values="{Binding ResultCpuTemps}" HeatScale="True" Minimum="25" Maximum="105" Capacity="2" Height="64" Margin="0,6,0,0"
                                           Unit=" °C" GridBrush="{DynamicResource Brush.Grid}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="{i:Loc quick.temps.gpuCurve}" Style="{StaticResource Text.Overline}"/>
-                            <i:SparkChart Values="{Binding ResultGpuTemps}" HeatScale="True" Minimum="25" Maximum="105" Capacity="2" Height="64" Margin="0,6,0,0"
+                            <i:SparkChart TimeMode="elapsed" Values="{Binding ResultGpuTemps}" HeatScale="True" Minimum="25" Maximum="105" Capacity="2" Height="64" Margin="0,6,0,0"
                                           Unit=" °C" GridBrush="{DynamicResource Brush.Grid}"/>
                         </StackPanel>
                     </Grid>
@@ -378,9 +378,9 @@
                     </DockPanel>
                     <DockPanel Margin="0,0,0,8">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Border Width="12" Height="8" CornerRadius="2" Background="{DynamicResource Brush.Chart2}" Opacity="0.6" Margin="0,0,5,0"/>
+                            <Border Width="12" Height="8" CornerRadius="2" Background="#338A8178" Margin="0,0,5,0"/>
                             <TextBlock Text="{i:Loc quick.compare.legendBefore}" Style="{StaticResource Text.Caption}" Margin="0,0,14,0"/>
-                            <Border Width="12" Height="8" CornerRadius="2" Background="{DynamicResource Brush.Accent}" Margin="0,0,5,0"/>
+                            <Border Width="12" Height="8" CornerRadius="2" Background="#8A8178" Margin="0,0,5,0"/>
                             <TextBlock Text="{i:Loc quick.compare.legendAfter}" Style="{StaticResource Text.Caption}"/>
                         </StackPanel>
                         <TextBlock Text="{Binding ComparisonSummary}" Style="{StaticResource Text.Body}" FontWeight="Medium" TextWrapping="Wrap"/>
@@ -406,11 +406,11 @@
                                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto" MinWidth="96"/></Grid.ColumnDefinitions>
                                                     <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="4"/><RowDefinition/></Grid.RowDefinitions>
                                                     <Border Height="9" CornerRadius="4" Background="{DynamicResource Brush.Inset}" ClipToBounds="True" VerticalAlignment="Center">
-                                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Chart2}" Opacity="0.6" i:Motion.Fraction="{Binding BeforeFraction}"/>
+                                                        <Border CornerRadius="4" Background="{Binding BeforeBrush}" i:Motion.Fraction="{Binding BeforeFraction}"/>
                                                     </Border>
                                                     <TextBlock Grid.Column="1" Text="{Binding Before}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Mono}" Margin="8,0,0,0"/>
                                                     <Border Grid.Row="2" Height="9" CornerRadius="4" Background="{DynamicResource Brush.Inset}" ClipToBounds="True" VerticalAlignment="Center">
-                                                        <Border CornerRadius="4" Background="{DynamicResource Brush.Accent}" i:Motion.Fraction="{Binding AfterFraction}"/>
+                                                        <Border CornerRadius="4" Background="{Binding AfterBrush}" i:Motion.Fraction="{Binding AfterFraction}"/>
                                                     </Border>
                                                     <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding After}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Mono}" Margin="8,0,0,0" Foreground="{DynamicResource Brush.Text}"/>
                                                 </Grid>

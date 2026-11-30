@@ -45,10 +45,10 @@
                 <RadioButton Style="{StaticResource Segment}" Content="{i:Loc health.tab.security}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=security}"/>
                 <RadioButton Style="{StaticResource Segment}" Content="{i:Loc health.tab.upgrade}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=upgrade}"/>
             </WrapPanel>
-            <StackPanel Orientation="Horizontal" Margin="2,-4,0,14">
-                <i:Icon Glyph="{StaticResource Icon.Info}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,7,0" VerticalAlignment="Top"/>
-                <TextBlock Text="{Binding SectionDescription}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" MaxWidth="820"/>
-            </StackPanel>
+            <DockPanel Margin="2,-4,0,14" MaxWidth="860" HorizontalAlignment="Left">
+                <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Info}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,2,7,0" VerticalAlignment="Top"/>
+                <TextBlock Text="{Binding SectionDescription}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"/>
+            </DockPanel>
             <ProgressBar IsIndeterminate="True" Margin="0,0,0,14" Visibility="{Binding Loading, Converter={StaticResource BoolToVis}}"/>
 
             <!-- ============================================================ Summary -->

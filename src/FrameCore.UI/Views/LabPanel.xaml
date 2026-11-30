@@ -31,13 +31,13 @@
     </UserControl.Resources>
     <StackPanel>
         <Border Style="{StaticResource Banner}" Background="{DynamicResource Brush.InfoSoft}" Margin="0,0,0,14">
-            <StackPanel Orientation="Horizontal">
-                <i:Icon Glyph="{StaticResource Icon.Lab}" Width="18" Height="18" Foreground="{DynamicResource Brush.Info}" Margin="0,0,10,0" VerticalAlignment="Top"/>
-                <StackPanel MaxWidth="820">
-                    <TextBlock Text="{i:Loc lab.howto.title}" FontWeight="SemiBold"/>
+            <DockPanel>
+                <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Lab}" Width="18" Height="18" Foreground="{DynamicResource Brush.Info}" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                <StackPanel>
+                    <TextBlock Text="{i:Loc lab.howto.title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <TextBlock Text="{i:Loc lab.howto}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                 </StackPanel>
-            </StackPanel>
+            </DockPanel>
         </Border>
         <UniformGrid Columns="3">
             <Button Style="{StaticResource LabTile}" Command="{Binding LabCommand}" CommandParameter="cpu" IsEnabled="{Binding Running, Converter={StaticResource Not}}">

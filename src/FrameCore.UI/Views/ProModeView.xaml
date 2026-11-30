@@ -322,8 +322,8 @@
                             <StackPanel>
                                 <TextBlock Text="{i:Loc pro.monitor.temps}" Style="{StaticResource Text.Caption}"/>
                                 <Grid Height="90">
-                                    <i:SparkChart Values="{Binding CpuTempHistory}" Stroke="{DynamicResource Brush.Chart4}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120" Maximum="110"/>
-                                    <i:SparkChart Values="{Binding GpuTempHistory}" Stroke="{DynamicResource Brush.Chart2}" Capacity="120" Maximum="110"/>
+                                    <i:SparkChart Unit=" °C" HeatScale="True" Minimum="25" Values="{Binding CpuTempHistory}" Stroke="{DynamicResource Brush.Chart4}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120" Maximum="110"/>
+                                    <i:SparkChart Unit=" °C" HeatScale="True" Minimum="25" Values="{Binding GpuTempHistory}" Stroke="{DynamicResource Brush.Chart2}" Capacity="120" Maximum="110"/>
                                 </Grid>
                             </StackPanel>
                         </Border>

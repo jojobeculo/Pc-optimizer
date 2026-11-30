@@ -160,7 +160,7 @@
                     <Border Style="{StaticResource Inset}" Margin="0,12,0,0" Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}}">
                         <StackPanel>
                             <TextBlock Text="{i:Loc cs2.chart.fps}" Style="{StaticResource Text.Overline}"/>
-                            <i:SparkChart Height="84" Values="{Binding LiveFps}" Maximum="{Binding FpsMax}" Capacity="60" Stroke="{DynamicResource Brush.Green}" Fill="{DynamicResource Brush.GreenFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,8,0,0"/>
+                            <i:SparkChart TimeMode="elapsed" Unit=" FPS" ValueFormat="0.0" Height="84" Values="{Binding LiveFps}" Maximum="{Binding FpsMax}" Capacity="60" Stroke="{DynamicResource Brush.Green}" Fill="{DynamicResource Brush.GreenFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
                     <StackPanel Visibility="{Binding Analyzing, Converter={StaticResource BoolToVis}}" Margin="0,10,0,0">
@@ -174,25 +174,25 @@
                         <Border Style="{StaticResource Inset}" Margin="5">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc cs2.chart.ram}" Style="{StaticResource Text.Overline}"/>
-                                <i:SparkChart Height="56" Values="{Binding LiveRam}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Purple}" Fill="{DynamicResource Brush.PurpleFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
+                                <i:SparkChart TimeMode="elapsed" Height="56" Values="{Binding LiveRam}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Purple}" Fill="{DynamicResource Brush.PurpleFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource Inset}" Margin="5">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc cs2.chart.paging}" Style="{StaticResource Text.Overline}"/>
-                                <i:SparkChart Height="56" Values="{Binding LivePaging}" Maximum="{Binding PagingMax}" Capacity="60" Stroke="{DynamicResource Brush.Orange}" Fill="{DynamicResource Brush.OrangeFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
+                                <i:SparkChart TimeMode="elapsed" Unit=" /s" Height="56" Values="{Binding LivePaging}" Maximum="{Binding PagingMax}" Capacity="60" Stroke="{DynamicResource Brush.Orange}" Fill="{DynamicResource Brush.OrangeFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource Inset}" Margin="5">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc cs2.chart.cpu}" Style="{StaticResource Text.Overline}"/>
-                                <i:SparkChart Height="56" Values="{Binding LiveCpu}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Yellow}" Fill="{DynamicResource Brush.YellowFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
+                                <i:SparkChart TimeMode="elapsed" Height="56" Values="{Binding LiveCpu}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Yellow}" Fill="{DynamicResource Brush.YellowFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource Inset}" Margin="5">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc cs2.chart.gpu}" Style="{StaticResource Text.Overline}"/>
-                                <i:SparkChart Height="56" Values="{Binding LiveGpu}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Blue}" Fill="{DynamicResource Brush.BlueFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
+                                <i:SparkChart TimeMode="elapsed" Height="56" Values="{Binding LiveGpu}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Blue}" Fill="{DynamicResource Brush.BlueFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
