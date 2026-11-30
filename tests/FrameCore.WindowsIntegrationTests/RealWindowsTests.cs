@@ -120,4 +120,39 @@ public class RealWindowsTests
         try { return JsonSerializer.Serialize(d.Capture(a, c), Json.Canonical); }
         catch (Exception ex) { return "unreadable:" + ex.GetType().Name; }
     }
+
+    /// <summary>
+    /// Page file sized for a large modded city, on the real "PagingFiles" value: written, read back, then put back byte
+    /// for byte. Free space is simulated (the runner's system drive is small); the change would only take effect at the
+    /// next restart, which this disposable machine never does before the original value is back.
+    /// </summary>
+    [Fact]
+    public void Large_page_file_value_round_trips_exactly_on_real_windows()
+    {
+        if (!Enabled) return;
+        _ = Services.Value; // translations
+        var reg = new FrameCore.Core.Platform.WindowsRegistryAccess();
+        var h = new FrameCore.StorageManager.LargePagefileHandler(reg, freeBytes: _ => 2_000L * 1073741824L);
+        var a = new ActionDefinition { Type = "handler", Name = h.Name };
+        string? Raw() => reg.GetValue(FrameCore.StorageManager.LargePagefileHandler.KeyPath, FrameCore.StorageManager.LargePagefileHandler.ValueName) is { } v
+            ? FrameCore.Core.Platform.RegistryCodec.Encode(v) : null;
+        var original = Raw();
+        _out.WriteLine("before: " + original);
+        var snap = h.Capture(a);
+        try
+        {
+            h.Apply(a);
+            _out.WriteLine("after apply: " + Raw());
+            Assert.True(h.Read(a).Matches);
+            Assert.Contains(@"\\pagefile.sys ", Raw());
+        }
+        finally
+        {
+            h.Restore(a, snap);
+        }
+        _out.WriteLine("after restore: " + Raw());
+        Assert.Equal(original, Raw());
+        Assert.True(h.Verify(a, snap));
+        File.WriteAllText(Path.Combine(OutputDir, "pagefile-roundtrip.txt"), $"before: {original}\nrestored: {Raw()}\n");
+    }
 }
