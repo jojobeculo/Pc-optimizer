@@ -21,6 +21,9 @@ public sealed class SecurityItem
     public string CategoryText => Loc.T("security.cat." + Category);
     public string? FilePath { get; set; }
     public bool HasFile => !string.IsNullOrEmpty(FilePath) && File.Exists(FilePath);
+    /// <summary>Only programs are worth a VirusTotal look (not the hosts file).</summary>
+    public bool IsProgram => HasFile && Path.GetExtension(FilePath!).ToLowerInvariant() is ".exe" or ".dll" or ".scr" or ".com" or ".bat" or ".cmd" or ".ps1" or ".vbs" or ".js";
+    public bool HasButtons => HasFile || ActionId != null;
     public string? ActionId { get; set; }
     public string? ActionLabel { get; set; }
     public bool HasAction => ActionId != null;

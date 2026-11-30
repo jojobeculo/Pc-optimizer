@@ -294,14 +294,14 @@
                                             </Border>
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                         </DockPanel>
-                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                                        <TextBlock Text="{Binding Advice}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                                        <WrapPanel Margin="0,8,0,0">
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding Detail, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Text="{Binding Advice}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding Advice, Converter={StaticResource BoolToVis}}"/>
+                                        <WrapPanel Margin="0,8,0,0" Visibility="{Binding HasButtons, Converter={StaticResource BoolToVis}}">
                                             <Button Style="{StaticResource Button.Small}" Content="{Binding ActionLabel}" Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0"
                                                     Command="{Binding DataContext.ActCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding ActionId}"/>
                                             <Button Style="{StaticResource Button.Small}" Content="{i:Loc security.showFile}" Visibility="{Binding HasFile, Converter={StaticResource BoolToVis}}" Margin="0,0,8,0"
                                                     Command="{Binding DataContext.ShowFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
-                                            <Button Style="{StaticResource Button.Small}" Content="{i:Loc security.virustotal}" Visibility="{Binding HasFile, Converter={StaticResource BoolToVis}}"
+                                            <Button Style="{StaticResource Button.Small}" Content="{i:Loc security.virustotal}" Visibility="{Binding IsProgram, Converter={StaticResource BoolToVis}}"
                                                     ToolTip="{i:Loc security.virustotal.tip}"
                                                     Command="{Binding DataContext.CheckOnlineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         </WrapPanel>
