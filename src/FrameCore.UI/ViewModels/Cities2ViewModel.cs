@@ -166,7 +166,7 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
         MachineText = Loc.T("cs2.machine", m.CpuName, m.RamGb.ToString("0"), m.RamSpeedMts?.ToString() ?? "?", m.RamSticks, m.GpuName, m.VramGb.ToString("0"));
         Mods.Clear();
         var max = Math.Max(1, inv.Mods.Select(x => x.SizeBytes).DefaultIfEmpty().Max());
-        foreach (var mod in inv.Mods.Take(25))
+        foreach (var mod in inv.Mods.Take(15))
             Mods.Add(new Cs2ModRow
             {
                 Name = mod.Name, Size = (mod.SizeBytes / 1048576.0).ToString("N0", CultureInfo.CurrentCulture) + " Mo", Fraction = (double)mod.SizeBytes / max,
@@ -246,7 +246,7 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
                 "backup" => _inv?.SettingsModified != null ? Loc.T("cs2.state.available") : Loc.T("cs2.state.needGame"),
                 _ => "",
             };
-            a.Done = a.State == Loc.T("cs2.state.done");
+            a.Done = a.State == Loc.T("cs2.state.done") || a.State == Loc.T("cs2.state.na");
             // The Defender exclusion is a security trade-off: never ticked for the user.
             a.IsSelected = !a.Done && a.State != Loc.T("cs2.state.needGame") && a.Key != "defender";
         }
@@ -263,6 +263,7 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
         var ids = TweakIds(key).ToList();
         var e = evals?.Where(x => ids.Contains(x.Tweak.Id)).ToList() ?? new();
         if (e.Count == 0) return Loc.T("cs2.state.todo");
+        if (e.All(x => !x.Compatible)) return Loc.T("cs2.state.na");
         if (e.All(x => x.Status == TweakStatus.Applied || !x.Compatible)) return Loc.T("cs2.state.done");
         return Loc.T("cs2.state.partial", e.Count(x => x.Status == TweakStatus.Applied), e.Count(x => x.Compatible));
     }

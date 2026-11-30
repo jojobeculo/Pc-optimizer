@@ -13,8 +13,8 @@
     "en": "Page file sized for a large modded city"
    },
    "description": {
-    "fr": "Fixe la taille du fichier d'échange sur le disque système : taille initiale = RAM (16 Go au moins), maximale = 3 × RAM (64 Go au plus). Il n'a plus besoin de grandir pendant la partie.",
-    "en": "Sets the page file size on the system drive: initial = RAM (at least 16 GB), maximum = 3 × RAM (at most 64 GB). It no longer needs to grow during play."
+    "fr": "Fixe la taille du fichier d'échange sur le disque système : taille initiale = RAM (16 Go au moins), maximale = 3 × RAM (64 Go au plus). Il n'a plus besoin de grandir pendant la partie. Les fichiers d'échange sur d'autres disques sont conservés ; la valeur d'origine (gestion automatique ou personnalisée) est remise à l'identique à la restauration.",
+    "en": "Sets the page file size on the system drive: initial = RAM (at least 16 GB), maximum = 3 × RAM (at most 64 GB). It no longer needs to grow during play. Page files on other drives are kept; the original value (automatic or custom) is put back identically on restore."
    },
    "objective": {
     "fr": "Éviter les saccades et les plantages « mémoire insuffisante » quand la ville et les mods dépassent la RAM.",

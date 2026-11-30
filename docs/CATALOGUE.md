@@ -1621,7 +1621,7 @@ Méthode commune à toutes les fiches : (1) lecture de la valeur actuelle, (2) v
 ### Fichier d'échange dimensionné pour une grande ville moddée (`cities2.pagefile`)
 
 - **Catégorie** : Stockage — **Objectif** : Éviter les saccades et les plantages « mémoire insuffisante » quand la ville et les mods dépassent la RAM.
-- **Description** : Fixe la taille du fichier d'échange sur le disque système : taille initiale = RAM (16 Go au moins), maximale = 3 × RAM (64 Go au plus). Il n'a plus besoin de grandir pendant la partie.
+- **Description** : Fixe la taille du fichier d'échange sur le disque système : taille initiale = RAM (16 Go au moins), maximale = 3 × RAM (64 Go au plus). Il n'a plus besoin de grandir pendant la partie. Les fichiers d'échange sur d'autres disques sont conservés ; la valeur d'origine (gestion automatique ou personnalisée) est remise à l'identique à la restauration.
 - **Impact attendu** : Moins de gels lors des sauvegardes et des chargements de quartiers ; aucun gain de FPS quand la RAM suffit.
 - **Peut influencer** : Stabilité / réparation, Régularité des images
 - **Régressions possibles** : Réserve de l'espace disque (la taille initiale) ; redémarrage nécessaire.

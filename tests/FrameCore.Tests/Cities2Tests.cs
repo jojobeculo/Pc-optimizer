@@ -193,4 +193,59 @@ public class Cities2Tests
         Assert.Equal(maximum, m);
         Assert.True(i <= m);
     }
+
+    private static (FrameCore.Core.Platform.InMemoryRegistry Reg, LargePagefileHandler H) Pagefile(string[]? initial, long freeGb = 500)
+    {
+        var reg = new FrameCore.Core.Platform.InMemoryRegistry();
+        if (initial != null) reg.SetValue(LargePagefileHandler.KeyPath, LargePagefileHandler.ValueName, "MultiString", initial);
+        return (reg, new LargePagefileHandler(reg, () => 15.9, _ => freeGb * 1073741824L, @"C:\"));
+    }
+
+    private static string[] PagingFiles(FrameCore.Core.Platform.InMemoryRegistry reg) =>
+        (string[])reg.GetValue(LargePagefileHandler.KeyPath, LargePagefileHandler.ValueName)!.Data;
+
+    private static readonly FrameCore.Core.Models.ActionDefinition PagefileAction = new() { Type = "handler", Name = "storage.pagefile.large" };
+
+    [Fact]
+    public void Automatic_page_file_becomes_a_fixed_size_one_and_comes_back_exactly()
+    {
+        var (reg, h) = Pagefile(new[] { @"?:\pagefile.sys" });
+        Assert.False(h.Read(PagefileAction).Matches);
+        var snap = h.Capture(PagefileAction);
+        h.Apply(PagefileAction);
+        Assert.Equal(new[] { @"C:\pagefile.sys 16384 49152" }, PagingFiles(reg));
+        Assert.True(h.Read(PagefileAction).Matches);
+        h.Restore(PagefileAction, snap);
+        Assert.Equal(new[] { @"?:\pagefile.sys" }, PagingFiles(reg));
+        Assert.True(h.Verify(PagefileAction, snap));
+    }
+
+    [Fact]
+    public void A_page_file_on_another_drive_is_kept_and_restored_byte_for_byte()
+    {
+        // The configuration found on the Windows test machine: system-managed page file on D: only.
+        var (reg, h) = Pagefile(new[] { @"D:\pagefile.sys 0 0" });
+        var snap = h.Capture(PagefileAction);
+        h.Apply(PagefileAction);
+        Assert.Equal(new[] { @"C:\pagefile.sys 16384 49152", @"D:\pagefile.sys 0 0" }, PagingFiles(reg));
+        h.Restore(PagefileAction, snap);
+        Assert.Equal(new[] { @"D:\pagefile.sys 0 0" }, PagingFiles(reg));
+        Assert.True(h.Verify(PagefileAction, snap));
+    }
+
+    [Fact]
+    public void Missing_value_is_deleted_again_and_a_full_drive_changes_nothing()
+    {
+        var (reg, h) = Pagefile(null);
+        var snap = h.Capture(PagefileAction);
+        Assert.False(snap.Existed);
+        h.Apply(PagefileAction);
+        h.Restore(PagefileAction, snap);
+        Assert.Null(reg.GetValue(LargePagefileHandler.KeyPath, LargePagefileHandler.ValueName));
+        Assert.True(h.Verify(PagefileAction, snap));
+
+        var (reg2, full) = Pagefile(new[] { @"?:\pagefile.sys" }, freeGb: 30);
+        Assert.Throws<FrameCore.Core.Engine.NotApplicableException>(() => full.Apply(PagefileAction));
+        Assert.Equal(new[] { @"?:\pagefile.sys" }, PagingFiles(reg2));
+    }
 }

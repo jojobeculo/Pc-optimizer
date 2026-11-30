@@ -258,11 +258,27 @@ public sealed class HibernateHandler : IActionHandler
 /// <summary>
 /// Page file sized for a large modded city (Cities: Skylines II with many mods often needs more memory than the RAM):
 /// a fixed initial size on the system drive avoids the stutter and crashes of the page file growing during play.
-/// Never removes the page file; the previous configuration (automatic or custom) is captured and restored exactly.
+/// Works on the value Windows itself reads at start-up (Memory Management\PagingFiles): the previous value is captured
+/// and written back byte for byte, so automatic management, custom sizes and page files on other drives come back exactly.
+/// Page files on other drives are kept; the page file is never removed. Takes effect after a restart.
 /// </summary>
 public sealed class LargePagefileHandler : IActionHandler
 {
-    private readonly PagefileHandler _base = new();
+    public const string KeyPath = @"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
+    public const string ValueName = "PagingFiles";
+    private readonly IRegistryAccess _reg;
+    private readonly Func<double> _ramGb;
+    private readonly Func<string, long?> _freeBytes;
+    private readonly string _systemDrive;
+
+    public LargePagefileHandler(IRegistryAccess reg, Func<double>? ramGb = null, Func<string, long?>? freeBytes = null, string? systemDrive = null)
+    {
+        _reg = reg;
+        _ramGb = ramGb ?? RamGb;
+        _freeBytes = freeBytes ?? (d => { try { return new DriveInfo(d).AvailableFreeSpace; } catch { return null; } });
+        _systemDrive = (systemDrive ?? Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\")[..2].ToUpperInvariant(); // "C:"
+    }
+
     public string Name => "storage.pagefile.large";
     public bool RequiresElevation(ActionDefinition a) => true;
 
@@ -279,69 +295,69 @@ public sealed class LargePagefileHandler : IActionHandler
         return (initial, (int)Math.Min(65536, Math.Max(initial * 2, Math.Round(ramGb) * 3 * 1024)));
     }
 
-    private static string SystemPagefile => Path.Combine(Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\", "pagefile.sys");
+    /// <summary>One "PagingFiles" line: "C:\pagefile.sys 16384 49152", "D:\pagefile.sys 0 0" (sized by Windows) or "?:\pagefile.sys" (automatic).</summary>
+    public sealed record Entry(string Path, int? Initial, int? Maximum)
+    {
+        public string Drive => Path.Length >= 2 ? Path[..2].ToUpperInvariant() : "";
+        public bool Automatic => Path.StartsWith("?:", StringComparison.Ordinal);
+        public static Entry? Parse(string line)
+        {
+            var p = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (p.Length == 0) return null;
+            int? N(int i) => p.Length > i && int.TryParse(p[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : null;
+            return new Entry(p[0], N(1), N(2));
+        }
+    }
+
+    private string[]? Raw() => _reg.GetValue(KeyPath, ValueName) is { } v
+        ? v.Data as string[] ?? (string[])RegistryCodec.Decode("MultiString", RegistryCodec.Encode(v))
+        : null;
+
+    public static List<Entry> Parse(IEnumerable<string>? raw) => (raw ?? Array.Empty<string>()).Select(Entry.Parse).Where(e => e != null).Cast<Entry>().ToList();
+
+    private string Describe(List<Entry> entries) =>
+        entries.Count == 0 ? Loc.T("pagefile.disabled")
+        : entries.Any(e => e.Automatic) ? Loc.T("pagefile.auto")
+        : string.Join(" + ", entries.Select(e => e.Initial is > 0 && e.Maximum is > 0
+            ? $"{e.Drive} " + Loc.T("pagefile.size", e.Initial.Value / 1024, e.Maximum.Value / 1024)
+            : $"{e.Drive} " + Loc.T("pagefile.auto")));
 
     public ActionState Read(ActionDefinition a)
     {
-        var (init, max) = Sizes(RamGb());
-        var auto = Wmi.First("SELECT AutomaticManagedPagefile FROM Win32_ComputerSystem").Bool("AutomaticManagedPagefile");
-        if (auto == null) return ActionState.Unreadable(Loc.Unknown);
-        var setting = Wmi.Query("SELECT Name, InitialSize, MaximumSize FROM Win32_PageFileSetting")
-            .FirstOrDefault(r => string.Equals(r.Str("Name"), SystemPagefile, StringComparison.OrdinalIgnoreCase));
-        var curInit = setting?.Int("InitialSize") ?? 0;
-        var curMax = setting?.Int("MaximumSize") ?? 0;
+        var (init, max) = Sizes(_ramGb());
+        var entries = Parse(Raw());
+        var sys = entries.FirstOrDefault(e => e.Drive == _systemDrive && !e.Automatic);
         return new ActionState
         {
-            Matches = auto == false && curInit >= init && curMax >= max,
-            Current = auto == true ? Loc.T("pagefile.auto") : setting == null ? Loc.T("pagefile.disabled") : Loc.T("pagefile.size", curInit / 1024, curMax / 1024),
-            Target = Loc.T("pagefile.size", init / 1024, max / 1024),
+            Matches = !entries.Any(e => e.Automatic) && sys is { Initial: { } i, Maximum: { } m } && i >= init && m >= max,
+            Current = Describe(entries),
+            Target = $"{_systemDrive} " + Loc.T("pagefile.size", init / 1024, max / 1024),
         };
     }
 
-    public StateSnapshot Capture(ActionDefinition a) => _base.Capture(a);
+    public StateSnapshot Capture(ActionDefinition a) =>
+        Raw() is { } raw ? StateSnapshot.Of(RegistryCodec.Encode(new RegValue("MultiString", raw)), "MultiString") : StateSnapshot.Absent();
 
     public void Apply(ActionDefinition a)
     {
-        var (init, max) = Sizes(RamGb());
-        var drive = new DriveInfo(Path.GetPathRoot(SystemPagefile)!);
-        // Never fill the system drive: the maximum size plus 20 GB must stay free.
-        if (drive.AvailableFreeSpace < (max + 20L * 1024) * 1048576L) throw new NotApplicableException(Loc.T("pagefile.noSpace", max / 1024 + 20));
-        using (var cls = new ManagementClass("Win32_ComputerSystem"))
-            foreach (ManagementObject mo in cls.GetInstances())
-                using (mo) { mo["AutomaticManagedPagefile"] = false; mo.Put(); }
-        var found = false;
-        using (var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PageFileSetting"))
-            foreach (ManagementObject mo in searcher.Get())
-                using (mo)
-                {
-                    if (!string.Equals(mo["Name"]?.ToString(), SystemPagefile, StringComparison.OrdinalIgnoreCase)) continue;
-                    mo["InitialSize"] = (uint)init; mo["MaximumSize"] = (uint)max; mo.Put(); found = true;
-                }
-        if (!found)
-        {
-            using var cls = new ManagementClass("Win32_PageFileSetting");
-            using var inst = cls.CreateInstance();
-            inst["Name"] = SystemPagefile; inst["InitialSize"] = (uint)init; inst["MaximumSize"] = (uint)max;
-            inst.Put();
-        }
+        var (init, max) = Sizes(_ramGb());
+        // The initial size is reserved at once: it must fit with 20 GB to spare on the system drive.
+        var free = _freeBytes(_systemDrive + @"\");
+        if (free is { } f && f < (init + 20L * 1024) * 1048576L) throw new NotApplicableException(Loc.T("pagefile.noSpace", init / 1024 + 20));
+        var others = Parse(Raw()).Where(e => !e.Automatic && e.Drive != _systemDrive).Select(e => e.Initial == null ? e.Path : $"{e.Path} {e.Initial} {e.Maximum ?? e.Initial}");
+        var value = new[] { $"{_systemDrive}\\pagefile.sys {init} {max}" }.Concat(others).ToArray();
+        _reg.SetValue(KeyPath, ValueName, "MultiString", value);
     }
 
     public void Restore(ActionDefinition a, StateSnapshot s)
     {
-        // Back to the captured mode; the custom setting written by Apply is put back to its captured sizes (or removed if it did not exist).
-        var had = (s.Extra?.GetValueOrDefault("settings") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries).ToList();
-        using (var searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PageFileSetting"))
-            foreach (ManagementObject mo in searcher.Get())
-                using (mo)
-                {
-                    var name = mo["Name"]?.ToString() ?? "";
-                    var before = had.FirstOrDefault(h => h.Split('|')[0].Equals(name, StringComparison.OrdinalIgnoreCase));
-                    if (before == null) { mo.Delete(); continue; }
-                    var p = before.Split('|');
-                    mo["InitialSize"] = uint.TryParse(p[1], out var i) ? i : 0u; mo["MaximumSize"] = uint.TryParse(p[2], out var m) ? m : 0u; mo.Put();
-                }
-        _base.Restore(a, s);
+        if (!s.Existed) { _reg.DeleteValue(KeyPath, ValueName); return; }
+        _reg.SetValue(KeyPath, ValueName, "MultiString", RegistryCodec.Decode("MultiString", s.Value ?? "[]"));
     }
 
-    public bool Verify(ActionDefinition a, StateSnapshot s) => _base.Verify(a, s);
+    public bool Verify(ActionDefinition a, StateSnapshot s)
+    {
+        var now = Capture(a);
+        return now.Existed == s.Existed && (!s.Existed || RegistryCodec.AreEqual("MultiString", now.Value, s.Value));
+    }
 }

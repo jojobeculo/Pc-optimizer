@@ -68,7 +68,7 @@ public sealed class AppServices
             new DefenderScanCpuHandler(Defender), new DefenderGameFolderExclusionsHandler(Defender, () => GameLibraryFolders.Detect(reg)),
             // Cities: Skylines II: game folder + its user data (Paradox Mods cache, local mods, saves) — thousands of asset files.
             new DefenderGameFolderExclusionsHandler(Defender, () => FrameCore.BenchmarkManager.Cities2.Cs2Scanner.FoldersToExclude(GameLibraryFolders.Detect(reg)), "defender.cities2Folders"),
-            new FrameCore.StorageManager.LargePagefileHandler(),
+            new FrameCore.StorageManager.LargePagefileHandler(reg),
         };
         return new ExecutorRegistry(new IActionExecutor[]
         {

@@ -101,7 +101,12 @@ public sealed class ElevationBroker : IPrivilegedChannel, IDisposable
                 var response = PipeProtocol.ReadAsync<PipeResponse>(_pipe!, cts.Token).GetAwaiter().GetResult()
                                ?? throw new EndOfStreamException("Worker closed the channel");
                 if (response.Id != request.Id) throw new InvalidDataException("Out-of-order response");
-                if (!response.Ok) throw new PrivilegedOperationException(response.Error ?? "Privileged operation failed", response.ErrorType);
+                if (!response.Ok)
+                {
+                    // "Not applicable on this machine" keeps its meaning across the process boundary (nothing was changed).
+                    if (response.ErrorType == nameof(Engine.NotApplicableException)) throw new Engine.NotApplicableException(response.Error ?? "");
+                    throw new PrivilegedOperationException(response.Error ?? "Privileged operation failed", response.ErrorType);
+                }
                 return PipeProtocol.FromElement<T>(response.Payload)!;
             }
             catch (Exception ex) when (ex is IOException or EndOfStreamException or OperationCanceledException)

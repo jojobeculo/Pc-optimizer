@@ -17,7 +17,7 @@ publiés comme artefacts de chaque exécution.
 | Vérification | Résultat |
 |---|---|
 | Compilation Release des 15 projets + 2 projets de tests | ✅ 0 erreur, 0 avertissement |
-| Tests unitaires (xUnit) | ✅ 186 / 186 (Linux et Windows) |
+| Tests unitaires (xUnit) | ✅ 189 / 189 (Linux et Windows) |
 | Test d'intégration « détection matérielle » sur Windows réel | ✅ |
 | Test d'intégration « aller-retour du catalogue » sur Windows réel | ✅ 53 optimisations appliquées, relues, restaurées : état d'origine retrouvé à l'identique pour toutes ; 1 « non applicable » correctement détectée ; 16 incompatibles avec la VM ignorées ; 0 non effective |
 | Aller-retour via le processus élevé (chemin des comptes non administrateurs) | ✅ 33 optimisations exigeant des droits : 19 appliquées et vérifiées, 14 détectées « déjà en place » (rien écrit) ; état d'origine retrouvé à l'identique pour les 33 (connexion 0,5 s, total 2,4 s) |
@@ -28,7 +28,7 @@ publiés comme artefacts de chaque exécution.
 | Paquet sans données par machine ni chemin de la machine de build (contrôle bloquant du build) | ✅ |
 | Audit d'accessibilité automatique (noms accessibles, taille des cibles) + parcours au clavier | ✅ voir § 6 |
 
-## 2. Tests unitaires (186)
+## 2. Tests unitaires (189)
 
 | Fichier | Contenu principal |
 |---|---|
@@ -46,7 +46,7 @@ publiés comme artefacts de chaque exécution.
 | `LocalizationConcurrencyTests` | Traductions chargées et lues depuis 64 tâches parallèles sans erreur (défaut réel de concurrence trouvé sur Windows en CI, corrigé) |
 | `CpuProcedureTests` | Procédure pas à pas affichée pour un Ryzen de bureau (paliers, retour aux réglages d'usine) ; aucune procédure inventée pour un processeur non identifié ou une machine virtuelle |
 | `GpuPreferenceTests` | Format de Windows (`GpuPreference=N;`), refus des chemins invalides, application journalisée puis restauration exacte sans toucher aux autres applications |
-| `Cities2Tests` | Cities: Skylines II : mods regroupés par identifiant (version la plus récente, anciennes versions comptées, code/assets, nom jamais pris sur la bibliothèque Harmony), erreurs des journaux attribuées au bon mod, inventaire (sauvegardes, réglages, erreurs récentes), diagnostics mesurés (RAM saturée + fichier d'échange, processeur, carte graphique, VRAM, mods, session trop courte = aucun verdict), préréglages pour la configuration de référence (DLSS, textures adaptées à 8 Go de VRAM, FSR sans NVIDIA), 32 Go conseillés en premier pour 16 Go et 200 mods, taille du fichier d'échange bornée |
+| `Cities2Tests` | Cities: Skylines II : mods regroupés par identifiant (version la plus récente, anciennes versions comptées, code/assets, nom jamais pris sur la bibliothèque Harmony), erreurs des journaux attribuées au bon mod, inventaire (sauvegardes, réglages, erreurs récentes), diagnostics mesurés (RAM saturée + fichier d'échange, processeur, carte graphique, VRAM, mods, session trop courte = aucun verdict), préréglages pour la configuration de référence (DLSS, textures adaptées à 8 Go de VRAM, FSR sans NVIDIA), 32 Go conseillés en premier pour 16 Go et 200 mods, taille du fichier d'échange bornée, aller-retour exact du fichier d'échange (gestion automatique, fichier sur un autre disque, valeur absente, disque plein = rien de modifié) |
 | `XamlConsistencyTests` | Toute ressource XAML utilisée existe là où elle est utilisée ; toute clé de traduction utilisée par les vues et le code existe en français et en anglais |
 | `AnalysisTests` | EDID, références de barrettes, canaux mémoire, identification CPU/GPU/carte mère, cycle de vie Windows, sortie `bcdedit` indépendante de la langue, compteurs GPU, PresentMon 1.x/2.x, statistiques d'images (1 % / 0,1 % low), goulots d'étranglement, base de connaissances du démarrage (anti-cheats protégés, mises à jour de sécurité conservées), désactivation sans suppression, protocole du processus élevé et validation des requêtes |
 
