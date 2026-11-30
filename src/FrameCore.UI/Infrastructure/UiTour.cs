@@ -176,6 +176,7 @@ public static class UiTour
                 pages.Add(await Visit(shell, window, dir, "flow-cities2-demo", () => { }, scrollShots: 7));
                 cs.PresetStyle = "fluid";
                 pages.Add(await Visit(shell, window, dir, "flow-cities2-fluid", () => { }, scrollShots: 0));
+                pages.Add(await Visit(shell, window, dir, "flow-home-cs2", () => shell.CurrentKey = "home", scrollShots: 0));
                 report["cities2Demo"] = new Dictionary<string, object?>
                 {
                     ["verdict"] = cs.VerdictTitle, ["bottlenecks"] = session.Bottlenecks.Select(b => $"{b.Kind} {b.Score:0}").ToList(),
@@ -406,10 +407,11 @@ public static class UiTour
             pages.Add(await Visit(shell, window, dir, "small-home", () => shell.CurrentKey = "home", 1));
             pages.Add(await Visit(shell, window, dir, "small-optimization", () => shell.CurrentKey = "optimization", 1));
             window.Width = 1440; window.Height = 900;
-            App.ApplyTheme("Light");
-            pages.Add(await Visit(shell, window, dir, "light-home", () => shell.CurrentKey = "home", 1));
-            pages.Add(await Visit(shell, window, dir, "light-optimization", () => shell.CurrentKey = "optimization", 1));
             App.ApplyTheme("Dark");
+            pages.Add(await Visit(shell, window, dir, "dark-home", () => shell.CurrentKey = "home", 1));
+            pages.Add(await Visit(shell, window, dir, "dark-optimization", () => shell.CurrentKey = "optimization", 1));
+            pages.Add(await Visit(shell, window, dir, "dark-cities2", () => shell.CurrentKey = "cities2", 1));
+            App.ApplyTheme("Light");
             Loc.Instance.SetLanguage("en");
             pages.Add(await Visit(shell, window, dir, "en-home", () => shell.CurrentKey = "home", 1));
             Loc.Instance.SetLanguage("fr");

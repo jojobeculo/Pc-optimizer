@@ -26,22 +26,22 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="224"/>
+            <ColumnDefinition Width="236"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- ===================== Navigation rail ===================== -->
         <Border Background="{DynamicResource Brush.Bg1}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
-            <DockPanel Margin="12,18,12,14">
+            <DockPanel Margin="14,22,14,16">
                 <!-- Brand -->
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,20">
-                    <Image Source="Assets/framecore.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <TextBlock Text="FrameCore" FontFamily="{StaticResource Font.Display}" FontSize="19" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,22">
+                    <Image Source="Assets/framecore.png" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="FrameCore" FontFamily="{StaticResource Font.Display}" FontSize="20" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <!-- Rights + version -->
-                <Border DockPanel.Dock="Bottom" CornerRadius="10" Padding="12,10" Margin="0,12,0,0" Background="{DynamicResource Brush.Inset}"
-                        ToolTip="{i:Loc nav.rightsTip}">
+                <Border DockPanel.Dock="Bottom" CornerRadius="14" Padding="14,11" Margin="0,12,0,0" Background="{DynamicResource Brush.Card}"
+                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" ToolTip="{i:Loc nav.rightsTip}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Ellipse Width="7" Height="7" Margin="0,0,8,0" VerticalAlignment="Center"
@@ -61,7 +61,7 @@
                             <DataTemplate>
                                 <Grid>
                                     <!-- Group header -->
-                                    <TextBlock Text="{Binding TitleKey, Converter={StaticResource LocKey}}" Style="{StaticResource Text.Overline}" Margin="12,14,0,6"
+                                    <TextBlock Text="{Binding TitleKey, Converter={StaticResource LocKey}}" Style="{StaticResource Text.Overline}" Margin="12,16,0,6"
                                                Visibility="{Binding IsHeader, Converter={StaticResource BoolToVis}}"/>
                                     <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
                                                  Visibility="{Binding IsHeader, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
@@ -76,9 +76,11 @@
                                             </MultiBinding>
                                         </RadioButton.IsChecked>
                                         <StackPanel Orientation="Horizontal">
-                                            <i:Icon Glyph="{Binding Glyph}" Width="18" Height="18" StrokeWidth="1.9"
-                                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                                            <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" Text="{Binding TitleKey, Converter={StaticResource LocKey}}"/>
+                                            <!-- Colour tile, as in a system settings side bar: the vivid colour stays a detail -->
+                                            <Border Width="26" Height="26" CornerRadius="7" Background="{Binding Tint}">
+                                                <i:Icon Glyph="{Binding Glyph}" Width="15" Height="15" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                                            </Border>
+                                            <TextBlock Margin="11,0,0,0" VerticalAlignment="Center" Text="{Binding TitleKey, Converter={StaticResource LocKey}}"/>
                                         </StackPanel>
                                     </RadioButton>
                                 </Grid>
@@ -98,7 +100,7 @@
             </Grid.RowDefinitions>
 
             <!-- Top bar: what happened last + global action -->
-            <Border Padding="32,14,32,6">
+            <Border Padding="40,16,40,4">
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Command="{Binding RunDiagnosticCommand}"
                             IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" AutomationProperties.Name="{i:Loc home.runDiagnostic}">
@@ -110,27 +112,27 @@
 <!-- Live strip: real-time CPU / GPU / RAM, animated, on every page -->
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center" x:Name="LiveStrip"
                                 Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource MinWidthVis}, ConverterParameter=1360}">
-                        <Border Background="{DynamicResource Brush.Inset}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Padding="10,4" Margin="0,0,8,0" ToolTip="{i:Loc live.cpu}">
+                        <Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="999" Padding="14,5" Margin="0,0,8,0" ToolTip="{i:Loc live.cpu}">
                             <StackPanel Orientation="Horizontal">
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-                                    <TextBlock Text="CPU" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextFaint}"/>
-                                    <TextBlock Text="{Binding Home.CpuUsage}" FontFamily="{StaticResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text}" MinWidth="44"/>
+                                    <TextBlock Text="CPU" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Chart1}"/>
+                                    <TextBlock Text="{Binding Home.CpuUsage}" FontSize="12.5" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}" MinWidth="44"/>
                                 </StackPanel>
                                 <i:SparkChart Width="64" Height="24" Values="{Binding Home.CpuHistory}" Capacity="120" Maximum="100" Stroke="{DynamicResource Brush.Chart1}" Fill="{DynamicResource Brush.ChartFill}"/>
                             </StackPanel>
-                        </Border><Border Background="{DynamicResource Brush.Inset}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Padding="10,4" Margin="0,0,8,0" ToolTip="{i:Loc live.gpu}">
+                        </Border><Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="999" Padding="14,5" Margin="0,0,8,0" ToolTip="{i:Loc live.gpu}">
                             <StackPanel Orientation="Horizontal">
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-                                    <TextBlock Text="GPU" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextFaint}"/>
-                                    <TextBlock Text="{Binding Home.GpuUsage}" FontFamily="{StaticResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text}" MinWidth="44"/>
+                                    <TextBlock Text="GPU" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Chart2}"/>
+                                    <TextBlock Text="{Binding Home.GpuUsage}" FontSize="12.5" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}" MinWidth="44"/>
                                 </StackPanel>
                                 <i:SparkChart Width="64" Height="24" Values="{Binding Home.GpuHistory}" Capacity="120" Maximum="100" Stroke="{DynamicResource Brush.Chart2}" Fill="{DynamicResource Brush.ChartFill}"/>
                             </StackPanel>
-                        </Border><Border Background="{DynamicResource Brush.Inset}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="10" Padding="10,4" Margin="0,0,8,0" ToolTip="{i:Loc live.ram}">
+                        </Border><Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="999" Padding="14,5" Margin="0,0,8,0" ToolTip="{i:Loc live.ram}">
                             <StackPanel Orientation="Horizontal">
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-                                    <TextBlock Text="RAM" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextFaint}"/>
-                                    <TextBlock Text="{Binding Home.RamUsage}" FontFamily="{StaticResource Font.Mono}" FontSize="12" Foreground="{DynamicResource Brush.Text}" MinWidth="44"/>
+                                    <TextBlock Text="RAM" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Chart3}"/>
+                                    <TextBlock Text="{Binding Home.RamUsage}" FontSize="12.5" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}" MinWidth="44"/>
                                 </StackPanel>
                                 <i:SparkChart Width="64" Height="24" Values="{Binding Home.RamHistory}" Capacity="120" Maximum="100" Stroke="{DynamicResource Brush.Chart3}" Fill="{DynamicResource Brush.ChartFill}"/>
                             </StackPanel>
@@ -146,7 +148,7 @@
             <i:TransitionContentControl Grid.Row="1" Content="{Binding CurrentPage}" Focusable="False"/>
 
             <!-- Activity bar: always says what is running (indeterminate when the duration is unknown) -->
-            <Border Grid.Row="2" Background="{DynamicResource Brush.Bg1}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="32,10"
+            <Border Grid.Row="2" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="40,12"
                     Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
                 <DockPanel>
                     <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Activity}" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,10,0"/>

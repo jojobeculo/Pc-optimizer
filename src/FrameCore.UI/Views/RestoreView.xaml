@@ -4,7 +4,12 @@
              xmlns:i="clr-namespace:FrameCore.UI.Infrastructure">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{StaticResource Pad.Page}">
-            <TextBlock Text="{i:Loc restore.title}" Style="{StaticResource Text.PageTitle}"/>
+            <StackPanel Orientation="Horizontal">
+                <Border Width="40" Height="40" CornerRadius="11" Background="#0EA5E9" VerticalAlignment="Center">
+                    <i:Icon Glyph="{StaticResource Icon.Restore}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                </Border>
+                <TextBlock Text="{i:Loc restore.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
             <TextBlock Text="{i:Loc restore.subtitle}" Style="{StaticResource Text.Subtitle}" MaxWidth="820" HorizontalAlignment="Left" Margin="0,4,0,18"/>
 
             <!-- Back to before FrameCore: always possible while FrameCore is installed, however old the changes -->

@@ -4,7 +4,12 @@
              xmlns:i="clr-namespace:FrameCore.UI.Infrastructure">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{StaticResource Pad.Page}">
-            <TextBlock Text="{i:Loc home.title}" Style="{StaticResource Text.PageTitle}"/>
+            <StackPanel Orientation="Horizontal">
+                <Border Width="40" Height="40" CornerRadius="11" Background="#FF6B2C" VerticalAlignment="Center">
+                    <i:Icon Glyph="{StaticResource Icon.Home}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                </Border>
+                <TextBlock Text="{i:Loc home.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
             <TextBlock Text="{Binding Signature}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,18"/>
 
             <!-- Hero: optimisation level (factual), health, quick actions -->
@@ -15,7 +20,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Grid Width="150" Height="150" Margin="0,0,24,0" ToolTip="{i:Loc home.gauge.tip}">
-                        <i:GaugeRing Value="{Binding OptimizedFraction}" Thickness="11" Track="{DynamicResource Brush.Inset}" Fill="{DynamicResource Brush.Accent}"/>
+                        <i:GaugeRing Value="{Binding OptimizedFraction}" Thickness="13" Track="{DynamicResource Brush.Inset}" Fill="{DynamicResource Brush.AccentGradient}"/>
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                             <TextBlock HorizontalAlignment="Center" Style="{StaticResource Text.Metric}" FontSize="32">
                                 <Run Text="{Binding OptimizedCount, Mode=OneWay}"/><Run Text="/" Foreground="{DynamicResource Brush.TextFaint}"/><Run Text="{Binding OptimizableCount, Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}"/>
@@ -25,7 +30,7 @@
                     </Grid>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="{i:Loc home.health}" Style="{StaticResource Text.Overline}"/>
-                        <TextBlock Text="{Binding HealthTitle}" Style="{StaticResource Text.PageTitle}" FontSize="22" Margin="0,2,0,8"/>
+                        <TextBlock Text="{Binding HealthTitle}" Style="{StaticResource Text.Display}" FontSize="28" Margin="0,4,0,10" TextWrapping="Wrap"/>
                         <WrapPanel Margin="0,0,0,12">
                             <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.DangerSoft}">
                                 <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Danger}"><Run Text="{Binding Critical, Mode=OneWay}"/> <Run Text="{i:Loc home.critical}"/></TextBlock>
@@ -62,6 +67,29 @@
                 </Grid>
             </Border>
 
+            <!-- The user's game: its express check and the one-click preparation, right from the home page -->
+            <Border Style="{StaticResource Card}" Visibility="{Binding Shell.Cities2.Detected, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Border Width="52" Height="52" CornerRadius="14" Background="#F5A300" VerticalAlignment="Center">
+                        <i:Icon Glyph="{StaticResource Icon.Board}" Width="26" Height="26" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
+                        <TextBlock Text="{i:Loc home.cs2.title}" Style="{StaticResource Text.Overline}" Foreground="#E08E00"/>
+                        <TextBlock Text="{Binding Shell.Cities2.HealthTitle}" Style="{StaticResource Text.CardTitle}" FontSize="17" Margin="0,2,0,2"/>
+                        <TextBlock Text="{Binding Shell.Cities2.HealthSummary}" Style="{StaticResource Text.Muted}"/>
+                    </StackPanel>
+                    <Grid Grid.Column="2" Width="64" Height="64" Margin="0,0,18,0" VerticalAlignment="Center">
+                        <i:GaugeRing Value="{Binding Shell.Cities2.HealthFraction}" Thickness="7" Track="{DynamicResource Brush.Inset}" Fill="{Binding Shell.Cities2.HealthKey, Converter={StaticResource LevelBrush}}"/>
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="18" i:Motion.CountTo="{Binding Shell.Cities2.HealthScore}" i:Motion.CountFormat="0"/>
+                    </Grid>
+                    <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                        <Button Style="{StaticResource Button.SmallPrimary}" Content="{i:Loc cs2.prepare.button}" Command="{Binding Shell.Cities2.PrepareGameCommand}" Margin="0,0,0,6"/>
+                        <Button Style="{StaticResource Button.Small}" Content="{i:Loc home.cs2.open}" Command="{Binding Shell.NavigateCommand}" CommandParameter="cities2"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!-- Interrupted operation / post-reboot verification -->
             <Border Style="{StaticResource Banner}" BorderBrush="{DynamicResource Brush.Warning}" Background="{DynamicResource Brush.WarningSoft}"
                     Visibility="{Binding HasPending, Converter={StaticResource BoolToVis}}">
@@ -84,7 +112,7 @@
                             </StackPanel>
                         </DockPanel>
                         <TextBlock Text="{Binding CpuDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
-                        <i:SparkChart Values="{Binding CpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart1}" Fill="{DynamicResource Brush.ChartFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
+                        <i:SparkChart Values="{Binding CpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart1}" Fill="{DynamicResource Brush.OrangeSoft}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                         <WrapPanel Margin="0,8,0,0">
                             <TextBlock Text="{Binding CpuTemp}" Style="{StaticResource Text.Muted}" Margin="0,0,14,0"/>
                             <TextBlock Text="{Binding CpuClock}" Style="{StaticResource Text.Muted}"/>
@@ -101,7 +129,7 @@
                             </StackPanel>
                         </DockPanel>
                         <TextBlock Text="{Binding GpuDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
-                        <i:SparkChart Values="{Binding GpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart2}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
+                        <i:SparkChart Values="{Binding GpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart2}" Fill="{DynamicResource Brush.BlueSoft}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                         <WrapPanel Margin="0,8,0,0">
                             <TextBlock Text="{Binding GpuTemp}" Style="{StaticResource Text.Muted}" Margin="0,0,14,0"/>
                             <TextBlock Text="{Binding GpuVram}" Style="{StaticResource Text.Muted}"/>
@@ -118,7 +146,7 @@
                             </StackPanel>
                         </DockPanel>
                         <TextBlock Text="{Binding RamDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
-                        <i:SparkChart Values="{Binding RamHistory}" Height="54" Stroke="{DynamicResource Brush.Chart3}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
+                        <i:SparkChart Values="{Binding RamHistory}" Height="54" Stroke="{DynamicResource Brush.Chart3}" Fill="{DynamicResource Brush.PurpleSoft}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="7">

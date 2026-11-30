@@ -83,12 +83,20 @@ jeu. FrameCore doit rester ouvert (il peut être réduit).
 
 ## 2 ter. Cities: Skylines II
 
-Page **Cities: Skylines II** (menu Performances), pensée pour une grande ville avec beaucoup de mods :
+Page **Cities: Skylines II** (menu Performances), pensée pour une grande ville avec beaucoup de mods. La carte
+« Votre jeu » de l'accueil reprend son score et son bouton **Préparer ma partie**.
 
+0. **Contrôle express** (instantané, sans mesure) : score sur 100 et liste de ce qui compte pour ce jeu — quantité,
+   vitesse (XMP) et double canal de la RAM, RAM libre maintenant, jeu sur SSD, espace libre, fichier d'échange, carte
+   graphique dédiée, profil de jeu, réglages Windows, âge du pilote graphique, erreurs des mods, nombre de mods. Chaque
+   point orange ou rouge a un bouton « Corriger » quand FrameCore peut agir. **Préparer ma partie** liste les programmes
+   à fermer, les ferme après confirmation et refait le contrôle.
 1. **Mesurer une partie (60 s)** : chargez votre ville, revenez sur FrameCore (Alt+Tab) et cliquez. FrameCore
    enregistre les FPS et le 1 % low, la RAM occupée, les **relectures depuis le fichier d'échange** (la preuve que la
    RAM manque), le cœur processeur le plus chargé, la carte graphique, la mémoire vidéo et les erreurs écrites par les
    mods, puis dit ce qui vous limite : RAM, processeur/simulation, carte graphique, VRAM ou mods. Rien n'est modifié.
+   La courbe « FPS seconde par seconde » montre les chutes ; FrameCore compte les saccades et la part qui tombe pendant
+   une relecture du fichier d'échange (la preuve la plus nette d'un manque de RAM).
 2. **Actions automatiques** (cochées puis confirmées, toutes annulables) : jeu sur la carte graphique dédiée, profil de
    jeu automatique avec priorité « Supérieure à la normale » pour Cities2.exe, réglages Windows utiles à ce jeu,
    fichier d'échange dimensionné pour une grande ville moddée (redémarrage), sauvegarde du fichier de réglages du jeu.

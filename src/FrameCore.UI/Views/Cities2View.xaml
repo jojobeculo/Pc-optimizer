@@ -32,7 +32,7 @@
                             <DataTemplate>
                                 <Border x:Name="R" Padding="8,5" CornerRadius="4" BorderThickness="1" BorderBrush="Transparent">
                                     <DockPanel>
-                                        <TextBlock x:Name="V" DockPanel.Dock="Right" Text="{Binding Value}" FontFamily="{StaticResource Font.Mono}" FontSize="11.5" Foreground="#CFE0F2" TextAlignment="Right" MaxWidth="220" TextWrapping="Wrap"/>
+                                        <TextBlock x:Name="V" DockPanel.Dock="Right" Text="{Binding Value}" FontFamily="{StaticResource Font.Ui}" FontSize="11.5" Foreground="#CFE0F2" TextAlignment="Right" MaxWidth="220" TextWrapping="Wrap"/>
                                         <TextBlock x:Name="L" Text="{Binding Label}" FontSize="12" Foreground="#CFE0F2" Margin="0,0,10,0" TextWrapping="Wrap"/>
                                     </DockPanel>
                                 </Border>
@@ -64,32 +64,74 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{StaticResource Pad.Page}">
-            <TextBlock Text="Cities: Skylines II" Style="{StaticResource Text.PageTitle}"/>
-            <TextBlock Text="{i:Loc cs2.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,18" MaxWidth="900" HorizontalAlignment="Left"/>
+            <!-- Page header: colour tile + title, as everywhere -->
+            <StackPanel Orientation="Horizontal">
+                <Border Width="40" Height="40" CornerRadius="11" Background="#F5A300" VerticalAlignment="Center">
+                    <i:Icon Glyph="{StaticResource Icon.Board}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                </Border>
+                <TextBlock Text="Cities: Skylines II" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Text="{i:Loc cs2.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,10,0,22" MaxWidth="880" HorizontalAlignment="Left"/>
 
-            <!-- Situation + verdict -->
-            <Border Style="{StaticResource Card.Hero}" Margin="0,0,0,14">
+            <!-- Hero: score of the express check, one-click preparation, measurement -->
+            <Border Style="{StaticResource Card.Hero}" Margin="0,0,0,16">
                 <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <i:Icon Glyph="{StaticResource Icon.Board}" Width="20" Height="20" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,10,0"/>
-                            <TextBlock Text="{i:Loc cs2.situation}" Style="{StaticResource Text.Section}" Margin="0"/>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid Width="150" Height="150" Margin="0,0,30,0">
+                        <i:GaugeRing Value="{Binding HealthFraction}" Thickness="13" Track="{DynamicResource Brush.Inset}" Fill="{Binding HealthKey, Converter={StaticResource LevelBrush}}"/>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock HorizontalAlignment="Center" Style="{StaticResource Text.Metric}" FontSize="40" i:Motion.CountTo="{Binding HealthScore}" i:Motion.CountFormat="0"/>
+                            <TextBlock HorizontalAlignment="Center" Text="/ 100" Style="{StaticResource Text.Caption}"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding InstallText}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                        <TextBlock Text="{Binding MachineText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                        <TextBlock Text="{Binding ModsText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                        <Button Style="{StaticResource Button.Small}" Content="{i:Loc cs2.rescan}" Command="{Binding ScanCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{i:Loc cs2.hc.title}" Style="{StaticResource Text.Overline}" Foreground="#E08E00"/>
+                        <TextBlock Text="{Binding HealthTitle}" Style="{StaticResource Text.Display}" FontSize="28" TextWrapping="Wrap" Margin="0,4,0,6"/>
+                        <TextBlock Text="{Binding HealthSummary}" Style="{StaticResource Text.Muted}" FontSize="13"/>
+                        <WrapPanel Margin="0,16,0,0">
+                            <Button Style="{StaticResource Button.Primary}" Command="{Binding PrepareGameCommand}" IsEnabled="{Binding Preparing, Converter={StaticResource Not}}" Margin="0,0,10,8">
+                                <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Games}" Width="16" Height="16" Foreground="{DynamicResource Brush.OnInk}" Margin="0,0,9,0"/><TextBlock Text="{i:Loc cs2.prepare.button}"/></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource Button.Secondary}" Command="{Binding AnalyzeCommand}" IsEnabled="{Binding Analyzing, Converter={StaticResource Not}}" MinHeight="42" Margin="0,0,10,8">
+                                <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Activity}" Width="15" Height="15" Foreground="{DynamicResource Brush.Text}" Margin="0,0,8,0"/><TextBlock Text="{i:Loc cs2.analyze.start}"/></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource Button.Ghost}" Content="{i:Loc cs2.rescan}" Command="{Binding ScanCommand}" MinHeight="42" Margin="0,0,0,8"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding InstallText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <TextBlock Text="{Binding MachineText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding ModsText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                     </StackPanel>
-                    <Border Grid.Column="2" Style="{StaticResource Inset}" Padding="16,14">
-                        <StackPanel>
-                            <TextBlock Text="{i:Loc cs2.verdict.label}" Style="{StaticResource Text.Overline}"/>
-                            <TextBlock Text="{Binding VerdictTitle}" Style="{StaticResource Text.CardTitle}" FontSize="16" TextWrapping="Wrap" Margin="0,4,0,4"/>
-                            <TextBlock Text="{Binding VerdictText}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"/>
-                            <TextBlock Text="{i:Loc cs2.verdict.empty}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
-                        </StackPanel>
-                    </Border>
                 </Grid>
+            </Border>
+
+            <!-- Express check: every point with its colour, value, why and a fix button -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="{i:Loc cs2.hc.desc}" Style="{StaticResource Text.Muted}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Health}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource WidthToColumns}, ConverterParameter=900:1:2}"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="2,11,14,11" Margin="0,0,10,0">
+                                    <DockPanel>
+                                        <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Margin="0,5,12,0" VerticalAlignment="Top" Fill="{Binding Key, Converter={StaticResource LevelBrush}}"/>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Small}" Content="{Binding ActionLabel}" VerticalAlignment="Top" Margin="10,0,0,0"
+                                                Command="{Binding DataContext.HealthActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Action}"
+                                                Visibility="{Binding HasAction, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="{Binding Title}"/>
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontWeight="SemiBold" Foreground="{Binding Key, Converter={StaticResource LevelBrush}}" Margin="10,0,0,0" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="200"/>
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Advice}" Style="{StaticResource Text.Muted}" Margin="0,3,0,0" Visibility="{Binding Ok, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding FreeRamResult}" Style="{StaticResource Text.Body}" Foreground="{DynamicResource Brush.AccentText}" Margin="0,8,0,0" Visibility="{Binding FreeRamResult, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
             </Border>
 
             <!-- 1. Measure a real session -->
@@ -99,42 +141,58 @@
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
                             <Button Style="{StaticResource Button.Primary}" Command="{Binding AnalyzeCommand}" IsEnabled="{Binding Analyzing, Converter={StaticResource Not}}" MinWidth="220">
-                                <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Activity}" Width="15" Height="15" Foreground="{DynamicResource Brush.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{i:Loc cs2.analyze.start}"/></StackPanel>
+                                <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Activity}" Width="15" Height="15" Foreground="{DynamicResource Brush.OnInk}" Margin="0,0,8,0"/><TextBlock Text="{i:Loc cs2.analyze.start}"/></StackPanel>
                             </Button>
                             <Button Style="{StaticResource Button.Secondary}" Content="{i:Loc common.cancel}" Command="{Binding CancelAnalyzeCommand}" Margin="0,8,0,0" Visibility="{Binding Analyzing, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
                         <TextBlock Text="{i:Loc cs2.analyze.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,16,0"/>
                     </DockPanel>
+                    <!-- Verdict of the last measurement -->
+                    <Border Background="{DynamicResource Brush.Inset}" CornerRadius="14" Padding="16,14" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="{i:Loc cs2.verdict.label}" Style="{StaticResource Text.Overline}"/>
+                            <TextBlock Text="{Binding VerdictTitle}" Style="{StaticResource Text.CardTitle}" FontSize="17" Margin="0,3,0,3" Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Text="{Binding VerdictText}" Style="{StaticResource Text.Muted}" Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}}"/>
+                            <TextBlock Text="{i:Loc cs2.verdict.empty}" Style="{StaticResource Text.Muted}" Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                        </StackPanel>
+                    </Border>
+                    <!-- FPS second by second: dips are visible at a glance -->
+                    <Border Style="{StaticResource Inset}" Margin="0,12,0,0" Visibility="{Binding HasSession, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{i:Loc cs2.chart.fps}" Style="{StaticResource Text.Overline}"/>
+                            <i:SparkChart Height="84" Values="{Binding LiveFps}" Maximum="{Binding FpsMax}" Capacity="60" Stroke="{DynamicResource Brush.Chart4}" Fill="{DynamicResource Brush.GreenSoft}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
                     <StackPanel Visibility="{Binding Analyzing, Converter={StaticResource BoolToVis}}" Margin="0,10,0,0">
                         <Border Height="5" CornerRadius="3" Background="{DynamicResource Brush.Inset}" ClipToBounds="True">
                             <Border CornerRadius="3" Background="{DynamicResource Brush.AccentGradient}" i:Motion.Fraction="{Binding AnalyzeProgress}"/>
                         </Border>
-                        <TextBlock Text="{Binding AnalyzeStatus}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Mono}" Margin="0,6,0,0"/>
+                        <TextBlock Text="{Binding AnalyzeStatus}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Ui}" Margin="0,6,0,0"/>
                     </StackPanel>
                     <!-- Live / last session charts -->
                     <UniformGrid Columns="4" Margin="-5,12,-5,0">
                         <Border Style="{StaticResource Inset}" Margin="5">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc cs2.chart.ram}" Style="{StaticResource Text.Overline}"/>
-                                <i:SparkChart Height="56" Values="{Binding LiveRam}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Chart3}" Fill="{DynamicResource Brush.ChartFill}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
+                                <i:SparkChart Height="56" Values="{Binding LiveRam}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Purple}" Fill="{DynamicResource Brush.PurpleSoft}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource Inset}" Margin="5">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc cs2.chart.paging}" Style="{StaticResource Text.Overline}"/>
-                                <i:SparkChart Height="56" Values="{Binding LivePaging}" Maximum="{Binding PagingMax}" Capacity="60" Stroke="{DynamicResource Brush.Warning}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
+                                <i:SparkChart Height="56" Values="{Binding LivePaging}" Maximum="{Binding PagingMax}" Capacity="60" Stroke="{DynamicResource Brush.Orange}" Fill="{DynamicResource Brush.OrangeSoft}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource Inset}" Margin="5">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc cs2.chart.cpu}" Style="{StaticResource Text.Overline}"/>
-                                <i:SparkChart Height="56" Values="{Binding LiveCpu}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Chart1}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
+                                <i:SparkChart Height="56" Values="{Binding LiveCpu}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Yellow}" Fill="{DynamicResource Brush.YellowSoft}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource Inset}" Margin="5">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc cs2.chart.gpu}" Style="{StaticResource Text.Overline}"/>
-                                <i:SparkChart Height="56" Values="{Binding LiveGpu}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Chart2}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
+                                <i:SparkChart Height="56" Values="{Binding LiveGpu}" Maximum="100" Capacity="60" Stroke="{DynamicResource Brush.Blue}" Fill="{DynamicResource Brush.BlueSoft}" GridBrush="{DynamicResource Brush.Grid}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
@@ -147,6 +205,10 @@
                             <StackPanel Margin="0,0,32,0">
                                 <TextBlock Text="{i:Loc cs2.fps.low}" Style="{StaticResource Text.Overline}"/>
                                 <TextBlock Text="{Binding LowText}" Style="{StaticResource Text.Metric}" FontSize="30"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,32,0">
+                                <TextBlock Text="{i:Loc cs2.fps.stutters}" Style="{StaticResource Text.Overline}"/>
+                                <TextBlock Text="{Binding StutterText}" Style="{StaticResource Text.Metric}" FontSize="30" Foreground="{DynamicResource Brush.Pink}"/>
                             </StackPanel>
                             <StackPanel Visibility="{Binding SessionBars.Count, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="{i:Loc cs2.fps.history}" Style="{StaticResource Text.Overline}"/>
@@ -162,13 +224,13 @@
                                     <Border BorderBrush="{DynamicResource Brush.Grid}" BorderThickness="0,1,0,0" Padding="0,8">
                                         <StackPanel>
                                             <DockPanel>
-                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Score}" FontFamily="{StaticResource Font.Mono}" Foreground="{Binding Key, Converter={StaticResource LevelBrush}}"/>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Score}" FontFamily="{StaticResource Font.Ui}" Foreground="{Binding Key, Converter={StaticResource LevelBrush}}"/>
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
                                             </DockPanel>
                                             <Border Height="6" CornerRadius="3" Background="{DynamicResource Brush.Inset}" ClipToBounds="True" Margin="0,5,0,4">
                                                 <Border CornerRadius="3" Background="{Binding Key, Converter={StaticResource LevelBrush}}" i:Motion.Fraction="{Binding Fraction}"/>
                                             </Border>
-                                            <TextBlock Text="{Binding Evidence}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Mono}" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Evidence}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Ui}" TextWrapping="Wrap"/>
                                             <TextBlock Text="{Binding Advice}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                         </StackPanel>
                                     </Border>
@@ -205,7 +267,7 @@
                     </ItemsControl>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                         <Button Style="{StaticResource Button.Primary}" Command="{Binding ApplyActionsCommand}" MinWidth="240">
-                            <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Optimize}" Width="15" Height="15" Foreground="{DynamicResource Brush.OnAccent}" Margin="0,0,8,0"/><TextBlock Text="{i:Loc cs2.act.apply}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><i:Icon Glyph="{StaticResource Icon.Optimize}" Width="15" Height="15" Foreground="{DynamicResource Brush.OnInk}" Margin="0,0,8,0"/><TextBlock Text="{i:Loc cs2.act.apply}"/></StackPanel>
                         </Button>
                         <Button Style="{StaticResource Button.Secondary}" Content="{i:Loc cs2.backup.restore}" Command="{Binding RestoreSettingsCommand}" Margin="10,0,0,0"/>
                     </StackPanel>
@@ -228,10 +290,10 @@
                             <DataTemplate>
                                 <DockPanel Margin="0,4,0,0" ToolTip="{Binding Reason}">
                                     <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,10,0" AutomationProperties.Name="{Binding Name}"/>
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Memory}" FontFamily="{StaticResource Font.Mono}" FontSize="12" MinWidth="64" TextAlignment="Right"/>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Memory}" FontFamily="{StaticResource Font.Ui}" FontSize="12" MinWidth="64" TextAlignment="Right"/>
                                     <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Width="200" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                     <Border Height="6" CornerRadius="3" Background="{DynamicResource Brush.Inset}" ClipToBounds="True" Margin="8,0,10,0">
-                                        <Border CornerRadius="3" Background="{DynamicResource Brush.Chart3}" i:Motion.Fraction="{Binding Fraction}"/>
+                                        <Border CornerRadius="3" Background="{DynamicResource Brush.AccentGradient}" i:Motion.Fraction="{Binding Fraction}"/>
                                     </Border>
                                 </DockPanel>
                             </DataTemplate>
@@ -257,7 +319,7 @@
                                 <DataTemplate>
                                     <StackPanel Margin="0,0,0,7">
                                         <DockPanel>
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" FontFamily="{StaticResource Font.Mono}" FontSize="12"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" FontFamily="{StaticResource Font.Ui}" FontSize="12"/>
                                             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="↗" Padding="6,0" MinHeight="0" Margin="0,0,6,0" ToolTip="{Binding Url}"
                                                     Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Url}"
                                                     Visibility="{Binding Url, Converter={StaticResource BoolToVis}}" AutomationProperties.Name="{Binding Name}"/>
@@ -283,10 +345,10 @@
                                     <Border Style="{StaticResource Inset}" Margin="0,0,0,6" Padding="10,8">
                                         <StackPanel>
                                             <DockPanel>
-                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Count, StringFormat=×{0}}" FontFamily="{StaticResource Font.Mono}" Foreground="{DynamicResource Brush.Warning}"/>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Count, StringFormat=×{0}}" FontFamily="{StaticResource Font.Ui}" Foreground="{DynamicResource Brush.Warning}"/>
                                                 <TextBlock Text="{Binding Source}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                             </DockPanel>
-                                            <TextBlock Text="{Binding Sample}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Mono}" TextWrapping="Wrap" MaxHeight="34"/>
+                                            <TextBlock Text="{Binding Sample}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Ui}" TextWrapping="Wrap" MaxHeight="34"/>
                                             <Button Style="{StaticResource Button.Ghost}" Content="{i:Loc cs2.mods.openPage}" HorizontalAlignment="Left" Padding="0" MinHeight="0" Margin="0,4,0,0"
                                                     Command="{Binding DataContext.OpenUrlCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Url}"
                                                     Visibility="{Binding Url, Converter={StaticResource BoolToVis}}"/>

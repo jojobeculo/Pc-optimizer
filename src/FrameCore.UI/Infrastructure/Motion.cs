@@ -26,7 +26,19 @@ public static class Motion
     private static void OnEnterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not FrameworkElement fe || (int)e.NewValue < 0) return;
-        fe.Loaded += (_, _) => PlayEnter(fe, GetEnter(fe));
+        fe.Loaded += (_, _) => PlayEnter(fe, GetEnter(fe) == Auto ? NextAutoOrder() : GetEnter(fe));
+    }
+
+    /// <summary>Enter = 99: the order follows the loading order, so cards appearing together settle one after the other.</summary>
+    public const int Auto = 99;
+    private static DateTime _lastAuto;
+    private static int _autoIndex;
+    private static int NextAutoOrder()
+    {
+        var now = DateTime.UtcNow;
+        if ((now - _lastAuto).TotalMilliseconds > 250) _autoIndex = 0;
+        _lastAuto = now;
+        return _autoIndex++;
     }
 
     public static void PlayEnter(FrameworkElement fe, int order = 0)

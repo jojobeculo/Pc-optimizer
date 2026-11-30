@@ -59,7 +59,12 @@
             <!-- Header -->
             <DockPanel Margin="0,0,0,18">
                 <StackPanel>
-                    <TextBlock Text="{i:Loc games.title}" Style="{StaticResource Text.PageTitle}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="40" Height="40" CornerRadius="11" Background="#2F7BF6" VerticalAlignment="Center">
+                            <i:Icon Glyph="{StaticResource Icon.Games}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                        </Border>
+                        <TextBlock Text="{i:Loc games.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
                     <TextBlock Text="{i:Loc games.subtitle}" Style="{StaticResource Text.Subtitle}" MaxWidth="820" HorizontalAlignment="Left"/>
                     <TextBlock Text="{Binding MachineText}" Style="{StaticResource Text.Caption}" Margin="0,6,0,0"/>
                 </StackPanel>

@@ -4,7 +4,12 @@
              xmlns:i="clr-namespace:FrameCore.UI.Infrastructure">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{StaticResource Pad.Page}">
-            <TextBlock Text="{i:Loc oc.title}" Style="{StaticResource Text.PageTitle}"/>
+            <StackPanel Orientation="Horizontal">
+                <Border Width="40" Height="40" CornerRadius="11" Background="#EF4444" VerticalAlignment="Center">
+                    <i:Icon Glyph="{StaticResource Icon.Overclock}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                </Border>
+                <TextBlock Text="{i:Loc oc.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
             <TextBlock Text="{i:Loc oc.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,18"/>
 
             <Border Style="{StaticResource Banner}" Margin="0,0,0,16">
@@ -146,7 +151,7 @@
                                                             </Border>
                                                             <TextBlock Text="{Binding Label}" FontWeight="Medium" TextWrapping="Wrap"/>
                                                         </DockPanel>
-                                                        <TextBlock Text="{Binding Path}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Mono}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="{Binding Path}" Style="{StaticResource Text.Caption}" FontFamily="Consolas" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                                         <TextBlock Text="{Binding Why}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                                     </StackPanel>
                                                 </DockPanel>
@@ -181,13 +186,13 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
-                                        <TextBlock Text="{Binding Breadcrumb}" Foreground="#AEB4C2" FontSize="11.5" FontFamily="{StaticResource Font.Mono}" Margin="12,4,12,6" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Breadcrumb}" Foreground="#AEB4C2" FontSize="11.5" FontFamily="Consolas" Margin="12,4,12,6" TextWrapping="Wrap"/>
                                         <ItemsControl ItemsSource="{Binding Rows}" Margin="8,0,8,8">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Border x:Name="R" Padding="8,6" CornerRadius="3" BorderThickness="1" BorderBrush="Transparent">
                                                         <DockPanel>
-                                                            <TextBlock x:Name="V" DockPanel.Dock="Right" Text="{Binding Value}" FontFamily="{StaticResource Font.Mono}" FontSize="11.5" Foreground="#C9CEDA" TextWrapping="Wrap" MaxWidth="190" TextAlignment="Right"/>
+                                                            <TextBlock x:Name="V" DockPanel.Dock="Right" Text="{Binding Value}" FontFamily="Consolas" FontSize="11.5" Foreground="#C9CEDA" TextWrapping="Wrap" MaxWidth="190" TextAlignment="Right"/>
                                                             <TextBlock x:Name="L" Text="{Binding Label}" FontSize="12" Foreground="#C9CEDA" TextWrapping="Wrap" Margin="0,0,10,0"/>
                                                         </DockPanel>
                                                     </Border>

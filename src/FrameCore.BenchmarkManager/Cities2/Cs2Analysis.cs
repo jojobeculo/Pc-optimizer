@@ -29,6 +29,12 @@ public sealed class Cs2Session
     public double? VramTotalGb { get; set; }
     public List<Cs2Bottleneck> Bottlenecks { get; set; } = new();
     public string Label { get; set; } = "";
+    /// <summary>Frames per second, second by second (from the captured frame times).</summary>
+    public List<double> FpsPerSecond { get; set; } = new();
+    /// <summary>Frames longer than 2.5 × the median and 50 ms (visible hitches).</summary>
+    public int Stutters { get; set; }
+    /// <summary>Share (%) of the seconds with a hitch where Windows was reading memory back from the page file.</summary>
+    public double? StuttersDuringPaging { get; set; }
 }
 
 /// <summary>What limits the game, with a 0–100 score and the measured evidence.</summary>
@@ -53,6 +59,35 @@ public static class Cs2SessionAnalyzer
     /// VRAM — video memory full (textures, asset mods);
     /// mods — exceptions written during the session (each one costs time inside a frame).
     /// </summary>
+    /// <summary>
+    /// Frame times → FPS for each second and the seconds holding a hitch (frame longer than 2.5 × the median and 50 ms).
+    /// The capture starts with the per-second samples, so second i of the frames lines up with sample i.
+    /// </summary>
+    public static (List<double> Fps, List<int> StutterSeconds, int Stutters) Timeline(IReadOnlyList<double> frameTimesMs)
+    {
+        var fps = new List<double>(); var stutterSeconds = new SortedSet<int>(); var stutters = 0;
+        var valid = frameTimesMs.Where(f => f > 0 && f < 5000).ToList();
+        if (valid.Count == 0) return (fps, new List<int>(), 0);
+        var median = valid.OrderBy(x => x).ElementAt(valid.Count / 2);
+        var limit = Math.Max(50, median * 2.5);
+        double clock = 0; var frames = 0; var second = 0;
+        foreach (var f in valid)
+        {
+            clock += f; frames++;
+            if (f > limit) { stutters++; stutterSeconds.Add((int)(clock / 1000)); }
+            while (clock >= (second + 1) * 1000.0) { fps.Add(frames); frames = 0; second++; }
+        }
+        return (fps, stutterSeconds.ToList(), stutters);
+    }
+
+    /// <summary>Share (%) of hitch seconds that fall within one second of heavy page-file reads (&gt; 300/s).</summary>
+    public static double? StutterPagingOverlap(IReadOnlyList<int> stutterSeconds, IReadOnlyList<Cs2Sample> samples)
+    {
+        if (stutterSeconds.Count < 3 || samples.All(x => x.PageReadsPerSec == null)) return null;
+        bool Paging(int i) => i >= 0 && i < samples.Count && samples[i].PageReadsPerSec > 300;
+        return 100.0 * stutterSeconds.Count(sec => Paging(sec - 1) || Paging(sec) || Paging(sec + 1)) / stutterSeconds.Count;
+    }
+
     public static List<Cs2Bottleneck> Analyze(Cs2Session s)
     {
         var list = new List<Cs2Bottleneck>();
@@ -64,8 +99,14 @@ public static class Cs2SessionAnalyzer
         var pageHigh = paging.Count > 0 ? 100.0 * paging.Count(p => p > 200) / paging.Count : 0;
         var commitRatio = s.RamTotalGb > 0 ? Median(x.Select(v => v.CommitGb)) / s.RamTotalGb : 0;
         var ramScore = Math.Clamp((ram - 75) * 2.4, 0, 60) + Math.Clamp(pageHigh * 0.6, 0, 30) + (commitRatio > 1.1 ? 10 : 0);
-        list.Add(new Cs2Bottleneck { Kind = "ram", Score = ramScore,
-            Evidence = Loc.T("cs2.bn.ram", ram.ToString("0"), pageMed.ToString("0"), pageHigh.ToString("0"), (commitRatio * s.RamTotalGb).ToString("0.0"), s.RamTotalGb.ToString("0")) });
+        var ramEvidence = Loc.T("cs2.bn.ram", ram.ToString("0"), pageMed.ToString("0"), pageHigh.ToString("0"), (commitRatio * s.RamTotalGb).ToString("0.0"), s.RamTotalGb.ToString("0"));
+        // Hitches that happen while memory is read back from the SSD are the clearest sign of missing RAM.
+        if (s.StuttersDuringPaging is { } overlap && overlap >= 50)
+        {
+            ramScore += 15;
+            ramEvidence += " · " + Loc.T("cs2.bn.ramStutter", overlap.ToString("0"));
+        }
+        list.Add(new Cs2Bottleneck { Kind = "ram", Score = Math.Min(100, ramScore), Evidence = ramEvidence });
 
         var gpuVals = x.Where(v => v.GpuUtil != null).Select(v => v.GpuUtil!.Value).ToList();
         var gpu = gpuVals.Count > 0 ? Median(gpuVals) : (double?)null;
@@ -145,9 +186,9 @@ public static class Cs2Advisor
             new("display", T("dynamicResolution"), dlss ? T("v.off") : T("v.on"), T(dlss ? "w.dynResOff" : "w.dynResOn")),
             new("quality", T("globalQuality"), T("v.custom"), T("w.custom")),
             new("advanced", T("globalIllumination"), T("v.disabled"), T("w.gi"), 22, true),
-            new("advanced", T("volumetrics"), fluid ? T("v.disabled") : T("v.low"), T("w.volumetrics"), 25, true),
+            new("advanced", T("volumetrics"), T("v.disabled"), T("w.volumetrics"), 25, true),
             new("advanced", T("shadows"), fluid ? T("v.low") : T("v.medium"), T("w.shadows"), 31, true),
-            new("advanced", T("levelOfDetail"), fluid ? T("v.low") : T("v.medium"), T("w.lod"), 25, true),
+            new("advanced", T("levelOfDetail"), fluid ? T("v.veryLow") : T("v.low"), T("w.lod"), 25, true),
             new("advanced", T("depthOfField"), T("v.disabled"), T("w.dof"), 15, true),
             new("advanced", T("motionBlur"), T("v.disabled"), T("w.motionBlur")),
             new("advanced", T("terrain"), T("v.medium"), T("w.terrain"), 10),

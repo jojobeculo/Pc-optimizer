@@ -59,7 +59,9 @@ public static class AppInfo
 public sealed class AppSettings
 {
     public string Language { get; set; } = "fr";
-    public string Theme { get; set; } = "Dark";
+    public string Theme { get; set; } = "Light";
+    /// <summary>Version of the visual design the settings were last saved with (3 = warm Nordic redesign of 2.2).</summary>
+    public int DesignVersion { get; set; }
     public bool CreateRestorePoint { get; set; } = true;
     public bool CheckForUpdates { get; set; }
     public string? UpdateManifestUrl { get; set; }

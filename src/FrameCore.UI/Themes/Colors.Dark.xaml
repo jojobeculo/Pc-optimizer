@@ -1,78 +1,70 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Color x:Key="Color.Bg0">#0B0C0F</Color>
-    <Color x:Key="Color.Accent">#3BE8A0</Color>
-    <Color x:Key="Color.Card">#14171C</Color>
-    <SolidColorBrush x:Key="Brush.Bg0" Color="#07080C"/>
-    <SolidColorBrush x:Key="Brush.Bg1" Color="#0A0C11"/>
-    <SolidColorBrush x:Key="Brush.Card" Color="#11141B"/>
-    <SolidColorBrush x:Key="Brush.CardHover" Color="#171B24"/>
-    <SolidColorBrush x:Key="Brush.Inset" Color="#0C0F15"/>
-    <SolidColorBrush x:Key="Brush.Border" Color="#1E232D"/>
-    <SolidColorBrush x:Key="Brush.BorderStrong" Color="#2F343E"/>
-    <SolidColorBrush x:Key="Brush.Text" Color="#ECEFF4"/>
-    <SolidColorBrush x:Key="Brush.TextMuted" Color="#A2A9B6"/>
-    <SolidColorBrush x:Key="Brush.TextFaint" Color="#7D8492"/>
-    <SolidColorBrush x:Key="Brush.Accent" Color="#3BE8A0"/>
-    <SolidColorBrush x:Key="Brush.AccentHover" Color="#5FF0B5"/>
-    <SolidColorBrush x:Key="Brush.AccentPressed" Color="#2CC98A"/>
-    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#143326"/>
-    <SolidColorBrush x:Key="Brush.AccentText" Color="#3BE8A0"/>
-    <SolidColorBrush x:Key="Brush.Accent2" Color="#6EA8FF"/>
-    <SolidColorBrush x:Key="Brush.OnAccent" Color="#04130C"/>
-    <SolidColorBrush x:Key="Brush.Success" Color="#3BE8A0"/>
-    <SolidColorBrush x:Key="Brush.SuccessSoft" Color="#12301F"/>
-    <SolidColorBrush x:Key="Brush.Warning" Color="#FFB547"/>
-    <SolidColorBrush x:Key="Brush.WarningSoft" Color="#352915"/>
-    <SolidColorBrush x:Key="Brush.Danger" Color="#FF6B6B"/>
-    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#3A1A1C"/>
-    <SolidColorBrush x:Key="Brush.Info" Color="#6EA8FF"/>
-    <SolidColorBrush x:Key="Brush.InfoSoft" Color="#16253B"/>
-    <SolidColorBrush x:Key="Brush.Neutral" Color="#A2A9B6"/>
-    <SolidColorBrush x:Key="Brush.NeutralSoft" Color="#1D2128"/>
-    <SolidColorBrush x:Key="Brush.Chart1" Color="#3BE8A0"/>
-    <SolidColorBrush x:Key="Brush.Chart2" Color="#6EA8FF"/>
-    <SolidColorBrush x:Key="Brush.Chart3" Color="#A78BFA"/>
-    <SolidColorBrush x:Key="Brush.Chart4" Color="#FFB547"/>
-    <SolidColorBrush x:Key="Brush.ChartFill" Color="#1F3BE8A0"/>
-    <SolidColorBrush x:Key="Brush.Grid" Color="#1C2027"/>
-    <SolidColorBrush x:Key="Brush.Focus" Color="#6EA8FF"/>
+    <!-- Nordic evening: warm charcoal (never cold blue), cream text; the same vivid detail colours -->
+    <Color x:Key="Color.Bg0">#141210</Color>
+    <Color x:Key="Color.Accent">#FF7A3D</Color>
+    <Color x:Key="Color.Card">#201D1A</Color>
+    <Color x:Key="Color.Shadow">#000000</Color>
+    <SolidColorBrush x:Key="Brush.Bg0" Color="#141210"/>
+    <SolidColorBrush x:Key="Brush.Bg1" Color="#191714"/>
+    <SolidColorBrush x:Key="Brush.Card" Color="#201D1A"/>
+    <SolidColorBrush x:Key="Brush.CardHover" Color="#27231F"/>
+    <SolidColorBrush x:Key="Brush.Inset" Color="#1A1815"/>
+    <SolidColorBrush x:Key="Brush.Border" Color="#2D2925"/>
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="#3D3832"/>
+    <SolidColorBrush x:Key="Brush.Text" Color="#F5F2ED"/>
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#B3ABA0"/>
+    <SolidColorBrush x:Key="Brush.TextFaint" Color="#968E83"/>
+    <SolidColorBrush x:Key="Brush.Accent" Color="#FF7A3D"/>
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#FF8F5A"/>
+    <SolidColorBrush x:Key="Brush.AccentPressed" Color="#F0652A"/>
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#3A2418"/>
+    <SolidColorBrush x:Key="Brush.AccentText" Color="#FF9A66"/>
+    <SolidColorBrush x:Key="Brush.Accent2" Color="#6FA8FF"/>
+    <SolidColorBrush x:Key="Brush.OnAccent" Color="#141210"/>
+    <SolidColorBrush x:Key="Brush.Success" Color="#4ADE80"/>
+    <SolidColorBrush x:Key="Brush.SuccessSoft" Color="#16301F"/>
+    <SolidColorBrush x:Key="Brush.Warning" Color="#FFC24B"/>
+    <SolidColorBrush x:Key="Brush.WarningSoft" Color="#3A2D14"/>
+    <SolidColorBrush x:Key="Brush.Danger" Color="#FF6B7A"/>
+    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#3D1B20"/>
+    <SolidColorBrush x:Key="Brush.Info" Color="#6FA8FF"/>
+    <SolidColorBrush x:Key="Brush.InfoSoft" Color="#182640"/>
+    <SolidColorBrush x:Key="Brush.Neutral" Color="#B3ABA0"/>
+    <SolidColorBrush x:Key="Brush.NeutralSoft" Color="#2A2622"/>
+    <SolidColorBrush x:Key="Brush.Chart1" Color="#FF7A3D"/>
+    <SolidColorBrush x:Key="Brush.Chart2" Color="#4D94FF"/>
+    <SolidColorBrush x:Key="Brush.Chart3" Color="#A57BFF"/>
+    <SolidColorBrush x:Key="Brush.Chart4" Color="#3DDC84"/>
+    <SolidColorBrush x:Key="Brush.Chart5" Color="#FFC93C"/>
+    <SolidColorBrush x:Key="Brush.Chart6" Color="#FF5C93"/>
+    <SolidColorBrush x:Key="Brush.ChartFill" Color="#26FF7A3D"/>
+    <SolidColorBrush x:Key="Brush.Grid" Color="#2A2622"/>
+    <SolidColorBrush x:Key="Brush.Focus" Color="#6FA8FF"/>
     <SolidColorBrush x:Key="Brush.Scrim" Color="#B3000000"/>
-    <!-- Visual direction 2.1: deep backgrounds, glass-like cards with a lit top edge, mint → cyan signature gradient -->
-    <LinearGradientBrush x:Key="Brush.CardGradient" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#141822" Offset="0"/>
-        <GradientStop Color="#0F121A" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="Brush.CardEdge" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#2C3240" Offset="0"/>
-        <GradientStop Color="#191D26" Offset="0.45"/>
-        <GradientStop Color="#171A22" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="Brush.HeroGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#0F2420" Offset="0"/>
-        <GradientStop Color="#111622" Offset="0.55"/>
-        <GradientStop Color="#141228" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="Brush.HeroEdge" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#4D3BE8A0" Offset="0"/>
-        <GradientStop Color="#2238D6F5" Offset="0.5"/>
-        <GradientStop Color="#33A78BFA" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="Brush.AccentGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#3BE8A0" Offset="0"/>
-        <GradientStop Color="#2ED3E6" Offset="1"/>
-    </LinearGradientBrush>
-    <RadialGradientBrush x:Key="Brush.PageGlow" Center="0.12,0" GradientOrigin="0.12,0" RadiusX="0.75" RadiusY="0.55">
-        <GradientStop Color="#1A3BE8A0" Offset="0"/>
-        <GradientStop Color="#0838D6F5" Offset="0.45"/>
-        <GradientStop Color="#0007080C" Offset="1"/>
-    </RadialGradientBrush>
-    <LinearGradientBrush x:Key="Brush.NavActive" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#203BE8A0" Offset="0"/>
-        <GradientStop Color="#0838D6F5" Offset="1"/>
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="Brush.TitleGradient" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#F5F7FB" Offset="0"/>
-        <GradientStop Color="#B9C6D6" Offset="1"/>
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Brush.Ink" Color="#F5F2ED"/>
+    <SolidColorBrush x:Key="Brush.InkHover" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Brush.OnInk" Color="#141210"/>
+    <SolidColorBrush x:Key="Brush.Orange" Color="#FF7A3D"/>
+    <SolidColorBrush x:Key="Brush.Blue" Color="#4D94FF"/>
+    <SolidColorBrush x:Key="Brush.Purple" Color="#A57BFF"/>
+    <SolidColorBrush x:Key="Brush.Green" Color="#3DDC84"/>
+    <SolidColorBrush x:Key="Brush.Yellow" Color="#FFC93C"/>
+    <SolidColorBrush x:Key="Brush.Pink" Color="#FF5C93"/>
+    <SolidColorBrush x:Key="Brush.OrangeSoft" Color="#3A2418"/>
+    <SolidColorBrush x:Key="Brush.BlueSoft" Color="#182640"/>
+    <SolidColorBrush x:Key="Brush.PurpleSoft" Color="#2A1F42"/>
+    <SolidColorBrush x:Key="Brush.GreenSoft" Color="#16301F"/>
+    <SolidColorBrush x:Key="Brush.YellowSoft" Color="#3A3014"/>
+    <SolidColorBrush x:Key="Brush.PinkSoft" Color="#3D1A28"/>
+    <SolidColorBrush x:Key="Brush.CardGradient" Color="#201D1A"/>
+    <SolidColorBrush x:Key="Brush.NavActive" Color="#2A2622"/>
+    <SolidColorBrush x:Key="Brush.TitleGradient" Color="#F5F2ED"/>
+    <!-- Cards: a hairline that is a touch darker at the bottom, like paper resting on wood -->
+    <LinearGradientBrush x:Key="Brush.CardEdge" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#332E28" Offset="0"/><GradientStop Color="#28241F" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brush.HeroGradient" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#27231E" Offset="0"/><GradientStop Color="#201C19" Offset="1"/></LinearGradientBrush>
+    <SolidColorBrush x:Key="Brush.HeroEdge" Color="#3A342D"/>
+    <!-- Signature detail: sunset orange → coral, used only on progress and highlights -->
+    <LinearGradientBrush x:Key="Brush.AccentGradient" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#FF9A2E" Offset="0"/><GradientStop Color="#FF5277" Offset="1"/></LinearGradientBrush>
+    <RadialGradientBrush x:Key="Brush.PageGlow" Center="0.08,0" GradientOrigin="0.08,0" RadiusX="0.7" RadiusY="0.5"><GradientStop Color="#1AFF8A4C" Offset="0"/><GradientStop Color="#00000000" Offset="1"/></RadialGradientBrush>
 </ResourceDictionary>

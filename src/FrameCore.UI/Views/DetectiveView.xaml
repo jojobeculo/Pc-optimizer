@@ -33,7 +33,12 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{StaticResource Pad.Page}">
-            <TextBlock Text="{i:Loc detective.title}" Style="{StaticResource Text.PageTitle}"/>
+            <StackPanel Orientation="Horizontal">
+                <Border Width="40" Height="40" CornerRadius="11" Background="#8B5CF6" VerticalAlignment="Center">
+                    <i:Icon Glyph="{StaticResource Icon.Search}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                </Border>
+                <TextBlock Text="{i:Loc detective.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
             <TextBlock Text="{i:Loc detective.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,18" MaxWidth="860" HorizontalAlignment="Left"/>
 
             <!-- Launch -->

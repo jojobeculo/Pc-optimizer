@@ -5,7 +5,12 @@
              xmlns:v="clr-namespace:FrameCore.UI.Views">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{StaticResource Pad.Page}">
-            <TextBlock Text="{i:Loc bench.title}" Style="{StaticResource Text.PageTitle}"/>
+            <StackPanel Orientation="Horizontal">
+                <Border Width="40" Height="40" CornerRadius="11" Background="#FF3D7F" VerticalAlignment="Center">
+                    <i:Icon Glyph="{StaticResource Icon.Bench}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                </Border>
+                <TextBlock Text="{i:Loc bench.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
             <TextBlock Text="{i:Loc bench.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,14" MaxWidth="820" HorizontalAlignment="Left"/>
 
             <WrapPanel Margin="0,0,0,14">

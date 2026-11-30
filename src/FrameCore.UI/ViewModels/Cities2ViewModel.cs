@@ -68,6 +68,19 @@ public sealed class BottleneckRow
     public string Key { get; init; } = "Info";
 }
 
+public sealed class Cs2HealthRow
+{
+    public string Title { get; init; } = "";
+    public string Value { get; init; } = "";
+    public string Advice { get; init; } = "";
+    public string? Action { get; init; }
+    public string ActionLabel { get; init; } = "";
+    /// <summary>Success | Warning | Danger (colour of the dot).</summary>
+    public string Key { get; init; } = "Success";
+    public bool Ok => Key == "Success";
+    public bool HasAction => Action != null && !Ok;
+}
+
 public sealed class Cs2AdviceRow
 {
     public string Area { get; init; } = "";
@@ -93,8 +106,21 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
     public ObservableCollection<Cs2AdviceRow> Advice { get; } = new();
     public ObservableCollection<ChartBar> SessionBars { get; } = new();
     public ObservableCollection<BiosScreen> GameScreens { get; } = new();
+    public ObservableCollection<Cs2HealthRow> Health { get; } = new();
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HealthFraction))] private double _healthScore;
+    public double HealthFraction => HealthScore / 100;
+    [ObservableProperty] private string _healthTitle = "";
+    [ObservableProperty] private string _healthSummary = "";
+    [ObservableProperty] private string _healthKey = "Success";
+    [ObservableProperty] private double[] _liveFps = Array.Empty<double>();
+    [ObservableProperty] private double _fpsMax = 30;
+    [ObservableProperty] private string _stutterText = "—";
+    [ObservableProperty] private bool _preparing;
 
     [ObservableProperty] private bool _gameFound;
+    /// <summary>The game or its data is on this PC (the home page then shows its card).</summary>
+    [ObservableProperty] private bool _detected;
     [ObservableProperty] private string _installText = "";
     [ObservableProperty] private string _modsText = "";
     [ObservableProperty] private string _machineText = "";
@@ -158,6 +184,7 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
         _inv = inv;
         var m = Machine();
         GameFound = inv.Install.Found;
+        Detected = inv.Install.Found || inv.Install.UserDataExists;
         InstallText = inv.Install.Found
             ? Loc.T("cs2.install.found", inv.Install.Platform ?? "?", inv.Install.Version ?? "?", inv.Install.GameDir ?? "")
             : Loc.T(inv.Install.UserDataExists ? "cs2.install.dataOnly" : "cs2.install.none");
@@ -182,6 +209,7 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
         BuildPreset();
         LoadSessionBars();
         SettingsBackupText = inv.SettingsModified is { } t ? Loc.T("cs2.settingsFile", t.ToString("g")) : Loc.T("cs2.settingsMissing");
+        RunHealth();
     }
 
     private void BuildAdvice(IReadOnlyList<Cs2Bottleneck>? last)
@@ -252,6 +280,79 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
         }
     }
 
+    // ------------------------------------------------------------------ express check
+    /// <summary>Facts read in a second (no measurement) → score and checklist with a fix button where FrameCore can act.</summary>
+    public void RunHealth()
+    {
+        var p = _shell.Diagnostic?.Profile;
+        var m = Machine();
+        var f = new Cs2Facts
+        {
+            RamGb = m.RamGb, RamSpeedMts = m.RamSpeedMts, DualChannel = m.DualChannel, Nvidia = m.Nvidia,
+            RamRatedMts = p?.Memory.Modules.Select(x => x.RatedSpeedMts ?? x.PartNumberSpeedMts).Where(x => x is > 0).Max(),
+            AvailableRamGb = _shell.Monitoring.Last?.Memory.AvailableBytes / 1073741824.0,
+            GameFound = _inv?.Install.Found == true, Mods = _inv?.Mods.Count ?? 0, Exceptions = _inv?.Exceptions ?? 0,
+            PagefileSized = Actions.FirstOrDefault(a => a.Key == "pagefile")?.Done == true && TweakState("pagefile") == Loc.T("cs2.state.done"),
+            GpuPreferenceSet = Actions.FirstOrDefault(a => a.Key == "gpu")?.Done == true,
+            GameProfileOn = _shell.GameProfile.Enabled,
+        };
+        if (Simulated != null) { f.RamRatedMts = 3200; f.AvailableRamGb ??= 4.1; }
+        var evals = _shell.Diagnostic?.Evaluations?.Where(x => WindowsTweaks.Contains(x.Tweak.Id) && x.Compatible).ToList();
+        if (evals != null) { f.WindowsTweaksTotal = evals.Count; f.WindowsTweaksApplied = evals.Count(x => x.Status == TweakStatus.Applied); }
+        if (p?.PrimaryGpu?.DriverDate is { } dd) f.DriverAgeDays = (int)(DateTime.Now - dd).TotalDays;
+        if (_inv?.Install.GameDir is { } dir && Path.GetPathRoot(dir) is { Length: >= 2 } root)
+        {
+            var letter = root[..1].ToUpperInvariant();
+            var disk = p?.Storage.FirstOrDefault(d => d.Volumes.Any(v => v.Letter.StartsWith(letter, StringComparison.OrdinalIgnoreCase)));
+            if (disk != null && disk.Media != Core.Hardware.MediaKind.Unknown) f.GameOnSsd = disk.Media != Core.Hardware.MediaKind.Hdd;
+            try { f.GameDriveFreeGb = new DriveInfo(root).AvailableFreeSpace / 1073741824.0; } catch { }
+        }
+        var checks = Cs2Health.Run(f);
+        Health.Clear();
+        foreach (var c in checks)
+            Health.Add(new Cs2HealthRow
+            {
+                Title = c.Title, Value = c.Value, Advice = c.Advice, Action = c.Action,
+                ActionLabel = c.Action is { } a && a.StartsWith("nav:") ? Loc.T("cs2.hc.open") : Loc.T("cs2.hc.fix"),
+                Key = c.Status == "ok" ? "Success" : c.Status == "warn" ? "Warning" : "Danger",
+            });
+        HealthScore = Cs2Health.Score(checks);
+        var bad = checks.Count(c => c.Status == "bad"); var warn = checks.Count(c => c.Status == "warn");
+        HealthKey = HealthScore >= 80 ? "Success" : HealthScore >= 55 ? "Warning" : "Danger";
+        HealthTitle = Loc.T(HealthScore >= 80 ? "cs2.hc.good" : HealthScore >= 55 ? "cs2.hc.fair" : "cs2.hc.poor");
+        HealthSummary = Loc.T("cs2.hc.summary", checks.Count(c => c.Status == "ok"), warn, bad);
+    }
+
+    [RelayCommand]
+    private async Task HealthAction(string? action)
+    {
+        switch (action)
+        {
+            case null: return;
+            case "ram": await PrepareGame(); return;
+            case { } a when a.StartsWith("nav:"): _shell.Navigate(a[4..]); return;
+            case { } a when a.StartsWith("act:"):
+                foreach (var r in Actions) r.IsSelected = r.Key == a[4..] && !r.Done;
+                await ApplyActions();
+                return;
+        }
+    }
+
+    /// <summary>One click before playing: list what can be closed, close the dispensable ones (after confirmation), re-check.</summary>
+    [RelayCommand]
+    private async Task PrepareGame()
+    {
+        if (Preparing) return;
+        Preparing = true;
+        try
+        {
+            await PrepareFreeRam();
+            if (FreeRam.Any(r => r.IsSelected)) await CloseSelected();
+            RunHealth();
+        }
+        finally { Preparing = false; }
+    }
+
     private IEnumerable<string> TweakIds(string key) => key switch
     {
         "windows" => WindowsTweaks, "pagefile" => new[] { "cities2.pagefile" }, "defender" => new[] { "cities2.defender.exclude" }, _ => Array.Empty<string>(),
@@ -313,6 +414,7 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
         finally { _shell.IsBusy = false; _shell.BusyText = ""; }
         ActionsResult = string.Join("\n", lines);
         RefreshActionStates();
+        RunHealth();
     }
 
     private static string BackupDir => Path.Combine(AppPaths.Backups, "Cities2");
@@ -449,6 +551,9 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
             {
                 var stats = FrameStatistics.Compute(cap.FrameTimesMs);
                 session.AverageFps = stats.AverageFps; session.Low1Fps = stats.Low1PercentFps;
+                var (fps, stutterSeconds, stutters) = Cs2SessionAnalyzer.Timeline(cap.FrameTimesMs);
+                session.FpsPerSecond = fps; session.Stutters = stutters;
+                session.StuttersDuringPaging = Cs2SessionAnalyzer.StutterPagingOverlap(stutterSeconds, session.Samples);
             }
             else session.FrameError = cap.Error;
             var inv = await Task.Run(() => Cs2Scanner.Scan(folders));
@@ -474,6 +579,10 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
         LiveCpu = s.Samples.Select(x => x.CpuMaxCore).ToArray();
         LiveGpu = s.Samples.Select(x => x.GpuUtil ?? 0).ToArray();
         PagingMax = Math.Max(200, LivePaging.DefaultIfEmpty().Max() * 1.2);
+        LiveFps = s.FpsPerSecond.ToArray();
+        FpsMax = Math.Max(30, LiveFps.DefaultIfEmpty().Max() * 1.15);
+        StutterText = s.FpsPerSecond.Count == 0 ? "—" : s.Stutters.ToString(CultureInfo.CurrentCulture)
+            + (s.StuttersDuringPaging is { } o ? "  ·  " + Loc.T("cs2.stutter.paging", o.ToString("0")) : "");
         Bottlenecks.Clear();
         foreach (var b in s.Bottlenecks)
             Bottlenecks.Add(new BottleneckRow

@@ -248,4 +248,60 @@ public class Cities2Tests
         Assert.Throws<FrameCore.Core.Engine.NotApplicableException>(() => full.Apply(PagefileAction));
         Assert.Equal(new[] { @"?:\pagefile.sys" }, PagingFiles(reg2));
     }
+
+    [Fact]
+    public void Frame_times_give_fps_per_second_and_hitches_that_line_up_with_paging()
+    {
+        // 3 seconds at ~20 FPS (50 ms frames), a 400 ms hitch in second 3, then 2 seconds at 20 FPS.
+        var frames = Enumerable.Repeat(50.0, 60).Concat(new[] { 400.0 }).Concat(Enumerable.Repeat(50.0, 52)).ToList();
+        var (fps, stutterSeconds, stutters) = Cs2SessionAnalyzer.Timeline(frames);
+        Assert.Equal(1, stutters);
+        Assert.Equal(new[] { 3 }, stutterSeconds);
+        Assert.Equal(20, fps[0]);
+        Assert.True(fps.Count >= 5);
+
+        var samples = Enumerable.Range(0, 10).Select(i => new Cs2Sample { PageReadsPerSec = i is 3 or 6 ? 900 : 20 }).ToList();
+        Assert.Null(Cs2SessionAnalyzer.StutterPagingOverlap(new[] { 3 }, samples)); // fewer than 3 hitches proves nothing
+        Assert.Equal(100.0 * 2 / 3, Cs2SessionAnalyzer.StutterPagingOverlap(new[] { 3, 6, 9 }, samples)!.Value, 3);
+
+        var s = Session(ram: 90, pageReads: 400, gpu: 60, core: 70);
+        var before = Cs2SessionAnalyzer.Analyze(s).Single(b => b.Kind == "ram").Score;
+        s.StuttersDuringPaging = 80;
+        var after = Cs2SessionAnalyzer.Analyze(s).Single(b => b.Kind == "ram");
+        Assert.True(after.Score > before);
+        Assert.Contains("80", after.Evidence);
+    }
+
+    [Fact]
+    public void Express_check_flags_what_matters_and_scores_it()
+    {
+        var f = new Cs2Facts
+        {
+            RamGb = 16, RamSpeedMts = 2133, RamRatedMts = 3200, DualChannel = true, AvailableRamGb = 3.2, GameOnSsd = true, GameDriveFreeGb = 120,
+            PagefileSized = false, GpuPreferenceSet = false, GameProfileOn = false, WindowsTweaksApplied = 2, WindowsTweaksTotal = 9,
+            DriverAgeDays = 300, Mods = 200, Exceptions = 1240, GameFound = true,
+        };
+        var checks = Cs2Health.Run(f);
+        string St(string title) => checks.Single(c => c.Title == Loc.T("cs2.hc." + title + ".title")).Status;
+        Assert.Equal("bad", St("xmp"));
+        Assert.Equal("bad", St("free"));
+        Assert.Equal("bad", St("errors"));
+        Assert.Equal("warn", St("ram"));
+        Assert.Equal("ok", St("disk"));
+        Assert.Equal("warn", St("driver"));
+        Assert.Equal("bad", checks[0].Status); // problems first
+        Assert.All(checks.Where(c => c.Status != "ok"), c => Assert.False(string.IsNullOrWhiteSpace(c.Advice)));
+        Assert.Equal("act:pagefile", checks.Single(c => c.Title == Loc.T("cs2.hc.pagefile.title")).Action);
+        var poor = Cs2Health.Score(checks);
+        Assert.True(poor < 55);
+
+        var good = Cs2Health.Run(new Cs2Facts
+        {
+            RamGb = 32, RamSpeedMts = 3600, RamRatedMts = 3600, DualChannel = true, AvailableRamGb = 18, GameOnSsd = true, GameDriveFreeGb = 300,
+            PagefileSized = false, GpuPreferenceSet = true, GameProfileOn = true, WindowsTweaksApplied = 9, WindowsTweaksTotal = 9,
+            DriverAgeDays = 20, Mods = 40, Exceptions = 0, GameFound = true,
+        });
+        Assert.All(good, c => Assert.Equal("ok", c.Status));
+        Assert.Equal(100, Cs2Health.Score(good));
+    }
 }

@@ -18,28 +18,29 @@
     <Style x:Key="Text.Display" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Font.Display}"/>
         <Setter Property="FontSize" Value="{StaticResource Size.Display}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
     </Style>
     <Style x:Key="Text.PageTitle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Font.Display}"/>
         <Setter Property="FontSize" Value="{StaticResource Size.H1}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.TitleGradient}"/>
     </Style>
     <Style x:Key="Text.Subtitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource Size.Body}"/>
+        <Setter Property="FontSize" Value="14.5"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
-        <Setter Property="Margin" Value="0,4,0,0"/>
-        <Setter Property="LineHeight" Value="20"/>
+        <Setter Property="Margin" Value="0,6,0,0"/>
+        <Setter Property="LineHeight" Value="22"/>
     </Style>
     <Style x:Key="Text.Section" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Font.Display}"/>
         <Setter Property="FontSize" Value="{StaticResource Size.H2}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
-        <Setter Property="Margin" Value="0,0,0,10"/>
+        <Setter Property="Margin" Value="0,6,0,12"/>
     </Style>
     <Style x:Key="Text.CardTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource Size.H3}"/>
@@ -65,21 +66,23 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextFaint}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
-    <!-- Overline label above a value: small caps feel -->
+    <!-- Label above a value: quiet, sentence case -->
     <Style x:Key="Text.Overline" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Typography.Capitals" Value="AllSmallCaps"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
     </Style>
     <Style x:Key="Text.Metric" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Font.Display}"/>
         <Setter Property="FontSize" Value="{StaticResource Size.Metric}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
     </Style>
     <Style x:Key="Text.Number" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Font.Mono}"/>
         <Setter Property="FontSize" Value="{StaticResource Size.Small}"/>
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
     </Style>
     <Style x:Key="Text.Label" TargetType="TextBlock">
@@ -110,12 +113,14 @@
         <Setter Property="Padding" Value="{StaticResource Pad.Card}"/>
         <Setter Property="Margin" Value="{StaticResource Gap.Item}"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <!-- Cards settle in one after the other when a page opens (fade + gentle rise) -->
+        <Setter Property="i:Motion.Enter" Value="99"/>
     </Style>
     <Style x:Key="Card.Hero" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Background" Value="{DynamicResource Brush.HeroGradient}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.HeroEdge}"/>
         <Setter Property="CornerRadius" Value="{StaticResource Radius.Hero}"/>
-        <Setter Property="Padding" Value="24"/>
+        <Setter Property="Padding" Value="28"/>
     </Style>
     <!-- Card that reacts to the pointer (used for clickable tiles) -->
     <Style x:Key="Card.Interactive" TargetType="Border" BasedOn="{StaticResource Card}">
@@ -128,26 +133,26 @@
     </Style>
     <Style x:Key="Inset" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Brush.Inset}"/>
-        <Setter Property="CornerRadius" Value="{StaticResource Radius.Control}"/>
-        <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="14,12"/>
     </Style>
     <Style x:Key="Badge" TargetType="Border">
-        <Setter Property="CornerRadius" Value="6"/>
-        <Setter Property="Padding" Value="7,2"/>
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Pill}"/>
+        <Setter Property="Padding" Value="9,2"/>
         <Setter Property="Margin" Value="0,0,6,4"/>
         <Setter Property="Background" Value="{DynamicResource Brush.NeutralSoft}"/>
     </Style>
     <Style x:Key="Text.Badge" TargetType="TextBlock">
         <Setter Property="FontSize" Value="11"/>
-        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
     </Style>
     <Style x:Key="Banner" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Brush.InfoSoft}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Info}"/>
-        <Setter Property="BorderThickness" Value="3,0,0,0"/>
-        <Setter Property="CornerRadius" Value="6"/>
-        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="16,12"/>
         <Setter Property="Margin" Value="{StaticResource Gap.Item}"/>
     </Style>
     <Style x:Key="Divider" TargetType="Border">
@@ -163,8 +168,8 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="16,0"/>
-        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Padding" Value="18,0"/>
+        <Setter Property="MinHeight" Value="38"/>
         <Setter Property="FontSize" Value="{StaticResource Size.Body}"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -174,13 +179,13 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource Radius.Control}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource Radius.Pill}"
                             Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Inset}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Trigger.EnterActions>
@@ -209,18 +214,24 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- Primary action: an ink pill (white on ink by day, ink on cream at night), like a product page "Buy" button -->
     <Style x:Key="Button.Primary" TargetType="Button" BasedOn="{StaticResource Button.Base}">
-        <Setter Property="Background" Value="{DynamicResource Brush.AccentGradient}"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.Ink}"/>
         <Setter Property="BorderBrush" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.OnInk}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="22,0"/>
+        <Setter Property="MinHeight" Value="42"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource Brush.AccentHover}"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.InkHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
-    <Style x:Key="Button.Secondary" TargetType="Button" BasedOn="{StaticResource Button.Base}"/>
+    <Style x:Key="Button.Secondary" TargetType="Button" BasedOn="{StaticResource Button.Base}">
+        <Setter Property="Background" Value="{DynamicResource Brush.Card}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+    </Style>
     <Style x:Key="Button.Danger" TargetType="Button" BasedOn="{StaticResource Button.Base}">
         <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}"/>
@@ -236,7 +247,7 @@
         <Setter Property="FontSize" Value="{StaticResource Size.Small}"/>
     </Style>
     <Style x:Key="Button.SmallPrimary" TargetType="Button" BasedOn="{StaticResource Button.Primary}">
-        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="MinHeight" Value="32"/>
         <Setter Property="Padding" Value="11,0"/>
         <Setter Property="FontSize" Value="{StaticResource Size.Small}"/>
     </Style>
@@ -254,25 +265,27 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
         <Setter Property="FontSize" Value="{StaticResource Size.Body}"/>
         <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="Height" Value="38"/>
+        <Setter Property="Height" Value="40"/>
         <Setter Property="Margin" Value="0,1"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Grid Background="Transparent">
-                        <Border x:Name="Bd" CornerRadius="8" Background="Transparent"/>
-                        <Border x:Name="Marker" Width="3" HorizontalAlignment="Left" Margin="0,9" CornerRadius="2" Background="{DynamicResource Brush.Accent}" Opacity="0"/>
-                        <ContentPresenter Margin="12,0,8,0" VerticalAlignment="Center"/>
+                        <Border x:Name="Bd" CornerRadius="11" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"/>
+                        <Border x:Name="Marker" Width="0" Opacity="0"/>
+                        <ContentPresenter Margin="9,0,8,0" VerticalAlignment="Center"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Card}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Inset}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.NavActive}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard><DoubleAnimation Storyboard.TargetName="Marker" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/></Storyboard>
@@ -296,14 +309,14 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
         <Setter Property="FontSize" Value="{StaticResource Size.Small}"/>
         <Setter Property="FontWeight" Value="Medium"/>
-        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="MinHeight" Value="32"/>
         <Setter Property="Margin" Value="0,0,6,6"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" CornerRadius="{StaticResource Radius.Control}" Padding="12,0" BorderThickness="1"
-                            BorderBrush="{DynamicResource Brush.Border}" Background="Transparent" SnapsToDevicePixels="True">
+                    <Border x:Name="Bd" CornerRadius="{StaticResource Radius.Pill}" Padding="14,0" BorderThickness="1"
+                            BorderBrush="{DynamicResource Brush.Border}" Background="{DynamicResource Brush.Card}" SnapsToDevicePixels="True">
                         <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -312,9 +325,9 @@
                             <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Ink}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Ink}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.OnInk}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.42"/>
@@ -346,7 +359,7 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Track" Property="Background" Value="{DynamicResource Brush.Accent}"/>
                             <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
-                            <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Brush.OnAccent}"/>
+                            <Setter TargetName="Knob" Property="Fill" Value="#FFFFFF"/>
                             <Trigger.EnterActions>
                                 <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="KnobX" Storyboard.TargetProperty="X" To="16" Duration="0:0:0.15"/></Storyboard></BeginStoryboard>
                             </Trigger.EnterActions>
@@ -371,7 +384,7 @@
                     <StackPanel Orientation="Horizontal" Background="Transparent">
                         <Border x:Name="Box" Width="18" Height="18" CornerRadius="5" BorderThickness="1.5" VerticalAlignment="Top" Margin="0,1,0,0"
                                 BorderBrush="{DynamicResource Brush.BorderStrong}" Background="{DynamicResource Brush.Inset}">
-                            <i:Icon x:Name="Mark" Glyph="{StaticResource Icon.Check}" Width="13" Height="13" StrokeWidth="3" Foreground="{DynamicResource Brush.OnAccent}" Visibility="Collapsed"/>
+                            <i:Icon x:Name="Mark" Glyph="{StaticResource Icon.Check}" Width="13" Height="13" StrokeWidth="3" Foreground="#FFFFFF" Visibility="Collapsed"/>
                         </Border>
                         <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Top"/>
                     </StackPanel>
@@ -430,7 +443,7 @@
     <!-- Thin progress bar; indeterminate state shows a travelling highlight (no fake percentage) -->
     <Style TargetType="ProgressBar">
         <Setter Property="Height" Value="6"/>
-        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.AccentGradient}"/>
         <Setter Property="Background" Value="{DynamicResource Brush.Inset}"/>
         <Setter Property="Template">
             <Setter.Value>

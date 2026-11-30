@@ -4,7 +4,12 @@
              xmlns:i="clr-namespace:FrameCore.UI.Infrastructure">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="1044" HorizontalAlignment="Left" Margin="{StaticResource Pad.Page}">
-            <TextBlock Text="{i:Loc settings.title}" Style="{StaticResource Text.PageTitle}"/>
+            <StackPanel Orientation="Horizontal">
+                <Border Width="40" Height="40" CornerRadius="11" Background="#8A8178" VerticalAlignment="Center">
+                    <i:Icon Glyph="{StaticResource Icon.Settings}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                </Border>
+                <TextBlock Text="{i:Loc settings.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
             <TextBlock Text="{i:Loc settings.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,18"/>
 
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
@@ -17,8 +22,8 @@
                     </WrapPanel>
                     <TextBlock Text="{i:Loc settings.theme}" Style="{StaticResource Text.Caption}"/>
                     <WrapPanel Margin="0,4,0,0">
-                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.theme.dark}" IsChecked="{Binding Theme, Converter={StaticResource Eq}, ConverterParameter=Dark}"/>
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.theme.light}" IsChecked="{Binding Theme, Converter={StaticResource Eq}, ConverterParameter=Light}"/>
+                        <RadioButton Style="{StaticResource Segment}" Content="{i:Loc settings.theme.dark}" IsChecked="{Binding Theme, Converter={StaticResource Eq}, ConverterParameter=Dark}"/>
                     </WrapPanel>
                 </StackPanel>
             </Border>

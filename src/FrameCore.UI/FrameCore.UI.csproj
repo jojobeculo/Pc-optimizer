@@ -10,7 +10,9 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PlatformTarget>x64</PlatformTarget>
-    <PublishReadyToRun>false</PublishReadyToRun>
+    <!-- Faster start: FrameCore's own assemblies are precompiled (the .NET/WPF ones already are) -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <TieredPGO>true</TieredPGO>
     <Title>FrameCore</Title>
     <Description>FrameCore - centre de contrôle des performances Windows 11 pour le jeu</Description>
     <SatelliteResourceLanguages>en;fr</SatelliteResourceLanguages>

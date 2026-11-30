@@ -35,6 +35,8 @@ public partial class App : Application
         var settings = AppSettings.Load();
         Loc.Instance.LoadDirectory(AppPaths.LangDir);
         Loc.Instance.SetLanguage(settings.Language);
+        // 2.2 redesign: the new warm light theme is shown once to everyone (the former default was dark); the choice stays in Settings.
+        if (settings.DesignVersion < 3) { settings.Theme = "Light"; settings.DesignVersion = 3; try { settings.Save(); } catch { } }
         ApplyTheme(settings.Theme);
         Log.Info("App", $"FrameCore {AppInfo.Version} starting (elevated={AppInfo.IsElevated}, os={Environment.OSVersion.Version})");
 

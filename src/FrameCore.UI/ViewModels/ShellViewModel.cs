@@ -17,6 +17,14 @@ public sealed class NavItem
     public bool IsHeader { get; init; }
     public string TitleKey => (IsHeader ? "nav.group." : "nav.") + Key;
     public System.Windows.Media.Geometry? Glyph => Application.Current?.TryFindResource("Icon." + Icon) as System.Windows.Media.Geometry;
+
+    /// <summary>Colour of the small rounded tile behind the icon (one vivid colour per page, the same in both themes).</summary>
+    public string Tint => Key switch
+    {
+        "home" => "#FF6B2C", "detective" => "#8B5CF6", "optimization" => "#22B35E", "games" => "#2F7BF6", "cities2" => "#F5A300",
+        "benchmark" => "#FF3D7F", "hardware" => "#12A89A", "drivers" => "#5B5FEF", "overclock" => "#EF4444", "restore" => "#0EA5E9",
+        _ => "#8A8178",
+    };
 }
 
 /// <summary>Main window: navigation, global diagnostic, busy state and cross-page actions.</summary>
@@ -131,6 +139,8 @@ public sealed partial class ShellViewModel : ObservableObject
             foreach (var p in new object[] { Home, Optimization, Hardware, Drivers, Overclock, Pro, Benchmark, Settings, Games, Restore })
                 (p as IDiagnosticConsumer)?.OnDiagnostic(r);
             if (!Services.Settings.FirstRunCompleted) { Services.Settings.FirstRunCompleted = true; Services.Settings.Save(); }
+            // Cities: Skylines II: read in the background so the home page can show its express check (read only, never on the UI thread).
+            if (Directory.Exists(BenchmarkManager.Cities2.Cs2Scanner.DefaultUserDataDir)) _ = Cities2.ScanAsync();
             _ = r.StartupTask.ContinueWith(_ => Ui(() =>
             {
                 if (!ReferenceEquals(Diagnostic, r)) return;
