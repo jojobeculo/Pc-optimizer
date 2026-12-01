@@ -106,6 +106,9 @@ public sealed class QuickBenchRunner
         result.Cancelled = ct.IsCancellationRequested;
         result.Duration = sw.Elapsed;
         Summarise(result);
+        // The memory tests filled large buffers: give that memory back to Windows now rather than whenever the GC decides
+        // (the app otherwise kept ~1.5 GB committed after a benchmark).
+        ReleaseMemory();
         return result;
     }
 
@@ -298,6 +301,17 @@ public sealed class QuickBenchRunner
     /// once at <see cref="CpuStopC"/> / <see cref="GpuStopC"/>. Without any temperature sensor it is kept to
     /// <see cref="UnsupervisedStressSeconds"/>. Calculation errors (CPU or GPU) mean the system is not stable.
     /// </summary>
+    /// <summary>Compacts the large-object heap and returns the freed memory to the system.</summary>
+    public static void ReleaseMemory()
+    {
+        try
+        {
+            System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        }
+        catch { /* best effort */ }
+    }
+
     public static CombinedStressSummary RunCombinedStress(QuickBenchOptions o, double seconds, Action<double>? p, CancellationToken ct, List<BenchSensorSample>? sink = null)
     {
         var s = new CombinedStressSummary { PlannedSeconds = seconds };
