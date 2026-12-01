@@ -2,73 +2,368 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:i="clr-namespace:FrameCore.UI.Infrastructure">
+    <UserControl.Resources>
+        <!-- History range: the same four choices above every chart of the Command centre -->
+        <DataTemplate x:Key="RangePicker">
+            <WrapPanel>
+                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cc.range.1m}" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=1m}"/>
+                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cc.range.10m}" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=10m}"/>
+                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cc.range.1h}" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=1h}"/>
+                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cc.range.boot}" IsChecked="{Binding Range, Converter={StaticResource Eq}, ConverterParameter=boot}"/>
+            </WrapPanel>
+        </DataTemplate>
+
+        <!-- One instrument tile: ring (use), level meter (clock, power), thermometer, horizontal meter (video memory) -->
+        <DataTemplate x:Key="InstrumentTile">
+            <Button Style="{StaticResource Button.Tile}" i:Shape.Selected="{Binding IsSelected}" Width="208" Height="176" Margin="0,0,12,12"
+                    Command="{Binding DataContext.SelectInstrumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                    AutomationProperties.Name="{Binding Label}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <DockPanel>
+                        <Ellipse Width="8" Height="8" Fill="{Binding Brush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock Text="{Binding Label}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextMuted}" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <Grid Grid.Row="1" Margin="0,10,0,0">
+                        <Grid Visibility="{Binding IsRing, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Left">
+                            <i:GaugeRing Width="104" Height="104" Thickness="10" Value="{Binding Level}" Fill="{Binding Brush}" Track="{DynamicResource Brush.Inset}"/>
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,4,0,0">
+                                <Run Text="{Binding Value, Mode=OneWay}" FontSize="24" FontWeight="Bold"/><Run Text="{Binding Sub, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}"/>
+                            </TextBlock>
+                        </Grid>
+                        <DockPanel Visibility="{Binding IsMeter, Converter={StaticResource BoolToVis}}">
+                            <i:LevelMeter DockPanel.Dock="Left" Width="24" Height="110" Segments="14" Value="{Binding Level}" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Palette="{Binding Palette}" VerticalAlignment="Top"/>
+                            <TextBlock VerticalAlignment="Bottom" Margin="16,0,0,4">
+                                <Run Text="{Binding Value, Mode=OneWay}" FontSize="26" FontWeight="Bold"/><Run Text="{Binding Sub, Mode=OneWay}" FontSize="13" Foreground="{DynamicResource Brush.TextMuted}"/>
+                            </TextBlock>
+                        </DockPanel>
+                        <DockPanel Visibility="{Binding IsThermo, Converter={StaticResource BoolToVis}}">
+                            <i:Thermometer DockPanel.Dock="Left" Width="76" Height="112" Value="{Binding Level}" VerticalAlignment="Top"/>
+                            <TextBlock VerticalAlignment="Bottom" Margin="4,0,0,4">
+                                <Run Text="{Binding Value, Mode=OneWay}" FontSize="26" FontWeight="Bold"/><Run Text="{Binding Sub, Mode=OneWay}" FontSize="13" Foreground="{DynamicResource Brush.TextMuted}"/>
+                            </TextBlock>
+                        </DockPanel>
+                        <StackPanel Visibility="{Binding IsHMeter, Converter={StaticResource BoolToVis}}" VerticalAlignment="Bottom">
+                            <TextBlock Margin="0,0,0,12">
+                                <Run Text="{Binding Value, Mode=OneWay}" FontSize="30" FontWeight="Bold"/><Run Text="{Binding Sub, Mode=OneWay}" FontSize="13" Foreground="{DynamicResource Brush.TextMuted}"/>
+                            </TextBlock>
+                            <i:LevelMeter Horizontal="True" Height="18" Segments="16" Value="{Binding Level}" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Palette="{Binding Palette}" Margin="0,0,0,6"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <!-- The selected instrument, large, with its history and what it means -->
+        <DataTemplate x:Key="InstrumentDetail">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid VerticalAlignment="Top" Margin="0,4,24,0">
+                        <Grid Visibility="{Binding Detail.IsRing, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Left">
+                            <i:GaugeRing Width="190" Height="190" Thickness="16" Value="{Binding Detail.Level}" Fill="{Binding Detail.Brush}" Track="{DynamicResource Brush.Inset}"/>
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Run Text="{Binding Detail.Value, Mode=OneWay}" FontSize="44" FontWeight="Bold"/><Run Text="{Binding Detail.Sub, Mode=OneWay}" FontSize="18" Foreground="{DynamicResource Brush.TextMuted}"/>
+                            </TextBlock>
+                        </Grid>
+                        <StackPanel Visibility="{Binding Detail.IsMeter, Converter={StaticResource BoolToVis}}" Orientation="Horizontal">
+                            <i:LevelMeter Width="96" Height="210" Segments="22" Value="{Binding Detail.Level}" Minimum="{Binding Detail.Minimum}" Maximum="{Binding Detail.Maximum}"
+                                          Palette="{Binding Detail.Palette}" Marks="{Binding Detail.Marks}"/>
+                            <TextBlock VerticalAlignment="Bottom" Margin="10,0,0,0">
+                                <Run Text="{Binding Detail.Value, Mode=OneWay}" FontSize="36" FontWeight="Bold"/><LineBreak/><Run Text="{Binding Detail.Sub, Mode=OneWay}" FontSize="15" Foreground="{DynamicResource Brush.TextMuted}"/>
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding Detail.IsThermo, Converter={StaticResource BoolToVis}}" Orientation="Horizontal">
+                            <i:Thermometer Width="90" Height="214" Value="{Binding Detail.Level}"/>
+                            <TextBlock VerticalAlignment="Bottom" Margin="10,0,0,0">
+                                <Run Text="{Binding Detail.Value, Mode=OneWay}" FontSize="40" FontWeight="Bold"/><Run Text="{Binding Detail.Sub, Mode=OneWay}" FontSize="17" Foreground="{DynamicResource Brush.TextMuted}"/>
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Visibility="{Binding Detail.IsHMeter, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Margin="0,30,0,0">
+                            <TextBlock><Run Text="{Binding Detail.Value, Mode=OneWay}" FontSize="44" FontWeight="Bold"/><Run Text="{Binding Detail.Sub, Mode=OneWay}" FontSize="18" Foreground="{DynamicResource Brush.TextMuted}"/></TextBlock>
+                            <i:LevelMeter Horizontal="True" Height="30" Segments="20" Value="{Binding Detail.Level}" Minimum="{Binding Detail.Minimum}" Maximum="{Binding Detail.Maximum}" Palette="{Binding Detail.Palette}" Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Detail.Label}" Style="{StaticResource Text.CardTitle}" FontSize="17"/>
+                        <TextBlock Text="{Binding Detail.Explain}" Style="{StaticResource Text.Body}" Margin="0,6,0,12" MaxWidth="640" HorizontalAlignment="Left"/>
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource RangePicker}" Focusable="False"/>
+                        <i:SparkChart Height="150" Margin="0,6,0,0" Values="{Binding DetailSeries}" SecondsPerSample="{Binding DetailSeconds}" Stroke="{Binding Detail.Brush}"
+                                      Fill="{DynamicResource Brush.ChartFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="{Binding DetailCapacity}"
+                                      Maximum="{Binding Detail.ChartMax}" Minimum="{Binding Detail.ChartMin}" AutoScale="{Binding Detail.ChartAuto}" HeatScale="{Binding Detail.Heat}"
+                                      Unit="{Binding Detail.Unit}" ValueFormat="{Binding Detail.Format}" AutomationProperties.Name="{Binding Detail.Label}"/>
+                        <DockPanel Margin="0,4,0,0">
+                            <TextBlock DockPanel.Dock="Right" Text="{i:Loc cc.now}" Style="{StaticResource Text.Caption}"/>
+                            <TextBlock Text="{Binding RangeStart}" Style="{StaticResource Text.Caption}"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- One program in the process list (click: details and "Close") -->
+        <DataTemplate x:Key="ProcessRowTemplate">
+            <Border x:Name="Row" CornerRadius="8" Padding="8,0" Background="Transparent" Cursor="Hand">
+                <Border.InputBindings>
+                    <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.ToggleProcessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                </Border.InputBindings>
+                <StackPanel>
+                    <Grid MinHeight="36">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="84"/><ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="80"/><ColumnDefinition Width="100"/><ColumnDefinition Width="100"/><ColumnDefinition Width="84"/>
+                        </Grid.ColumnDefinitions>
+                        <Image Source="{Binding Icon}" Width="18" Height="18" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="320"/>
+                            <TextBlock Text="{Binding CountText}" Foreground="{DynamicResource Brush.TextMuted}" Margin="6,0,0,0"/>
+                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.BlueSoft}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                    Visibility="{Binding IsGame, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{i:Loc cc.proc.game}" Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Blue}"/>
+                            </Border>
+                        </StackPanel>
+                        <Border Grid.Column="2" Background="{Binding CpuTint}" CornerRadius="6" Margin="2,4"><TextBlock Text="{Binding CpuText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Typography.NumeralAlignment="Tabular"/></Border>
+                        <Border Grid.Column="3" Background="{Binding MemoryTint}" CornerRadius="6" Margin="2,4"><TextBlock Text="{Binding MemoryText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Typography.NumeralAlignment="Tabular"/></Border>
+                        <Border Grid.Column="4" Background="{Binding GpuTint}" CornerRadius="6" Margin="2,4"><TextBlock Text="{Binding GpuText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Typography.NumeralAlignment="Tabular"/></Border>
+                        <Border Grid.Column="5" Background="{Binding IoTint}" CornerRadius="6" Margin="2,4"><TextBlock Text="{Binding IoText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Typography.NumeralAlignment="Tabular"/></Border>
+                        <TextBlock Grid.Column="6" Text="{Binding CpuTimeText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Brush.TextMuted}"/>
+                        <TextBlock Grid.Column="7" Text="{Binding StartedText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0" Foreground="{DynamicResource Brush.TextMuted}"/>
+                    </Grid>
+                    <DockPanel Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}" Margin="28,0,0,10">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Danger}" Content="{i:Loc cc.end.button}" VerticalAlignment="Top"
+                                Command="{Binding DataContext.EndProcessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                Visibility="{Binding CanClose, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" FontSize="12.5"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Row" Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Brush.Inset}"/></Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ProcessHeader">
+            <Grid Margin="8,0,8,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="84"/><ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="80"/><ColumnDefinition Width="100"/><ColumnDefinition Width="100"/><ColumnDefinition Width="84"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="1" Text="{i:Loc cc.col.name}" Style="{StaticResource Text.Caption}"/>
+                <TextBlock Grid.Column="2" Text="{i:Loc cc.col.cpu}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="3" Text="{i:Loc cc.col.memory}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="4" Text="{i:Loc cc.col.gpu}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="5" Text="{i:Loc cc.col.io}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" Margin="0,0,10,0"/>
+                <TextBlock Grid.Column="6" Text="{i:Loc cc.col.time}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                <TextBlock Grid.Column="7" Text="{i:Loc cc.col.started}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" Margin="0,0,4,0"/>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="BootUseTemplate">
+            <Grid Margin="0,4">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                    <Border Height="5" CornerRadius="2.5" Background="{DynamicResource Brush.Inset}" Margin="0,5,0,0">
+                        <Border HorizontalAlignment="Left" CornerRadius="2.5" i:Motion.Fraction="{Binding Share}" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Border}}">
+                            <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#FF7A2C" Offset="0"/><GradientStop Color="#E0336C" Offset="1"/></LinearGradientBrush></Border.Background>
+                        </Border>
+                    </Border>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding Value}" FontWeight="SemiBold" VerticalAlignment="Top" Typography.NumeralAlignment="Tabular"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="{StaticResource Pad.Page}">
-            <StackPanel Orientation="Horizontal">
-                <Border Width="40" Height="40" CornerRadius="11" Background="#12A89A" VerticalAlignment="Center">
-                    <i:Icon Glyph="{StaticResource Icon.Hardware}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
-                </Border>
-                <TextBlock Text="{i:Loc hw.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
-            </StackPanel>
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding UptimeText}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="40" Height="40" CornerRadius="11" VerticalAlignment="Center" Background="{StaticResource Tint.hardware}">
+                        <i:Icon Glyph="{StaticResource Icon.Activity}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                    </Border>
+                    <TextBlock Text="{i:Loc hw.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </DockPanel>
             <TextBlock Text="{i:Loc hw.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,18"/>
 
             <Border Style="{StaticResource TabStrip}">
                 <WrapPanel>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc cc.tab.overview}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=overview}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc cc.tab.processes}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=processes}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.cpu}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=cpu}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.gpu}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=gpu}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.ram}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=ram}"/>
-                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.board}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=board}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.storage}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=storage}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.display}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=display}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.network}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=network}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.board}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=board}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.windows}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=windows}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc dq.title}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=quality}"/>
                 </WrapPanel>
             </Border>
 
-            <!-- CPU -->
-            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=cpu}">
+            <!-- Overview: six measures to pick, one large chart over the chosen range -->
+            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=overview}">
+                <ItemsControl ItemsSource="{Binding Overview}" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource WidthToColumns}, ConverterParameter=900:3:6}"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource Button.Tile}" i:Shape.Selected="{Binding IsSelected}" Margin="0,0,10,10" Height="104"
+                                    Command="{Binding DataContext.SelectInstrumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding Label}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Ellipse Width="8" Height="8" Fill="{Binding Brush}" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                        <TextBlock Text="{Binding Label}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextMuted}" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Value}" FontSize="24" FontWeight="Bold" Margin="0,8,0,0" Typography.NumeralAlignment="Tabular"/>
+                                    <TextBlock Text="{Binding Sub}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Style="{StaticResource Card}" Margin="0,2,0,12">
+                    <StackPanel>
+                        <DockPanel>
+                            <ContentControl DockPanel.Dock="Right" Content="{Binding}" ContentTemplate="{StaticResource RangePicker}" Focusable="False" Margin="0,-4,-6,0"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding OverviewSelected.Label}" Style="{StaticResource Text.CardTitle}" FontSize="17"/>
+                                <TextBlock Text="{Binding MainLegend2}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0" Visibility="{Binding MainLegend2, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid Height="230" Margin="0,8,0,0">
+                            <i:SparkChart Values="{Binding MainSeries2}" SecondsPerSample="{Binding MainSeconds}" Capacity="{Binding MainCapacity}" Maximum="{Binding MainMax}" AutoScale="{Binding MainAutoScale}"
+                                          Stroke="{DynamicResource Brush.Chart2}" StrokeThickness="1.6" IsHitTestVisible="False" Minimum="0"/>
+                            <i:SparkChart Values="{Binding MainSeries}" SecondsPerSample="{Binding MainSeconds}" Capacity="{Binding MainCapacity}" Maximum="{Binding MainMax}" AutoScale="{Binding MainAutoScale}"
+                                          Stroke="{Binding OverviewSelected.Brush}" StrokeThickness="2.2" Glow="True" Fill="{DynamicResource Brush.ChartFill}" GridBrush="{DynamicResource Brush.Grid}"
+                                          HeatScale="{Binding OverviewSelected.Heat}" Unit="{Binding OverviewSelected.Unit}" AutomationProperties.Name="{Binding OverviewSelected.Label}"/>
+                        </Grid>
+                        <DockPanel Margin="0,4,0,0">
+                            <TextBlock DockPanel.Dock="Right" Text="{i:Loc cc.now}" Style="{StaticResource Text.Caption}"/>
+                            <TextBlock Text="{Binding RangeStart}" Style="{StaticResource Text.Caption}"/>
+                        </DockPanel>
+                        <UniformGrid Columns="3" Margin="0,14,0,0">
+                            <StackPanel><TextBlock Text="{i:Loc cc.stat.min}" Style="{StaticResource Text.Caption}"/><TextBlock Text="{Binding MainMin}" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                            <StackPanel><TextBlock Text="{i:Loc cc.stat.avg}" Style="{StaticResource Text.Caption}"/><TextBlock Text="{Binding MainAvg}" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                            <StackPanel><TextBlock Text="{i:Loc cc.stat.max}" Style="{StaticResource Text.Caption}"/><TextBlock Text="{Binding MainPeak}" FontSize="18" FontWeight="SemiBold"/></StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Banner}" Visibility="{Binding CoverageIncomplete, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding DataContext.Settings.RecordSinceBoot, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  Content="{i:Loc cc.record.toggle}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <TextBlock Text="{Binding CoverageText}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"/>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Processes: what runs, what it uses now, and since it started -->
+            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=processes}">
+                <DockPanel Margin="0,0,0,10">
+                    <TextBox DockPanel.Dock="Right" Width="240" Text="{Binding ProcessFilter, UpdateSourceTrigger=PropertyChanged}" Tag="{i:Loc cc.proc.search}" AutomationProperties.Name="{i:Loc cc.proc.search}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ProcessSummary}" Style="{StaticResource Text.Body}" VerticalAlignment="Center"/>
+                </DockPanel>
+                <WrapPanel Margin="0,0,0,8">
+                    <TextBlock Text="{i:Loc cc.proc.sortBy}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,10,6"/>
+                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cc.col.cpu}" IsChecked="{Binding ProcessSort, Converter={StaticResource Eq}, ConverterParameter=cpu}"/>
+                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cc.col.memory}" IsChecked="{Binding ProcessSort, Converter={StaticResource Eq}, ConverterParameter=memory}"/>
+                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cc.col.gpu}" IsChecked="{Binding ProcessSort, Converter={StaticResource Eq}, ConverterParameter=gpu}"/>
+                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cc.col.io}" IsChecked="{Binding ProcessSort, Converter={StaticResource Eq}, ConverterParameter=io}"/>
+                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cc.col.time}" IsChecked="{Binding ProcessSort, Converter={StaticResource Eq}, ConverterParameter=time}"/>
+                </WrapPanel>
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="{i:Loc hw.live}" Style="{StaticResource Text.Section}"/>
-                        <ItemsControl ItemsSource="{Binding CpuStats}" ItemTemplate="{StaticResource LiveStatTile}" Margin="0,2,0,8" Focusable="False">
-                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                        <i:SparkChart Values="{Binding CpuHistory}" Height="80" Stroke="{DynamicResource Brush.Chart1}" Fill="{DynamicResource Brush.ChartFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
-                        <TextBlock Text="{i:Loc hw.perCore}" Style="{StaticResource Text.Caption}" Margin="0,10,0,4"/>
-                        <ItemsControl ItemsSource="{Binding PerCore}">
-                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Width="64" Margin="0,0,8,6">
-                                        <TextBlock Text="{Binding StringFormat='{}{0:0} %'}" FontSize="11" Foreground="{DynamicResource Brush.TextMuted}"/>
-                                        <ProgressBar Value="{Binding Mode=OneWay}" Maximum="100" Height="5"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <TextBlock Text="{i:Loc cc.proc.apps}" Style="{StaticResource Text.CardTitle}" Margin="0,0,0,10"/>
+                        <ContentControl ContentTemplate="{StaticResource ProcessHeader}" Focusable="False"/>
+                        <ItemsControl ItemsSource="{Binding Apps}" ItemTemplate="{StaticResource ProcessRowTemplate}" Focusable="False"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <ToggleButton DockPanel.Dock="Right" Style="{StaticResource Toggle.More}" Content="{i:Loc cc.proc.showAll}" IsChecked="{Binding ShowAllBackground}"/>
+                            <TextBlock Text="{i:Loc cc.proc.background}" Style="{StaticResource Text.CardTitle}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ContentControl ContentTemplate="{StaticResource ProcessHeader}" Focusable="False"/>
+                        <ItemsControl ItemsSource="{Binding Background}" ItemTemplate="{StaticResource ProcessRowTemplate}" Focusable="False"/>
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="{i:Loc cc.boot.title}" Style="{StaticResource Text.CardTitle}"/>
+                        <TextBlock Text="{Binding UptimeText}" Style="{StaticResource Text.Muted}" Margin="0,2,0,14"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{i:Loc cc.boot.cpu}" Style="{StaticResource Text.Overline}" Margin="0,0,0,6"/>
+                                <ItemsControl ItemsSource="{Binding BootCpu}" ItemTemplate="{StaticResource BootUseTemplate}" Focusable="False"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{i:Loc cc.boot.io}" Style="{StaticResource Text.Overline}" Margin="0,0,0,6"/>
+                                <ItemsControl ItemsSource="{Binding BootIo}" ItemTemplate="{StaticResource BootUseTemplate}" Focusable="False"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding NetSinceBoot}" Style="{StaticResource Text.Body}" Margin="0,14,0,0"/>
+                        <TextBlock Text="{i:Loc cc.boot.note}" Style="{StaticResource Text.Caption}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Processor -->
+            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=cpu}">
+                <ItemsControl ItemsSource="{Binding CpuInstruments}" ItemTemplate="{StaticResource InstrumentTile}" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InstrumentDetail}" Focusable="False"/>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{i:Loc cc.cores.title}" Style="{StaticResource Text.CardTitle}"/>
+                        <TextBlock Text="{i:Loc cc.cores.hint}" Style="{StaticResource Text.Muted}" Margin="0,2,0,12"/>
+                        <ItemsControl ItemsSource="{Binding Cores}" Focusable="False">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource Button.Tile}" i:Shape.Selected="{Binding IsSelected}" Width="104" Height="78" Margin="0,0,8,8" Padding="10,8" i:Shape.Radius="10"
+                                            Command="{Binding DataContext.SelectCoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding Name}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}"/>
+                                            <TextBlock Text="{Binding LoadText}" FontSize="17" FontWeight="Bold" Typography.NumeralAlignment="Tabular"/>
+                                            <ProgressBar Value="{Binding Load, Mode=OneWay}" Maximum="100" Height="4" Margin="0,3,0,3"/>
+                                            <TextBlock Text="{Binding Clock}" FontSize="11" Foreground="{DynamicResource Brush.TextMuted}"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Visibility="{Binding SelectedCore, Converter={StaticResource BoolToVis}}" Margin="0,8,0,0">
+                            <TextBlock Text="{Binding CoreDetail}" Style="{StaticResource Text.Body}"/>
+                            <i:SparkChart Height="110" Margin="0,8,0,0" Values="{Binding CoreSeries}" Capacity="120" Maximum="100" Stroke="{DynamicResource Brush.Chart1}"
+                                          Fill="{DynamicResource Brush.ChartFill}" GridBrush="{DynamicResource Brush.Grid}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <ToggleButton Style="{StaticResource Toggle.More}" Content="{i:Loc cc.technical}" IsChecked="{Binding ShowTechnical}" Margin="-6,0,0,8"/>
+                <Border Style="{StaticResource Card}" Visibility="{Binding ShowTechnical, Converter={StaticResource BoolToVis}}">
                     <ItemsControl ItemsSource="{Binding CpuRows}" ItemTemplate="{StaticResource PropertyRowTemplate}"/>
                 </Border>
             </StackPanel>
 
-            <!-- GPU -->
+            <!-- Graphics card -->
             <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=gpu}">
-                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
-                    <StackPanel>
-                        <TextBlock Text="{i:Loc hw.live}" Style="{StaticResource Text.Section}"/>
-                        <ItemsControl ItemsSource="{Binding GpuStats}" ItemTemplate="{StaticResource LiveStatTile}" Margin="0,2,0,8" Focusable="False">
-                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                        <i:SparkChart Values="{Binding GpuHistory}" Height="80" Stroke="{DynamicResource Brush.Chart2}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
-                    </StackPanel>
-                </Border>
-                <ItemsControl ItemsSource="{Binding GpuBlocks}" ItemTemplate="{StaticResource TitledRowsTemplate}"/>
+                <ItemsControl ItemsSource="{Binding GpuInstruments}" ItemTemplate="{StaticResource InstrumentTile}" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InstrumentDetail}" Focusable="False"/>
+                <ToggleButton Style="{StaticResource Toggle.More}" Content="{i:Loc cc.technical}" IsChecked="{Binding ShowTechnical}" Margin="-6,0,0,8"/>
+                <ItemsControl ItemsSource="{Binding GpuBlocks}" ItemTemplate="{StaticResource TitledRowsTemplate}" Visibility="{Binding ShowTechnical, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
 
-            <!-- RAM -->
             <!-- Data reliability: provenance of every main value -->
             <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=quality}">
                 <Border Style="{StaticResource Card}">
@@ -110,16 +405,23 @@
                         <TextBlock Text="{Binding XmpGuide}" Style="{StaticResource Text.Body}" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Border>
+                <ItemsControl ItemsSource="{Binding RamInstruments}" ItemTemplate="{StaticResource InstrumentTile}" Focusable="False">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InstrumentDetail}" Focusable="False"/>
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12">
-                    <StackPanel>
-                        <TextBlock Text="{i:Loc hw.live}" Style="{StaticResource Text.Section}"/>
-                        <ItemsControl ItemsSource="{Binding RamStats}" ItemTemplate="{StaticResource LiveStatTile}" Margin="0,2,0,8" Focusable="False">
-                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                        </ItemsControl>
-                        <i:SparkChart Values="{Binding RamHistory}" Height="80" Stroke="{DynamicResource Brush.Chart3}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
-                        <TextBlock Text="{i:Loc ram.noCleaner}" Style="{StaticResource Text.Caption}" Margin="0,8,0,0"/>
-                    </StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{i:Loc cc.ram.whoUses}" Command="{Binding ShowMemoryUsersCommand}" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock Text="{i:Loc ram.noCleaner}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,0,16,0"/>
+                            <ItemsControl ItemsSource="{Binding MemoryAnomalies}" Margin="0,6,0,0">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Text.Body}" Foreground="{DynamicResource Brush.Warning}"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DockPanel>
                 </Border>
+                <ToggleButton Style="{StaticResource Toggle.More}" Content="{i:Loc cc.technical}" IsChecked="{Binding ShowTechnical}" Margin="-6,0,0,8"/>
+                <StackPanel Visibility="{Binding ShowTechnical, Converter={StaticResource BoolToVis}}">
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                     <StackPanel>
                         <ItemsControl ItemsSource="{Binding RamRows}" ItemTemplate="{StaticResource PropertyRowTemplate}"/>
@@ -138,24 +440,7 @@
                         <TextBlock Text="{Binding MemDiagResult}" Style="{StaticResource Text.Muted}" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Text="{i:Loc ram.top}" Style="{StaticResource Text.Section}"/>
-                        <DataGrid ItemsSource="{Binding TopProcesses}" MaxHeight="420">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="{i:Loc ram.col.process}" Binding="{Binding Name}" Width="*"/>
-                                <DataGridTextColumn Header="{i:Loc ram.col.count}" Binding="{Binding Count}" Width="70"/>
-                                <DataGridTextColumn Header="{i:Loc ram.col.private}" Binding="{Binding PrivateBytes, Converter={StaticResource Bytes}}" Width="110"/>
-                                <DataGridTextColumn Header="{i:Loc ram.col.ws}" Binding="{Binding WorkingSet, Converter={StaticResource Bytes}}" Width="110"/>
-                                <DataGridTextColumn Header="CPU %" Binding="{Binding CpuPercent, StringFormat='{}{0:0.0}'}" Width="70"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                        <TextBlock Text="{i:Loc ram.anomalies}" Style="{StaticResource Text.Caption}" Margin="0,10,0,4"/>
-                        <ItemsControl ItemsSource="{Binding MemoryAnomalies}">
-                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Text.Body}" Foreground="{DynamicResource Brush.Warning}"/></DataTemplate></ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
+                </StackPanel>
             </StackPanel>
 
             <!-- Motherboard / BIOS -->

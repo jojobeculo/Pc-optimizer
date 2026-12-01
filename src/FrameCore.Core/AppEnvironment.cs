@@ -83,6 +83,8 @@ public sealed class AppSettings
     public int DesignVersion { get; set; }
     /// <summary>1 = animations follow FrameCore's own setting only (2.3.1).</summary>
     public int MotionVersion { get; set; }
+    /// <summary>Background history recorder started with Windows (off by default).</summary>
+    public bool RecordSinceBoot { get; set; }
     public bool CreateRestorePoint { get; set; } = true;
     public bool CheckForUpdates { get; set; }
     public string? UpdateManifestUrl { get; set; }

@@ -60,7 +60,7 @@
             <DockPanel Margin="0,0,0,18">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="40" Height="40" CornerRadius="11" Background="#2F7BF6" VerticalAlignment="Center">
+                        <Border Width="40" Height="40" CornerRadius="11" Background="{StaticResource Tint.games}" VerticalAlignment="Center">
                             <i:Icon Glyph="{StaticResource Icon.Games}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                         </Border>
                         <TextBlock Text="{i:Loc games.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>

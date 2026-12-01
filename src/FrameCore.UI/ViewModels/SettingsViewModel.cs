@@ -55,6 +55,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string _reportStatus = "";
     // ---- 2.3: animations and overlay
     [ObservableProperty] private bool _reduceMotion;
+    /// <summary>Background recorder started with Windows (Command centre history since switch-on).</summary>
+    [ObservableProperty] private bool _recordSinceBoot;
     [ObservableProperty] private bool _overlayEnabled;
     [ObservableProperty] private string _overlayPosition;
     [ObservableProperty] private string _overlaySize;
@@ -82,6 +84,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _presentMonPath = S.PresentMonPath ?? "";
         PawnIoStatus = SensorService.PawnIoInstalled ? Loc.T("settings.pawnio.installed") : Loc.T("settings.pawnio.missing");
         _reduceMotion = S.ReduceMotion;
+        _recordSinceBoot = S.RecordSinceBoot;
         _overlayEnabled = S.Overlay.Enabled;
         _overlayPosition = S.Overlay.Position;
         _overlaySize = S.Overlay.Scale switch { < 0.9 => "s", < 1.1 => "m", < 1.4 => "l", _ => "xl" };
@@ -136,6 +139,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     partial void OnReduceMotionChanged(bool value) { S.ReduceMotion = value; S.Save(); Motion.UserReduced = value; }
+    partial void OnRecordSinceBootChanged(bool value) { S.RecordSinceBoot = value; S.Save(); HistoryRecorder.SetEnabled(_shell.Services.Registry, value); }
     partial void OnOverlayEnabledChanged(bool value)
     {
         S.Overlay.Enabled = value;

@@ -1,0 +1,43 @@
+{
+  "checkedOn": "2026-12-01",
+  "note": {
+    "fr": "Prix relevés chez les revendeurs français fin novembre 2026. La pénurie de mémoire fait varier la RAM, les SSD et les cartes graphiques d'une semaine à l'autre : regardez le prix du jour avant d'acheter.",
+    "en": "Prices seen at French retailers at the end of November 2026. The memory shortage moves RAM, SSD and graphics card prices from one week to the next: check today's price before buying."
+  },
+  "groups": {
+    "ram32-ddr5": [
+      { "name": "Corsair Vengeance DDR5-6000 CL36, 2 × 16 Go", "price": "430 – 550 €" },
+      { "name": "G.Skill Flare X5 DDR5-6000 CL30, 2 × 16 Go", "price": "450 – 560 €" },
+      { "name": "Kingston Fury Beast DDR5-6000 CL36, 2 × 16 Go", "price": "430 – 540 €" }
+    ],
+    "ram32-ddr4": [
+      { "name": "Corsair Vengeance LPX DDR4-3200 CL16, 2 × 16 Go", "price": "190 – 230 €" },
+      { "name": "G.Skill Ripjaws V DDR4-3600 CL18, 2 × 16 Go", "price": "200 – 240 €" },
+      { "name": "Kingston Fury Beast DDR4-3200 CL16, 2 × 16 Go", "price": "190 – 230 €" }
+    ],
+    "ram16-ddr4": [
+      { "name": "Corsair Vengeance LPX DDR4-3200 CL16, 2 × 8 Go", "price": "100 – 140 €" },
+      { "name": "Kingston Fury Beast DDR4-3200 CL16, 2 × 8 Go", "price": "100 – 140 €" }
+    ],
+    "ssd": [
+      { "name": "Samsung 990 EVO Plus 1 To (NVMe PCIe 4.0)", "price": "170 – 190 €" },
+      { "name": "Corsair MP700 Elite 1 To (NVMe PCIe 5.0)", "price": "180 – 265 €" }
+    ],
+    "gpu": [
+      { "name": "NVIDIA GeForce RTX 5060 Ti 16 Go", "price": "450 – 620 €" },
+      { "name": "AMD Radeon RX 9060 XT 16 Go", "price": "575 – 650 €" },
+      { "name": "NVIDIA GeForce RTX 5070 12 Go", "price": "560 – 710 €" }
+    ],
+    "cpu-am5": [
+      { "name": "AMD Ryzen 7 7800X3D", "price": "275 – 300 €" },
+      { "name": "AMD Ryzen 7 9800X3D", "price": "390 – 420 €" }
+    ],
+    "cpu-am4": [
+      { "name": "AMD Ryzen 7 5800X3D (édition 10e anniversaire)", "price": "≈ 395 €", "note": { "fr": "Le Ryzen 7 5700X3D n'est presque plus vendu neuf.", "en": "The Ryzen 7 5700X3D is hardly sold new any more." } },
+      { "name": "AMD Ryzen 7 5700X", "price": "180 – 210 €", "note": { "fr": "Sans cache 3D : moins bon en jeu, mais trois fois moins cher qu'un X3D.", "en": "No 3D cache: weaker in games, but a third of the price of an X3D." } }
+    ],
+    "cooling": [
+      { "name": "Thermalright Peerless Assassin 120 SE", "price": "35 – 50 €" }
+    ]
+  }
+}

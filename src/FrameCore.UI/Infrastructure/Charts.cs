@@ -82,17 +82,6 @@ public sealed class SparkChart : FrameworkElement
     public string TimeMode { get => (string)GetValue(TimeModeProperty); set => SetValue(TimeModeProperty, value); }
 
     private int _hover = -1;
-    private readonly System.Windows.Controls.ToolTip _tip = new() { Placement = System.Windows.Controls.Primitives.PlacementMode.Mouse };
-
-    public SparkChart()
-    {
-        ToolTip = _tip;
-        System.Windows.Controls.ToolTipService.SetInitialShowDelay(this, 0);
-        System.Windows.Controls.ToolTipService.SetBetweenShowDelay(this, 0);
-        System.Windows.Controls.ToolTipService.SetShowDuration(this, int.MaxValue);
-        _tip.Opened += (_, _) => _tip.Content = TipText();
-        System.Windows.Controls.ToolTipService.SetIsEnabled(this, false);
-    }
 
     private (double min, double max) Scale(IReadOnlyList<double> values)
     {
@@ -163,6 +152,7 @@ public sealed class SparkChart : FrameworkElement
             if (glide) { dc.Pop(); dc.Pop(); }
             if (reveal < 1) dc.Pop();
         }
+        DrawHover(dc, values, w, h);
     }
 
     private void DrawSeries(DrawingContext dc, IReadOnlyList<double> values, double w, double h)
@@ -219,30 +209,39 @@ public sealed class SparkChart : FrameworkElement
             dc.DrawEllipse(dot, null, p, StrokeThickness * 1.3, StrokeThickness * 1.3);
         }
 
-        // Hover: vertical guide + dot on the value under the mouse.
-        if (_hover >= 0 && _hover < values.Count && !double.IsNaN(values[_hover]))
-        {
-            var x = offset + _hover * step;
-            var guide = GridBrush ?? Brushes.Gray;
-            dc.DrawLine(new Pen(guide, 1) { DashStyle = DashStyles.Dash }, new Point(x, 0), new Point(x, h));
-            var dotBrush = HeatScale ? TempScale.BrushAt(values[_hover]) : (Stroke as SolidColorBrush ?? Brushes.Gray);
-            dc.DrawEllipse(Brushes.White, new Pen(dotBrush, 2.2), new Point(x, Y(values[_hover])), 4, 4);
-        }
     }
 
-    private string TipText()
+    /// <summary>Hover: vertical guide, dot on the value under the mouse and its value floating above it (drawn outside the glide clip).</summary>
+    private void DrawHover(DrawingContext dc, IReadOnlyList<double> values, double w, double h)
+    {
+        if (_hover < 0 || _hover >= values.Count || double.IsNaN(values[_hover])) return;
+        var (min, max) = Scale(values);
+        var x = OffsetX(values.Count) + _hover * StepX(values.Count) + (Gliding ? _slide.X : 0);
+        var y = h - Math.Clamp((values[_hover] - min) / (max - min), 0, 1) * (h - 2) - 1;
+        var guide = GridBrush ?? Brushes.Gray;
+        dc.DrawLine(new Pen(guide, 1) { DashStyle = DashStyles.Dash }, new Point(x, 0), new Point(x, h));
+        var dotBrush = HeatScale ? TempScale.BrushAt(values[_hover]) : (Stroke as SolidColorBrush ?? Brushes.Gray);
+        var at = new Point(x, y);
+        dc.DrawEllipse(Brushes.White, new Pen(dotBrush, 2.2), at, 4, 4);
+        var (value, when) = TipParts();
+        var tiny = h < 48;
+        ChartBubble.Draw(dc, this, at, value, when, dotBrush, tiny ? -170 : -4, tiny ? w + 170 : w + 4);
+    }
+
+    private (string Value, string? When) TipParts()
     {
         var values = Values;
-        if (values == null || _hover < 0 || _hover >= values.Count || double.IsNaN(values[_hover])) return "";
+        if (values == null || _hover < 0 || _hover >= values.Count || double.IsNaN(values[_hover])) return ("", null);
         var text = values[_hover].ToString(ValueFormat, CultureInfo.CurrentCulture) + Unit;
-        if (TimeMode == "none") return text;
+        if (TimeMode == "none") return (text, null);
         if (TimeMode == "elapsed")
-            return text + " · " + FrameCore.Core.Localization.Loc.T("chart.atSecond", Math.Round(_hover * SecondsPerSample).ToString("0", CultureInfo.CurrentCulture));
+            return (text, FrameCore.Core.Localization.Loc.T("chart.atSecond", Math.Round(_hover * SecondsPerSample).ToString("0", CultureInfo.CurrentCulture)));
         var ago = (values.Count - 1 - _hover) * SecondsPerSample;
         var when = ago < 1 ? FrameCore.Core.Localization.Loc.T("chart.now")
                  : ago < 120 ? FrameCore.Core.Localization.Loc.T("chart.secondsAgo", Math.Round(ago).ToString("0", CultureInfo.CurrentCulture))
-                 : FrameCore.Core.Localization.Loc.T("chart.minutesAgo", (ago / 60).ToString("0.#", CultureInfo.CurrentCulture));
-        return text + " · " + when;
+                 : ago < 7200 ? FrameCore.Core.Localization.Loc.T("chart.minutesAgo", (ago / 60).ToString("0", CultureInfo.CurrentCulture))
+                 : DateTime.Now.AddSeconds(-ago).ToString("t", CultureInfo.CurrentCulture);
+        return (text, when);
     }
 
     protected override void OnMouseMove(System.Windows.Input.MouseEventArgs e)
@@ -253,21 +252,13 @@ public sealed class SparkChart : FrameworkElement
         var step = StepX(values.Count);
         var i = (int)Math.Round((e.GetPosition(this).X - _slide.X - OffsetX(values.Count)) / Math.Max(1e-6, step));
         i = Math.Clamp(i, 0, values.Count - 1);
-        if (i != _hover)
-        {
-            _hover = i;
-            System.Windows.Controls.ToolTipService.SetIsEnabled(this, true);
-            _tip.Content = TipText();
-            InvalidateVisual();
-        }
+        if (i != _hover) { _hover = i; InvalidateVisual(); }
     }
 
     protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
     {
         base.OnMouseLeave(e);
         _hover = -1;
-        System.Windows.Controls.ToolTipService.SetIsEnabled(this, false);
-        _tip.IsOpen = false;
         InvalidateVisual();
     }
 }
@@ -303,6 +294,7 @@ public sealed class LineChart : FrameworkElement
         var series = Series;
         double w = ActualWidth, h = ActualHeight;
         if (series == null || series.Count == 0 || w < 50 || h < 40) return;
+        dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h));
         var all = series.SelectMany(s => s.Values).Where(v => !double.IsNaN(v)).ToList();
         if (all.Count == 0) return;
         double min = Math.Min(0, all.Min()), max = all.Max() * 1.1;
@@ -338,6 +330,40 @@ public sealed class LineChart : FrameworkElement
                 var t = Text(Labels[i]);
                 dc.DrawText(t, new Point(Math.Clamp(X(i) - t.Width / 2, left, w - t.Width), h - bottom + 4));
             }
+        _plot = (left, plotW, n);
+        if (_hover >= 0 && _hover < n)
+        {
+            var x = X(_hover);
+            dc.DrawLine(new Pen(GridBrush, 1) { DashStyle = DashStyles.Dash }, new Point(x, top), new Point(x, top + plotH));
+            var shown = series.Where(se => _hover < se.Values.Count && !double.IsNaN(se.Values[_hover])).ToList();
+            foreach (var se in shown) dc.DrawEllipse(Brushes.White, new Pen(se.Brush, 2), new Point(x, Y(se.Values[_hover])), 4.5, 4.5);
+            if (shown.Count > 0)
+            {
+                var first = shown.OrderBy(se => Y(se.Values[_hover])).First();
+                var value = string.Join("   ", shown.Select(se => (string.IsNullOrEmpty(se.Name) ? "" : se.Name + " ") + se.Values[_hover].ToString(se.Values[_hover] >= 100 ? "0" : "0.0", CultureInfo.CurrentCulture)));
+                ChartBubble.Draw(dc, this, new Point(x, Y(first.Values[_hover])), value, Labels != null && _hover < Labels.Count ? Labels[_hover] : null, first.Brush, 0, w);
+            }
+        }
+    }
+
+    private (double Left, double Width, int Count) _plot;
+    private int _hover = -1;
+
+    protected override void OnMouseMove(System.Windows.Input.MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (_plot.Count < 1) return;
+        var x = e.GetPosition(this).X;
+        var i = _plot.Count == 1 ? 0 : (int)Math.Round((x - _plot.Left) / Math.Max(1e-6, _plot.Width) * (_plot.Count - 1));
+        i = Math.Clamp(i, 0, _plot.Count - 1);
+        if (i != _hover) { _hover = i; InvalidateVisual(); }
+    }
+
+    protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        _hover = -1;
+        InvalidateVisual();
     }
 }
 
@@ -373,14 +399,8 @@ public sealed class SamplePlot : FrameworkElement
     public Brush AxisBrush { get => (Brush)GetValue(AxisBrushProperty); set => SetValue(AxisBrushProperty, value); }
     public string Unit { get => (string)GetValue(UnitProperty); set => SetValue(UnitProperty, value); }
 
-    private readonly System.Windows.Controls.ToolTip _tip = new();
     private (double min, double max) _range;
-
-    public SamplePlot()
-    {
-        ToolTip = _tip;
-        System.Windows.Controls.ToolTipService.SetInitialShowDelay(this, 0);
-    }
+    private int _hover = -1;
 
     private (double min, double max) Range(IReadOnlyList<double> s)
     {
@@ -420,16 +440,65 @@ public sealed class SamplePlot : FrameworkElement
         var lo = T(s.Min()); var hi = T(s.Max());
         dc.DrawText(lo, new Point(Math.Max(0, X(s.Min(), w) - lo.Width / 2), h - 14));
         dc.DrawText(hi, new Point(Math.Min(w - hi.Width, X(s.Max(), w) - hi.Width / 2), h - 14));
+        if (_hover >= 0 && _hover < s.Count)
+        {
+            var at = new Point(X(s[_hover], w), mid + (_hover % 3 - 1) * 4);
+            dc.DrawEllipse(Brushes.White, new Pen(DotBrush, 2), at, 5, 5);
+            ChartBubble.Draw(dc, this, at, s[_hover].ToString(Math.Abs(s[_hover]) >= 100 ? "N0" : "N2", CultureInfo.CurrentCulture) + (string.IsNullOrEmpty(Unit) ? "" : " " + Unit),
+                FrameCore.Core.Localization.Loc.T("chart.run", _hover + 1), DotBrush, -4, w + 4);
+        }
+    }
+
+    protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        _hover = -1;
+        InvalidateVisual();
     }
 
     protected override void OnMouseMove(System.Windows.Input.MouseEventArgs e)
     {
         base.OnMouseMove(e);
         var s = Samples;
-        if (s == null || s.Count == 0) { _tip.Content = null; return; }
+        if (s == null || s.Count == 0) return;
         var x = e.GetPosition(this).X;
         var best = 0;
         for (var i = 1; i < s.Count; i++) if (Math.Abs(X(s[i], ActualWidth) - x) < Math.Abs(X(s[best], ActualWidth) - x)) best = i;
-        _tip.Content = FrameCore.Core.Localization.Loc.T("quick.details.sample", best + 1, s[best].ToString(Math.Abs(s[best]) >= 100 ? "N0" : "N2", CultureInfo.CurrentCulture), Unit);
+        if (best != _hover) { _hover = best; InvalidateVisual(); }
+    }
+}
+
+/// <summary>
+/// Floating value label drawn by the charts next to the hovered point: the value in bold, when it was measured below.
+/// Placed above the point when there is room, else below, else beside it (tiny charts in the top bar).
+/// </summary>
+public static class ChartBubble
+{
+    public static void Draw(DrawingContext dc, FrameworkElement owner, Point at, string value, string? detail, Brush accent, double minX, double maxX)
+    {
+        var dpi = VisualTreeHelper.GetDpi(owner).PixelsPerDip;
+        var font = owner.TryFindResource("Font.Ui") as FontFamily ?? new FontFamily("Segoe UI");
+        var text = owner.TryFindResource("Brush.Text") as Brush ?? Brushes.Black;
+        var muted = owner.TryFindResource("Brush.TextMuted") as Brush ?? Brushes.Gray;
+        var card = owner.TryFindResource("Brush.Card") as Brush ?? Brushes.White;
+        var edge = owner.TryFindResource("Brush.BorderStrong") as Brush ?? Brushes.LightGray;
+        var v = new FormattedText(value, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(font, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal), 13, text, dpi);
+        var d = string.IsNullOrEmpty(detail) ? null
+            : new FormattedText(detail, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(font, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), 11, muted, dpi);
+        const double padX = 9, padY = 5, mark = 3;
+        var bw = Math.Max(v.Width, d?.Width ?? 0) + padX * 2 + mark + 4;
+        var bh = v.Height + (d?.Height ?? 0) + padY * 2;
+        var h = owner.ActualHeight;
+        double x, y;
+        if (at.Y - bh - 10 >= -6) { x = at.X - bw / 2; y = at.Y - bh - 10; }
+        else if (at.Y + 10 + bh <= h + 6) { x = at.X - bw / 2; y = at.Y + 10; }
+        else { x = at.X - bw - 12; y = h / 2 - bh / 2; if (x < minX) x = at.X + 12; }
+        x = Math.Clamp(x, minX, Math.Max(minX, maxX - bw));
+        var box = new Rect(x, y, bw, bh);
+        dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(40, 30, 20, 10)), null, new Rect(box.X, box.Y + 2, box.Width, box.Height), 7, 7);
+        dc.DrawRoundedRectangle(card, new Pen(edge, 1), box, 7, 7);
+        dc.DrawRoundedRectangle(accent, null, new Rect(box.X + padX - 2, box.Y + padY + 2, mark, bh - padY * 2 - 4), 1.5, 1.5);
+        dc.DrawText(v, new Point(box.X + padX + mark + 4, box.Y + padY));
+        if (d != null) dc.DrawText(d, new Point(box.X + padX + mark + 4, box.Y + padY + v.Height));
     }
 }

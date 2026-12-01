@@ -44,6 +44,7 @@ public sealed class GpuMonitor : IDisposable
     {
         _pdh.Add("engine", @"\GPU Engine(*)\Utilization Percentage");
         _pdh.Add("dedicated", @"\GPU Adapter Memory(*)\Dedicated Usage");
+        _pdh.Add("procMem", @"\GPU Process Memory(*)\Dedicated Usage");
         _pdh.Collect();
         _nvml = Nvml.TryOpen();
         if (_nvml != null)
@@ -55,6 +56,27 @@ public sealed class GpuMonitor : IDisposable
     }
 
     public bool NvmlAvailable => _nvml != null;
+
+    /// <summary>GPU use per process (busiest engine, like Task Manager's GPU column) at the last <see cref="Read"/>.</summary>
+    public IReadOnlyDictionary<int, double> ProcessUtilization { get; private set; } = new Dictionary<int, double>();
+    /// <summary>Dedicated video memory per process at the last <see cref="Read"/> (bytes).</summary>
+    public IReadOnlyDictionary<int, long> ProcessVram { get; private set; } = new Dictionary<int, long>();
+    private static readonly Regex PidRegex = new(@"^pid_(\d+)_", RegexOptions.Compiled);
+
+    /// <summary>Per process: sum per engine type, then the busiest type (pure, tested).</summary>
+    public static Dictionary<int, double> AggregateByProcess(IReadOnlyDictionary<string, double> raw)
+    {
+        var perType = new Dictionary<(int, string), double>();
+        foreach (var (instance, value) in raw)
+        {
+            var m = PidRegex.Match(instance);
+            if (!m.Success || !int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var pid)) continue;
+            var eng = EngRegex.Match(instance);
+            var key = (pid, eng.Success ? eng.Groups[1].Value : "Other");
+            perType[key] = perType.GetValueOrDefault(key) + value;
+        }
+        return perType.GroupBy(kv => kv.Key.Item1).ToDictionary(g => g.Key, g => Math.Min(100, g.Max(kv => kv.Value)));
+    }
 
     public static long ParseLuid(string instance)
     {
@@ -83,7 +105,16 @@ public sealed class GpuMonitor : IDisposable
     public List<GpuSample> Read(IReadOnlyList<GpuInfo> gpus)
     {
         _pdh.Collect();
-        var engines = AggregateEngines(_pdh.GetArray("engine"));
+        var raw = _pdh.GetArray("engine");
+        var engines = AggregateEngines(raw);
+        ProcessUtilization = AggregateByProcess(raw);
+        var vram = new Dictionary<int, long>();
+        foreach (var (instance, value) in _pdh.GetArray("procMem"))
+        {
+            var m = PidRegex.Match(instance);
+            if (m.Success && int.TryParse(m.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var pid)) vram[pid] = vram.GetValueOrDefault(pid) + (long)value;
+        }
+        ProcessVram = vram;
         var dedicated = _pdh.GetArray("dedicated").GroupBy(kv => ParseLuid(kv.Key)).ToDictionary(g => g.Key, g => g.Sum(kv => kv.Value));
         var samples = new List<GpuSample>();
         foreach (var g in gpus.Where(x => !x.IsSoftware))

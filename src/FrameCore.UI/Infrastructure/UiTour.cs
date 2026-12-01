@@ -89,8 +89,31 @@ public static class UiTour
             foreach (var cat in shell.Pro.Categories.Select(c => c.Key).ToList())
                 pages.Add(await Visit(shell, window, dir, "pro-" + cat, () => { shell.CurrentKey = "pro"; shell.Pro.SelectedCategory = cat; }, scrollShots: 2));
 
-            foreach (var section in new[] { "cpu", "gpu", "ram", "board", "storage", "display", "network", "windows", "quality" })
+            foreach (var section in new[] { "overview", "processes", "cpu", "gpu", "ram", "board", "storage", "display", "network", "windows", "quality" })
                 pages.Add(await Visit(shell, window, dir, "hardware-" + section, () => { shell.CurrentKey = "hardware"; shell.Hardware.Section = section; }, scrollShots: 2));
+            // Command centre: every instrument opened large, the boot range, a selected core and an expanded process.
+            foreach (var (section, key) in new[] { ("cpu", "cpu.clock"), ("cpu", "cpu.temp"), ("cpu", "cpu.power"), ("gpu", "gpu.vram"), ("overview", "ov.net") })
+                pages.Add(await Visit(shell, window, dir, "cc-" + key.Replace('.', '-'), () =>
+                {
+                    shell.CurrentKey = "hardware"; shell.Hardware.Section = section;
+                    var list = section == "overview" ? shell.Hardware.Overview : section == "gpu" ? shell.Hardware.GpuInstruments : shell.Hardware.CpuInstruments;
+                    shell.Hardware.SelectInstrumentCommand.Execute(list.First(i => i.Key == key));
+                }, scrollShots: 1));
+            pages.Add(await Visit(shell, window, dir, "cc-boot-range", () => { shell.CurrentKey = "hardware"; shell.Hardware.Section = "overview"; shell.Hardware.Range = "boot"; }, scrollShots: 1));
+            pages.Add(await Visit(shell, window, dir, "cc-core", () =>
+            {
+                shell.CurrentKey = "hardware"; shell.Hardware.Range = "10m"; shell.Hardware.Section = "cpu";
+                if (shell.Hardware.Cores.Count > 0) shell.Hardware.SelectCoreCommand.Execute(shell.Hardware.Cores[0]);
+            }, scrollShots: 2));
+            pages.Add(await Visit(shell, window, dir, "cc-process-open", () =>
+            {
+                shell.CurrentKey = "hardware"; shell.Hardware.Section = "processes";
+                if (shell.Hardware.Apps.FirstOrDefault() is { } row) row.IsExpanded = true;
+            }, scrollShots: 1));
+            report["processes"] = shell.Activity.Processes.Count;
+            report["processSample"] = shell.Activity.Processes.OrderByDescending(p => p.MemoryBytes).Take(8)
+                .Select(p => $"{p.Title} pid={p.Pid} cpu={p.CpuPercent:0.0}% mem={p.MemoryBytes / 1048576}MB io={p.IoBytesPerSec / 1024:0}KB/s gpu={p.GpuPercent:0} win={p.HasWindow} started={p.StartedLocal:t}").ToList();
+            report["gamesInstalled"] = shell.GameCenter.Library.Select(g => $"{g.Launcher}: {g.Name}").ToList();
 
             foreach (var level in new[] { "Balanced", "Performance", "Maximum", "Extreme" })
                 pages.Add(await Visit(shell, window, dir, "plan-" + level, () => { shell.CurrentKey = "optimization"; shell.Optimization.PrepareCommand.Execute(level); }, scrollShots: 3));
@@ -462,6 +485,21 @@ public static class UiTour
             await Task.Delay(10000);
             proc.Refresh();
             report["idleCpuPercent"] = Math.Round((proc.TotalProcessorTime - cpu0).TotalMilliseconds / t0.Elapsed.TotalMilliseconds / Environment.ProcessorCount * 100, 3);
+            // Same, with animations on as for a real user (gliding charts in the top bar), then on the Command centre.
+            Motion.ForceOn = true;
+            foreach (var (page, key) in new[] { ("home", "idleCpuAnimatedHome"), ("hardware", "idleCpuAnimatedCommandCentre") })
+            {
+                shell.CurrentKey = page;
+                if (page == "hardware") shell.Hardware.Section = "overview";
+                await Task.Delay(3000);
+                proc.Refresh();
+                var c0 = proc.TotalProcessorTime; var t1 = Stopwatch.StartNew();
+                await Task.Delay(10000);
+                proc.Refresh();
+                report[key] = Math.Round((proc.TotalProcessorTime - c0).TotalMilliseconds / t1.Elapsed.TotalMilliseconds / Environment.ProcessorCount * 100, 3);
+            }
+            Motion.ForceOn = false;
+            shell.CurrentKey = "home";
             report["workingSetMB"] = Math.Round(proc.WorkingSet64 / 1048576.0, 1);
             report["privateMB"] = Math.Round(proc.PrivateMemorySize64 / 1048576.0, 1);
             report["managedHeapMB"] = Math.Round(GC.GetTotalMemory(false) / 1048576.0, 1);

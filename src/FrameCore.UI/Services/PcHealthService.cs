@@ -2,6 +2,7 @@ using System.Globalization;
 using FrameCore.BenchmarkManager.Detective;
 using FrameCore.BenchmarkManager.Games;
 using FrameCore.BenchmarkManager.QuickBench;
+using FrameCore.Core;
 using FrameCore.Core.Hardware;
 using FrameCore.Core.Localization;
 using FrameCore.StorageManager;
@@ -83,9 +84,69 @@ public sealed class DiskHealth
     public bool HasAlerts => Alerts.Count > 0;
 }
 
-public sealed class UpgradeAdvice
+/// <summary>A product that answers an upgrade, with the price range seen recently (catalog/knowledge/upgrade-prices.json).</summary>
+public sealed class PriceRef
 {
+    public string Name { get; set; } = "";
+    public string Price { get; set; } = "";
+    public string? Note { get; set; }
+    /// <summary>Today's prices for this exact product (a shopping search: FrameCore sells nothing and earns nothing).</summary>
+    public string SearchUrl => "https://www.google.com/search?tbm=shop&q=" + Uri.EscapeDataString(Name.Split(',')[0] + " " + (Name.Contains(',') ? Name.Split(',')[1] : ""));
+}
+
+/// <summary>Reference prices, dated, shipped with the release and checked when it was built.</summary>
+public static class UpgradePrices
+{
+    private static (DateTime CheckedOn, string Note, Dictionary<string, List<PriceRef>> Groups)? _cache;
+
+    public static (DateTime CheckedOn, string Note, Dictionary<string, List<PriceRef>> Groups) Load()
+    {
+        if (_cache is { } c) return c;
+        var groups = new Dictionary<string, List<PriceRef>>();
+        var note = ""; var checkedOn = DateTime.MinValue;
+        try
+        {
+            var path = Path.Combine(AppPaths.CatalogDir, "knowledge", "upgrade-prices.json");
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+            var root = doc.RootElement;
+            var lang = Loc.Language == "en" ? "en" : "fr";
+            checkedOn = DateTime.Parse(root.GetProperty("checkedOn").GetString()!, CultureInfo.InvariantCulture);
+            note = root.GetProperty("note").GetProperty(lang).GetString() ?? "";
+            foreach (var g in root.GetProperty("groups").EnumerateObject())
+                groups[g.Name] = g.Value.EnumerateArray().Select(x => new PriceRef
+                {
+                    Name = x.GetProperty("name").GetString() ?? "", Price = x.GetProperty("price").GetString() ?? "",
+                    Note = x.TryGetProperty("note", out var n) ? n.GetProperty(lang).GetString() : null,
+                }).ToList();
+        }
+        catch (Exception ex) { Log.Warn("Upgrade", "prices: " + ex.Message); }
+        _cache = (checkedOn, note, groups);
+        return _cache.Value;
+    }
+
+    public static void Reset() => _cache = null;
+}
+
+public sealed class UpgradeAdvice : CommunityToolkit.Mvvm.ComponentModel.ObservableObject
+{
+    private bool _isSelected;
+    /// <summary>Opened in the "Potential gain" panel.</summary>
+    public bool IsSelected { get => _isSelected; set => SetProperty(ref _isSelected, value); }
     public string Title { get; set; } = "";
+    /// <summary>Which advice it is ("xmp", "ram32", "gpu"…).</summary>
+    public string Key { get; set; } = "";
+    /// <summary>Price group of the products that answer it ("ram32-ddr5", "gpu", "ssd"…), null when nothing is to be bought.</summary>
+    public string? Kind { get; set; }
+    /// <summary>This is what holds the PC back the most in games (the limit, not a comfort).</summary>
+    public bool Bottleneck { get; set; }
+    /// <summary>What doing it involves (time, difficulty, compatibility).</summary>
+    public string How { get; set; } = "";
+    public List<PriceRef> Products { get; set; } = new();
+    public bool HasProducts => Products.Count > 0;
+    /// <summary>"free", "big", "medium", "small": the colour code of the list.</summary>
+    public string ImpactKey => Budget == "free" ? "free" : Impact >= 75 ? "big" : Impact >= 50 ? "medium" : "small";
+    public string ImpactText => Loc.T("upgrade.impact." + ImpactKey);
+    public string ImpactColor => ImpactKey switch { "free" => "#16A34A", "big" => "#E8541C", "medium" => "#D98A00", _ => "#2F7BF6" };
     public string Why { get; set; } = "";
     public string Gain { get; set; } = "";
     /// <summary>free | small | medium | large</summary>
@@ -450,24 +511,24 @@ public static class PcHealthService
 
         // Free first: settings that unlock what is already paid for.
         if (m.Xmp == XmpState.LikelyDisabled)
-            list.Add(new UpgradeAdvice { Component = "Memory", Budget = "free", Impact = 70, Title = Loc.T("upgrade.xmp.title"), Why = Loc.T("upgrade.xmp.why", m.ConfiguredSpeedMts ?? 0), Gain = Loc.T("upgrade.xmp.gain") });
+            list.Add(new UpgradeAdvice { Component = "Memory", Budget = "free", Impact = 70, Key = "xmp", Title = Loc.T("upgrade.xmp.title"), Why = Loc.T("upgrade.xmp.why", m.ConfiguredSpeedMts ?? 0), Gain = Loc.T("upgrade.xmp.gain") });
         var g = p.PrimaryGpu;
         if (g?.PcieCurrentWidth is { } cw && g.PcieMaxWidth is { } mw && cw < mw)
-            list.Add(new UpgradeAdvice { Component = "Gpu", Budget = "free", Impact = 60, Title = Loc.T("upgrade.gpuSlot.title"), Why = Loc.T("upgrade.gpuSlot.why", cw, mw), Gain = Loc.T("upgrade.gpuSlot.gain") });
+            list.Add(new UpgradeAdvice { Component = "Gpu", Budget = "free", Impact = 60, Key = "gpuSlot", Title = Loc.T("upgrade.gpuSlot.title"), Why = Loc.T("upgrade.gpuSlot.why", cw, mw), Gain = Loc.T("upgrade.gpuSlot.gain") });
         var sysDisk = p.Storage.FirstOrDefault(d => d.IsSystemDisk);
         var link = links.Count == 1 ? links[0] : null;
         if (link is { Downgraded: true } && sysDisk?.Bus?.Contains("NVMe", StringComparison.OrdinalIgnoreCase) == true)
-            list.Add(new UpgradeAdvice { Component = "Storage", Budget = "free", Impact = 25, Title = Loc.T("upgrade.m2slot.title"), Why = Loc.T("upgrade.m2slot.why", link.CurrentGen ?? 0, link.CurrentWidth ?? 0, link.MaxGen ?? 0, link.MaxWidth ?? 0), Gain = Loc.T("upgrade.m2slot.gain") });
+            list.Add(new UpgradeAdvice { Component = "Storage", Budget = "free", Impact = 25, Key = "m2slot", Title = Loc.T("upgrade.m2slot.title"), Why = Loc.T("upgrade.m2slot.why", link.CurrentGen ?? 0, link.CurrentWidth ?? 0, link.MaxGen ?? 0, link.MaxWidth ?? 0), Gain = Loc.T("upgrade.m2slot.gain") });
         if (bench != null && (bench.Throttling is ThrottleVerdict.Detected or ThrottleVerdict.PossibleThermal || bench.Thermals.CpuTempMaxC is >= 92))
-            list.Add(new UpgradeAdvice { Component = "Cpu", Budget = "small", Impact = 45, Title = Loc.T("upgrade.cooling.title"), Why = Loc.T("upgrade.cooling.why", F(bench.Thermals.CpuTempMaxC ?? 0)), Gain = Loc.T("upgrade.cooling.gain") });
+            list.Add(new UpgradeAdvice { Component = "Cpu", Budget = "small", Impact = 45, Key = "cooling", Title = Loc.T("upgrade.cooling.title"), Why = Loc.T("upgrade.cooling.why", F(bench.Thermals.CpuTempMaxC ?? 0)), Gain = Loc.T("upgrade.cooling.gain") });
 
         // Memory
         if (m.Channels == ChannelMode.Single)
-            list.Add(new UpgradeAdvice { Component = "Memory", Budget = "small", Impact = 65, Title = Loc.T("upgrade.dual.title"), Why = Loc.T("upgrade.dual.why"), Gain = Loc.T("upgrade.dual.gain") });
+            list.Add(new UpgradeAdvice { Component = "Memory", Budget = "small", Impact = 65, Key = "dual", Title = Loc.T("upgrade.dual.title"), Why = Loc.T("upgrade.dual.why"), Gain = Loc.T("upgrade.dual.gain") });
         if (gb < 12)
-            list.Add(new UpgradeAdvice { Component = "Memory", Budget = "small", Impact = 85, Title = Loc.T("upgrade.ram16.title", type), Why = Loc.T("upgrade.ram16.why", F(gb)), Gain = Loc.T("upgrade.ram16.gain") });
+            list.Add(new UpgradeAdvice { Component = "Memory", Budget = "small", Impact = 85, Key = "ram16", Title = Loc.T("upgrade.ram16.title", type), Why = Loc.T("upgrade.ram16.why", F(gb)), Gain = Loc.T("upgrade.ram16.gain") });
         else if (gb < 24 && ramPressure > 0)
-            list.Add(new UpgradeAdvice { Component = "Memory", Budget = "small", Impact = 80, Title = Loc.T("upgrade.ram32.title", type, m.ConfiguredSpeedMts?.ToString(CultureInfo.CurrentCulture) ?? "—"), Why = Loc.T("upgrade.ram32.why", ramPressure), Gain = Loc.T("upgrade.ram32.gain") });
+            list.Add(new UpgradeAdvice { Component = "Memory", Budget = "small", Impact = 80, Key = "ram32", Title = Loc.T("upgrade.ram32.title", type, m.ConfiguredSpeedMts?.ToString(CultureInfo.CurrentCulture) ?? "—"), Why = Loc.T("upgrade.ram32.why", ramPressure), Gain = Loc.T("upgrade.ram32.gain") });
 
         // Balance between graphics card and processor (indices of the reference table).
         var (gpuPerf, _) = lib.MatchGpu(g?.Name, p.Cpu.Name);
@@ -482,7 +543,7 @@ public static class PcHealthService
                                       .OrderBy(x => x.Index).Take(3).Select(x => x.Name).ToList();
                 list.Add(new UpgradeAdvice
                 {
-                    Component = "Gpu", Budget = "large", Impact = 75, Title = Loc.T("upgrade.gpu.title"),
+                    Component = "Gpu", Budget = "large", Impact = 75, Key = "gpu", Title = Loc.T("upgrade.gpu.title"),
                     Why = Loc.T("upgrade.gpu.why", gpuPerf.Name, cpuPerf.Name), Gain = Loc.T("upgrade.gpu.gain", targets.Count > 0 ? string.Join(", ", targets) : "—"),
                 });
             }
@@ -492,24 +553,41 @@ public static class PcHealthService
                 var same = socket.Contains("AM4", StringComparison.OrdinalIgnoreCase) ? "Ryzen 7 5700X3D" : socket.Contains("AM5", StringComparison.OrdinalIgnoreCase) ? "Ryzen 7 7800X3D / 9800X3D" : null;
                 list.Add(new UpgradeAdvice
                 {
-                    Component = "Cpu", Budget = "medium", Impact = 70, Title = Loc.T("upgrade.cpu.title"),
+                    Component = "Cpu", Budget = "medium", Impact = 70, Key = "cpu", Title = Loc.T("upgrade.cpu.title"),
                     Why = Loc.T("upgrade.cpu.why", cpuPerf.Name, gpuPerf.Name), Gain = same != null ? Loc.T("upgrade.cpu.gainSocket", same) : Loc.T("upgrade.cpu.gain"),
                 });
             }
         }
         if (g?.DedicatedVramBytes is { } vram && vram < 10L * 1073741824 && vramPressure > 0 && list.All(a => a.Component != "Gpu" || a.Budget == "free"))
-            list.Add(new UpgradeAdvice { Component = "Gpu", Budget = "large", Impact = 50, Title = Loc.T("upgrade.vram.title"), Why = Loc.T("upgrade.vram.why", vramPressure), Gain = Loc.T("upgrade.vram.gain") });
+            list.Add(new UpgradeAdvice { Component = "Gpu", Budget = "large", Impact = 50, Key = "vram", Title = Loc.T("upgrade.vram.title"), Why = Loc.T("upgrade.vram.why", vramPressure), Gain = Loc.T("upgrade.vram.gain") });
 
         // Storage
         if (sysDisk?.Media == MediaKind.Hdd)
-            list.Add(new UpgradeAdvice { Component = "Storage", Budget = "small", Impact = 90, Title = Loc.T("upgrade.ssd.title"), Why = Loc.T("upgrade.ssd.why"), Gain = Loc.T("upgrade.ssd.gain") });
+            list.Add(new UpgradeAdvice { Component = "Storage", Budget = "small", Impact = 90, Key = "ssd", Title = Loc.T("upgrade.ssd.title"), Why = Loc.T("upgrade.ssd.why"), Gain = Loc.T("upgrade.ssd.gain") });
         var vol = sysDisk?.Volumes.FirstOrDefault(v => v.IsSystem);
         if (vol != null && vol.FreePercent < 15)
-            list.Add(new UpgradeAdvice { Component = "Storage", Budget = "small", Impact = 35, Title = Loc.T("upgrade.space.title"), Why = Loc.T("upgrade.space.why", F(vol.FreePercent)), Gain = Loc.T("upgrade.space.gain") });
+            list.Add(new UpgradeAdvice { Component = "Storage", Budget = "small", Impact = 35, Key = "space", Title = Loc.T("upgrade.space.title"), Why = Loc.T("upgrade.space.why", F(vol.FreePercent)), Gain = Loc.T("upgrade.space.gain") });
         if (sysDisk?.WearPercent is >= 80)
-            list.Add(new UpgradeAdvice { Component = "Storage", Budget = "small", Impact = 55, Title = Loc.T("upgrade.ssdWear.title"), Why = Loc.T("upgrade.ssdWear.why", sysDisk.WearPercent ?? 0), Gain = Loc.T("upgrade.ssdWear.gain") });
+            list.Add(new UpgradeAdvice { Component = "Storage", Budget = "small", Impact = 55, Key = "ssdWear", Title = Loc.T("upgrade.ssdWear.title"), Why = Loc.T("upgrade.ssdWear.why", sysDisk.WearPercent ?? 0), Gain = Loc.T("upgrade.ssdWear.gain") });
 
-        var order = list.OrderBy(a => a.Budget == "free" ? 0 : 1).ThenByDescending(a => a.Impact).ToList();
+        // What to buy, what it involves, and whether it is THE limit of this PC.
+        var ddr = (m.Type ?? "").Contains("DDR5", StringComparison.OrdinalIgnoreCase) ? "ddr5" : "ddr4";
+        var socket = p.Cpu.Socket ?? "";
+        var prices = UpgradePrices.Load().Groups;
+        foreach (var a in list)
+        {
+            var key = a.Key switch { "vram" => "gpu", "space" or "ssdWear" => "ssd", var k => k };
+            a.Kind = key switch
+            {
+                "cooling" => "cooling", "dual" or "ram32" => "ram32-" + ddr, "ram16" => ddr == "ddr4" ? "ram16-ddr4" : "ram32-ddr5", "gpu" => "gpu",
+                "cpu" => socket.Contains("AM4", StringComparison.OrdinalIgnoreCase) ? "cpu-am4" : socket.Contains("AM5", StringComparison.OrdinalIgnoreCase) ? "cpu-am5" : null,
+                "ssd" => "ssd", _ => null,
+            };
+            a.How = Loc.T("upgrade.how." + key, socket.Length > 0 ? socket : "—");
+            a.Bottleneck = key is "gpu" or "cpu" || key == "ram16" || key == "ssd" && sysDisk?.Media == MediaKind.Hdd || key == "dual";
+            if (a.Kind != null && prices.TryGetValue(a.Kind, out var refs)) a.Products = refs;
+        }
+        var order = list.OrderBy(a => a.Budget == "free" ? 0 : 1).ThenByDescending(a => a.Bottleneck).ThenByDescending(a => a.Impact).ToList();
         for (var i = 0; i < order.Count; i++) order[i].Rank = i + 1;
         return order;
     }

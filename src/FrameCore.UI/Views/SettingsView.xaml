@@ -52,7 +52,7 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="1044" HorizontalAlignment="Left" Margin="{StaticResource Pad.Page}">
             <StackPanel Orientation="Horizontal">
-                <Border Width="40" Height="40" CornerRadius="11" Background="#8A8178" VerticalAlignment="Center">
+                <Border Width="40" Height="40" CornerRadius="11" Background="{StaticResource Tint.settings}" VerticalAlignment="Center">
                     <i:Icon Glyph="{StaticResource Icon.Settings}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                 </Border>
                 <TextBlock Text="{i:Loc settings.title}" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>

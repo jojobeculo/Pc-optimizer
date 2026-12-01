@@ -322,6 +322,50 @@
         <Setter Property="Background" Value="{DynamicResource Brush.Card}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Danger}"/>
     </Style>
+    <!-- Selectable tile (Command centre instruments, cores, measures): a card that lifts under the pointer; the selected
+         one gets the brand's gradient edge and a faint tint, so the choice reads at a glance. Set i:Shape.Selected. -->
+    <Style x:Key="Button.Tile" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+        <Setter Property="Padding" Value="14,12"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="i:Shape.Radius" Value="12"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="Bd" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                                CornerRadius="{TemplateBinding i:Shape.Radius}" SnapsToDevicePixels="True"/>
+                        <Border x:Name="Tint" CornerRadius="{TemplateBinding i:Shape.Radius}" Opacity="0" IsHitTestVisible="False">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF7A2C" Offset="0"/><GradientStop Color="#7444EE" Offset="1"/></LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Border x:Name="Edge" CornerRadius="{TemplateBinding i:Shape.Radius}" BorderThickness="1.6" Opacity="0" IsHitTestVisible="False">
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF7A2C" Offset="0"/><GradientStop Color="#E0336C" Offset="0.5"/><GradientStop Color="#7444EE" Offset="1"/></LinearGradientBrush>
+                            </Border.BorderBrush>
+                        </Border>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}"/>
+                        </Trigger>
+                        <Trigger Property="i:Shape.Selected" Value="True">
+                            <Setter TargetName="Tint" Property="Opacity" Value="0.07"/>
+                            <Setter TargetName="Edge" Property="Opacity" Value="1"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="Transparent"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Text-only action: no frame at rest, a soft tinted block under the pointer -->
     <Style x:Key="Button.Ghost" TargetType="Button" BasedOn="{StaticResource Button.Base}">
         <Setter Property="BorderThickness" Value="0"/>
@@ -496,6 +540,82 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+
+    <!-- Pro mode entry of the side bar: a light graphite plate, faint red-orange diagonal grain and a warm glow at its end,
+         edged with a bordeaux-to-orange line. Hover warms the glow, the selected state lights the edge fully. -->
+    <Style x:Key="NavButton.Pro" TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+        <Setter Property="Height" Value="44"/>
+        <Setter Property="Margin" Value="0,3"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid>
+                        <Border x:Name="Plate" CornerRadius="9">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#E9E6E3" Offset="0"/><GradientStop Color="#C9C4BF" Offset="1"/></LinearGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <!-- Texture: fine diagonal grain, red-orange, tiled -->
+                        <Border CornerRadius="9" Opacity="0.55" IsHitTestVisible="False">
+                            <Border.Background>
+                                <DrawingBrush TileMode="Tile" Viewport="0,0,7,7" ViewportUnits="Absolute" Stretch="None">
+                                    <DrawingBrush.Drawing>
+                                        <GeometryDrawing Geometry="M0,7 L7,0">
+                                            <GeometryDrawing.Pen><Pen Thickness="0.8" Brush="#55E24A1A"/></GeometryDrawing.Pen>
+                                        </GeometryDrawing>
+                                    </DrawingBrush.Drawing>
+                                </DrawingBrush>
+                            </Border.Background>
+                        </Border>
+                        <Border x:Name="Glow" CornerRadius="9" Opacity="0.55" IsHitTestVisible="False">
+                            <Border.Background>
+                                <RadialGradientBrush Center="1,1" GradientOrigin="1,1" RadiusX="0.9" RadiusY="1.6">
+                                    <GradientStop Color="#99FF5A1F" Offset="0"/><GradientStop Color="#33E0336C" Offset="0.5"/><GradientStop Color="#00E0336C" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Border.Background>
+                        </Border>
+                        <Border x:Name="Edge" CornerRadius="9" BorderThickness="1.2" Opacity="0.75" IsHitTestVisible="False">
+                            <Border.BorderBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#6B0F1A" Offset="0"/><GradientStop Color="#C2410C" Offset="0.6"/><GradientStop Color="#F97316" Offset="1"/></LinearGradientBrush>
+                            </Border.BorderBrush>
+                        </Border>
+                        <ContentPresenter Margin="9,0,8,0" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Glow" Property="Opacity" Value="0.9"/>
+                            <Setter TargetName="Edge" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Glow" Property="Opacity" Value="1"/>
+                            <Setter TargetName="Edge" Property="Opacity" Value="1"/>
+                            <Setter TargetName="Edge" Property="BorderThickness" Value="1.8"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ============================================================ Page colours (2.4)
+         One gradient per page, light to deep, shared by the side bar tile and the page title tile. Settings stays grey,
+         Pro mode is a deep bordeaux. -->
+    <LinearGradientBrush x:Key="Tint.home" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF9A4A" Offset="0"/><GradientStop Color="#F0531C" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.detective" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#A78BFA" Offset="0"/><GradientStop Color="#7C3AED" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.optimization" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#4ADE80" Offset="0"/><GradientStop Color="#16A34A" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.games" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#60A5FA" Offset="0"/><GradientStop Color="#2563EB" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.cities2" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FCC24A" Offset="0"/><GradientStop Color="#E08E00" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.benchmark" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF7AA8" Offset="0"/><GradientStop Color="#E0336C" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.health" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#34D399" Offset="0"/><GradientStop Color="#059669" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.hardware" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#2DD4BF" Offset="0"/><GradientStop Color="#0E9488" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.drivers" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#818CF8" Offset="0"/><GradientStop Color="#4F46E5" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.overclock" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#F87171" Offset="0"/><GradientStop Color="#DC2626" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.restore" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#38BDF8" Offset="0"/><GradientStop Color="#0284C7" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.pro" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#BE123C" Offset="0"/><GradientStop Color="#6B0F1A" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="Tint.settings" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#A8A29E" Offset="0"/><GradientStop Color="#78716C" Offset="1"/></LinearGradientBrush>
 
     <!-- ============================================================ Segmented choice -->
     <!-- A value to pick (mode, size, duration…). At rest: a soft paper block. Chosen: it grows a little, takes a warm tint, a
@@ -688,6 +808,40 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}"/></Trigger>
                         <Trigger Property="IsChecked" Value="True"><Setter TargetName="Chev" Property="Glyph" Value="{StaticResource Icon.ChevronDown}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Discreet "details" switch next to a headline: muted text and a chevron that turns when open (folded details). -->
+    <Style x:Key="Toggle.More" TargetType="ToggleButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
+        <Setter Property="FontSize" Value="{StaticResource Size.Small}"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="6,3">
+                        <StackPanel Orientation="Horizontal">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                            <i:Icon x:Name="Chev" Glyph="{StaticResource Icon.ChevronDown}" Width="13" Height="13" Foreground="{TemplateBinding Foreground}" Margin="5,1,0,0" VerticalAlignment="Center"
+                                    RenderTransformOrigin="0.5,0.5"><i:Icon.RenderTransform><RotateTransform Angle="0"/></i:Icon.RenderTransform></i:Icon>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.Inset}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Chev" Storyboard.TargetProperty="RenderTransform.Angle" To="180" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Chev" Storyboard.TargetProperty="RenderTransform.Angle" To="0" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

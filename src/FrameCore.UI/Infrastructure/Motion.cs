@@ -14,7 +14,9 @@ namespace FrameCore.UI.Infrastructure;
 /// </summary>
 public static class Motion
 {
-    public static bool Enabled => !Dialogs.Headless && !UserReduced;
+    public static bool Enabled => (ForceOn || !Dialogs.Headless) && !UserReduced;
+    /// <summary>The automated tour measures the real cost of the animations with this on.</summary>
+    public static bool ForceOn { get; set; }
     /// <summary>"Reduce animations" in FrameCore's settings (2.3).</summary>
     public static bool UserReduced { get; set; }
 
@@ -146,6 +148,8 @@ public static class MotionReplay
             {
                 case GaugeRing ring: ring.Replay(delay); order++; break;
                 case SparkChart chart: chart.Replay(delay); order++; break;
+                case LevelMeter meter: meter.Replay(delay); order++; break;
+                case Thermometer thermo: thermo.Replay(delay); order++; break;
                 case ProgressBar bar when !bar.IsIndeterminate && bar.Value > 0:
                     if (bar.Template?.FindName("PART_Indicator", bar) is FrameworkElement ind)
                     {

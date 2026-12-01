@@ -6,6 +6,13 @@ namespace FrameCore.BenchmarkManager.Detective;
 /// <summary>Raw counters of one process at one instant (from the kernel's process list).</summary>
 public sealed record ProcessCounters(int Pid, string Name, int Threads, long CpuTime100ns, long ContextSwitches, long WorkingSetBytes, int SessionId);
 
+/// <summary>
+/// Everything the kernel's process list says about one process (Task Manager's own source): CPU time since it started,
+/// memory (private working set = Task Manager's "Memory" column), I/O byte counters since it started, start time.
+/// </summary>
+public sealed record ProcessDetail(int Pid, int ParentPid, string Name, int Threads, int Handles, int SessionId, long CpuTime100ns,
+    long CreateTimeUtcTicks, long PrivateWorkingSet, long WorkingSet, long PrivateBytes, long ReadBytes, long WriteBytes, long OtherBytes);
+
 /// <summary>CPU use and wake-ups per second of one process over the sampling window.</summary>
 public sealed record ProcessActivity(int Pid, string Name, double CpuPercent, double WakeupsPerSec, double MemoryMb, int SessionId, int Threads);
 
@@ -57,6 +64,50 @@ public static class ProcessSampler
                 return list;
             }
             catch (Exception ex) { Log.Warn("Processes", "Process list unreadable: " + ex.Message); return list; }
+            finally { Marshal.FreeHGlobal(buf); }
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// One snapshot with every detail of SYSTEM_PROCESS_INFORMATION (x64 offsets: 8 private working set, 32 create time,
+    /// 40/48 user/kernel time, 56 image name, 80 pid, 88 parent, 96 handles, 100 session, 144 working set,
+    /// 184 private bytes (pagefile usage), 232/240/248 read/write/other transfer counts).
+    /// </summary>
+    public static List<ProcessDetail> SnapshotDetails()
+    {
+        var list = new List<ProcessDetail>();
+        if (!OperatingSystem.IsWindows() || IntPtr.Size != 8) return list;
+        var size = 1 << 20;
+        for (var attempt = 0; attempt < 6; attempt++)
+        {
+            var buf = Marshal.AllocHGlobal(size);
+            try
+            {
+                var status = NtQuerySystemInformation(SystemProcessInformation, buf, size, out var needed);
+                if (status == unchecked((int)0xC0000004)) { size = Math.Max(size * 2, needed + 65536); continue; }
+                if (status != 0) return list;
+                var offset = 0;
+                while (true)
+                {
+                    var p = buf + offset;
+                    var next = Marshal.ReadInt32(p, 0);
+                    var pid = (int)Marshal.ReadInt64(p, 80);
+                    var nameLen = Marshal.ReadInt16(p, 56);
+                    var namePtr = Marshal.ReadIntPtr(p, 64);
+                    var name = pid == 0 ? "Idle" : namePtr == IntPtr.Zero ? "System" : Marshal.PtrToStringUni(namePtr, nameLen / 2) ?? "";
+                    var create = Marshal.ReadInt64(p, 32);
+                    list.Add(new ProcessDetail(pid, (int)Marshal.ReadInt64(p, 88), name, Marshal.ReadInt32(p, 4), Marshal.ReadInt32(p, 96), Marshal.ReadInt32(p, 100),
+                        Marshal.ReadInt64(p, 40) + Marshal.ReadInt64(p, 48),
+                        create > 0 ? DateTime.FromFileTimeUtc(create).Ticks : 0,
+                        Marshal.ReadInt64(p, 8), Marshal.ReadInt64(p, 144), Marshal.ReadInt64(p, 184),
+                        Marshal.ReadInt64(p, 232), Marshal.ReadInt64(p, 240), Marshal.ReadInt64(p, 248)));
+                    if (next == 0) break;
+                    offset += next;
+                }
+                return list;
+            }
+            catch (Exception ex) { Log.Warn("Processes", "Process details unreadable: " + ex.Message); return list; }
             finally { Marshal.FreeHGlobal(buf); }
         }
         return list;

@@ -151,6 +151,14 @@ FunctionEnd
 
 ; Refuse to overwrite files while the application (or its elevated worker) is running.
 !macro WaitForAppClosed ID
+  ; The optional history recorder (2.4+) runs without a window: ask it to stop first (it exits within 2 seconds).
+  ; Only when it was turned on: older versions do not know this switch and would open their window instead.
+  ReadRegStr $1 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "FrameCore.Recorder"
+  ${If} $1 != ""
+  ${AndIf} ${FileExists} "$INSTDIR\${APP_EXE}"
+    nsExec::Exec '"$INSTDIR\${APP_EXE}" --stop-recorder'
+    Pop $0
+  ${EndIf}
   StrCpy $R9 0
   check_running_${ID}:
   ${If} ${FileExists} "$INSTDIR\${APP_EXE}"
@@ -262,6 +270,8 @@ Section "un.$(SEC_APP_NAME)" UnSecApp
   RMDir /r "$INSTDIR"
   DeleteRegKey HKLM "${UNINST_KEY}"
   DeleteRegKey HKLM "${APP_KEY}"
+  ; "Record since switch-on" starts with Windows for the user who turned it on.
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "FrameCore.Recorder"
 SectionEnd
 
 Section /o "un.$(SEC_UNDATA_NAME)" UnSecData

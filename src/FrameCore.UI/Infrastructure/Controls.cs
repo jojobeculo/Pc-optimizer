@@ -96,3 +96,48 @@ public sealed class GaugeRing : FrameworkElement
         return g;
     }
 }
+
+/// <summary>Text drawn with an outline (Pro mode entry): the glyphs are filled with <see cref="Fill"/> and traced with <see cref="Stroke"/>.</summary>
+public sealed class OutlinedText : FrameworkElement
+{
+    public static readonly DependencyProperty TextProperty = DependencyProperty.Register(nameof(Text), typeof(string), typeof(OutlinedText),
+        new FrameworkPropertyMetadata("", FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty FillProperty = DependencyProperty.Register(nameof(Fill), typeof(Brush), typeof(OutlinedText),
+        new FrameworkPropertyMetadata(Brushes.DarkRed, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty StrokeProperty = DependencyProperty.Register(nameof(Stroke), typeof(Brush), typeof(OutlinedText),
+        new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty StrokeThicknessProperty = DependencyProperty.Register(nameof(StrokeThickness), typeof(double), typeof(OutlinedText),
+        new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty FontSizeProperty = DependencyProperty.Register(nameof(FontSize), typeof(double), typeof(OutlinedText),
+        new FrameworkPropertyMetadata(14.0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty FontWeightProperty = DependencyProperty.Register(nameof(FontWeight), typeof(FontWeight), typeof(OutlinedText),
+        new FrameworkPropertyMetadata(FontWeights.Bold, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
+
+    public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
+    public Brush Fill { get => (Brush)GetValue(FillProperty); set => SetValue(FillProperty, value); }
+    public Brush Stroke { get => (Brush)GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
+    public double StrokeThickness { get => (double)GetValue(StrokeThicknessProperty); set => SetValue(StrokeThicknessProperty, value); }
+    public double FontSize { get => (double)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
+    public FontWeight FontWeight { get => (FontWeight)GetValue(FontWeightProperty); set => SetValue(FontWeightProperty, value); }
+
+    private FormattedText Format()
+    {
+        var font = TryFindResource("Font.Display") as FontFamily ?? new FontFamily("Segoe UI");
+        return new FormattedText(Text ?? "", System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+            new Typeface(font, FontStyles.Normal, FontWeight, FontStretches.Normal), FontSize, Fill, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+    }
+
+    protected override Size MeasureOverride(Size available)
+    {
+        var f = Format();
+        return new Size(f.WidthIncludingTrailingWhitespace + StrokeThickness * 2, f.Height + StrokeThickness * 2);
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        var geo = Format().BuildGeometry(new Point(StrokeThickness, StrokeThickness));
+        // Outline first (centred on the glyph edge), fill on top: the letters keep their full weight.
+        dc.DrawGeometry(null, new Pen(Stroke, StrokeThickness * 2) { LineJoin = PenLineJoin.Round }, geo);
+        dc.DrawGeometry(Fill, null, geo);
+    }
+}

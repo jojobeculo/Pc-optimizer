@@ -24,6 +24,15 @@ public partial class App : Application
             return;
         }
 
+        // Background history recorder (started with Windows when "Record since switch-on" is on): no UI at all.
+        if (e.Args.Length >= 1 && e.Args[0] == "--record")
+        {
+            Log.Process = "recorder";
+            Shutdown(HistoryRecorder.Run());
+            return;
+        }
+        if (e.Args.Length >= 1 && e.Args[0] == "--stop-recorder") { Shutdown(HistoryRecorder.StopAndWait()); return; }
+
         base.OnStartup(e);
         var startClock = System.Diagnostics.Stopwatch.StartNew();
         var tourDir = e.Args.Length >= 2 && e.Args[0] == "--ui-tour" ? e.Args[1] : null;

@@ -18,13 +18,11 @@ public sealed class NavItem
     public string TitleKey => (IsHeader ? "nav.group." : "nav.") + Key;
     public System.Windows.Media.Geometry? Glyph => Application.Current?.TryFindResource("Icon." + Icon) as System.Windows.Media.Geometry;
 
-    /// <summary>Colour of the small rounded tile behind the icon (one vivid colour per page, the same in both themes).</summary>
-    public string Tint => Key switch
-    {
-        "home" => "#FF6B2C", "detective" => "#8B5CF6", "optimization" => "#22B35E", "games" => "#2F7BF6", "cities2" => "#F5A300",
-        "benchmark" => "#FF3D7F", "health" => "#10B981", "hardware" => "#12A89A", "drivers" => "#5B5FEF", "overclock" => "#EF4444", "restore" => "#0EA5E9",
-        _ => "#8A8178",
-    };
+    /// <summary>Gradient of the small rounded tile behind the icon: the same as the page's title tile (Themes/Styles.xaml, Tint.*).</summary>
+    public System.Windows.Media.Brush? TintBrush => Application.Current?.TryFindResource("Tint." + Key) as System.Windows.Media.Brush;
+    /// <summary>Pro mode gets its own, more powerful-looking entry.</summary>
+    public bool IsPro => Key == "pro";
+    public bool IsRegular => !IsHeader && !IsPro;
 }
 
 /// <summary>Main window: navigation, global diagnostic, busy state and cross-page actions.</summary>
@@ -53,6 +51,10 @@ public sealed partial class ShellViewModel : ObservableObject
     public Cities2ViewModel Cities2 { get; }
     public HealthViewModel HealthPage { get; }
     public IncidentRecorder Incidents { get; }
+    public ActivityService Activity { get; }
+    public GameCenterService GameCenter { get; }
+    /// <summary>Game being played right now (top bar, dashboard).</summary>
+    public NowPlayingState NowPlaying => GameCenter.Now;
 
     public ObservableCollection<NavItem> Navigation { get; } = new()
     {
@@ -82,8 +84,10 @@ public sealed partial class ShellViewModel : ObservableObject
         Diagnostics = new DiagnosticService(services);
         Privileged = new PrivilegedClient(services.Broker, services);
         Monitoring = new MonitoringService(Privileged, services.Settings);
+        Activity = new ActivityService(Monitoring);
         TweakService = new TweakService(services, Privileged, Diagnostics);
         Detective = new DetectiveService(this);
+        GameCenter = new GameCenterService(this);
         GameProfile = new GameProfileService(this);
         Overlay = new OverlayService(this);
         DetectivePage = new DetectiveViewModel(this);
@@ -124,9 +128,13 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public async Task StartupAsync()
     {
+        // Live measures from the first second (processor, memory, disks, network); the graphics card joins once the
+        // diagnostic has identified it.
+        Monitoring.Start();
+        Activity.Start();
+        if (Services.Settings.RecordSinceBoot) HistoryRecorder.EnsureRunning();
         await RunDiagnostic();
         Monitoring.Gpus = Diagnostic?.Profile.Gpus ?? new();
-        Monitoring.Start();
         Overlay.Apply();
     }
 

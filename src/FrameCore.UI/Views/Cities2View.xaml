@@ -66,7 +66,7 @@
         <StackPanel Margin="{StaticResource Pad.Page}">
             <!-- Page header: colour tile + title, as everywhere -->
             <StackPanel Orientation="Horizontal">
-                <Border Width="40" Height="40" CornerRadius="11" Background="#F5A300" VerticalAlignment="Center">
+                <Border Width="40" Height="40" CornerRadius="11" Background="{StaticResource Tint.cities2}" VerticalAlignment="Center">
                     <i:Icon Glyph="{StaticResource Icon.Board}" Width="22" Height="22" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                 </Border>
                 <TextBlock Text="Cities: Skylines II" Style="{StaticResource Text.PageTitle}" Margin="14,0,0,0" VerticalAlignment="Center"/>

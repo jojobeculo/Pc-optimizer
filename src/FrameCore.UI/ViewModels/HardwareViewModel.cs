@@ -34,7 +34,8 @@ public sealed partial class HardwareViewModel : ObservableObject, IDiagnosticCon
     private readonly ProcessMemoryTracker _tracker = new();
     private DateTime _lastProcessSample = DateTime.MinValue;
 
-    [ObservableProperty] private string _section = "cpu";
+    /// <summary>Tab of the Command centre: "overview", "processes", "cpu", "gpu", "ram", "storage", "display", "network", "board", "windows", "quality".</summary>
+    [ObservableProperty] private string _section = "overview";
     [ObservableProperty] private double[] _cpuHistory = Array.Empty<double>();
     [ObservableProperty] private double[] _gpuHistory = Array.Empty<double>();
     [ObservableProperty] private double[] _ramHistory = Array.Empty<double>();
@@ -69,10 +70,17 @@ public sealed partial class HardwareViewModel : ObservableObject, IDiagnosticCon
     {
         _shell = shell;
         shell.Monitoring.Updated += (_, s) => ShellViewModel.Ui(() => OnSample(s));
+        shell.Activity.Updated += (_, _) => OnActivity();
+        BuildInstruments();
     }
 
-    public void OnActivated() => RefreshFindings();
-    partial void OnSectionChanged(string value) => RefreshFindings();
+    public void OnActivated()
+    {
+        RefreshFindings();
+        if (_shell.Monitoring.Last is { } s) { UpdateInstruments(s); RefreshCharts(s); }
+        if (Section == "processes") RefreshProcesses();
+    }
+    partial void OnSectionChanged(string value) { RefreshFindings(); OnSectionSwitched(value); }
 
     private void RefreshFindings()
     {
@@ -80,7 +88,7 @@ public sealed partial class HardwareViewModel : ObservableObject, IDiagnosticCon
         var cats = Section switch
         {
             "cpu" => new[] { "Cpu" }, "gpu" => new[] { "Gpu" }, "ram" => new[] { "Ram" }, "board" => new[] { "Bios" }, "storage" => new[] { "Storage" },
-            "display" => new[] { "Display" }, "network" => new[] { "Network" }, _ => new[] { "Windows", "Security" },
+            "display" => new[] { "Display" }, "network" => new[] { "Network" }, "overview" or "processes" or "quality" => Array.Empty<string>(), _ => new[] { "Windows", "Security" },
         };
         foreach (var f in _shell.Diagnostic?.Findings.Where(f => cats.Contains(f.Category)) ?? Enumerable.Empty<Finding>()) SectionFindings.Add(f);
     }
@@ -257,6 +265,8 @@ public sealed partial class HardwareViewModel : ObservableObject, IDiagnosticCon
 
     private void OnSample(MonitorSnapshot s)
     {
+        // The Command centre's instruments and charts only work while it is on screen.
+        if (_shell.CurrentKey == "hardware") { UpdateInstruments(s); RefreshCharts(s); }
         CpuHistory = _shell.Monitoring.CpuHistory.Snapshot();
         GpuHistory = _shell.Monitoring.GpuHistory.Snapshot();
         RamHistory = _shell.Monitoring.RamHistory.Snapshot();

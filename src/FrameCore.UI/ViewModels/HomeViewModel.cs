@@ -84,7 +84,12 @@ public sealed partial class HomeViewModel : ObservableObject, IDiagnosticConsume
         shell.Monitoring.Updated += (_, s) => ShellViewModel.Ui(() => OnSample(s));
         shell.Services.Journal.Changed += (_, _) => ShellViewModel.Ui(UpdateLastOptimization);
         UpdateLastOptimization();
+        BuildShortcuts();
+        Loc.Instance.LanguageChanged += (_, _) => ShellViewModel.Ui(BuildShortcuts);
+        shell.HealthPage.Upgrades.CollectionChanged += (_, _) => GainsCount = shell.HealthPage.Upgrades.Count;
     }
+
+    private bool _gainsPrepared;
 
     private void UpdateLastOptimization()
     {
@@ -141,6 +146,12 @@ public sealed partial class HomeViewModel : ObservableObject, IDiagnosticConsume
         Findings.Clear();
         foreach (var f in r.Findings.Take(12)) Findings.Add(f);
         UpdateLastOptimization();
+        // The "Potential gain" button shows how many improvements there are: prepared once, quietly, after the first diagnostic.
+        if (!_gainsPrepared)
+        {
+            _gainsPrepared = true;
+            _ = Task.Delay(2500).ContinueWith(_ => ShellViewModel.Ui(async () => { if (_shell.HealthPage.Upgrades.Count == 0) await _shell.HealthPage.RefreshAsync(); }), TaskScheduler.Default);
+        }
     }
 
     public void OnEvaluationsRefreshed(DiagnosticResult r) { UpdateLastOptimization(); UpdateOptimizationLevel(r); }
@@ -158,5 +169,6 @@ public sealed partial class HomeViewModel : ObservableObject, IDiagnosticConsume
         GpuHistory = _shell.Monitoring.GpuHistory.Snapshot();
         RamUsage = $"{s.Memory.UsedPercent:0} %";
         RamHistory = _shell.Monitoring.RamHistory.Snapshot();
+        OnDashboardSample(s);
     }
 }

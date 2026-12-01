@@ -66,7 +66,7 @@
                                     <TextBlock Text="{Binding TitleKey, Converter={StaticResource LocKey}}" Style="{StaticResource Text.Overline}" Margin="12,16,0,6"
                                                Visibility="{Binding IsHeader, Converter={StaticResource BoolToVis}}"/>
                                     <RadioButton Style="{StaticResource NavButton}" GroupName="nav"
-                                                 Visibility="{Binding IsHeader, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
+                                                 Visibility="{Binding IsRegular, Converter={StaticResource BoolToVis}}"
                                                  AutomationProperties.Name="{Binding TitleKey, Converter={StaticResource LocKey}}"
                                                  Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                  CommandParameter="{Binding Key}">
@@ -78,11 +78,32 @@
                                             </MultiBinding>
                                         </RadioButton.IsChecked>
                                         <StackPanel Orientation="Horizontal">
-                                            <!-- Colour tile, as in a system settings side bar: the vivid colour stays a detail -->
-                                            <Border Width="26" Height="26" CornerRadius="7" Background="{Binding Tint}">
+                                            <!-- Colour tile: the page's own gradient, the same as on its title -->
+                                            <Border Width="26" Height="26" CornerRadius="7" Background="{Binding TintBrush}">
                                                 <i:Icon Glyph="{Binding Glyph}" Width="15" Height="15" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                                             </Border>
                                             <TextBlock Margin="11,0,0,0" VerticalAlignment="Center" Text="{Binding TitleKey, Converter={StaticResource LocKey}}"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <!-- Pro mode: a graphite plate with a red-orange texture and a bordeaux, black-outlined title -->
+                                    <RadioButton Style="{StaticResource NavButton.Pro}" GroupName="nav"
+                                                 Visibility="{Binding IsPro, Converter={StaticResource BoolToVis}}"
+                                                 AutomationProperties.Name="{Binding TitleKey, Converter={StaticResource LocKey}}"
+                                                 Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                 CommandParameter="{Binding Key}">
+                                        <RadioButton.IsChecked>
+                                            <MultiBinding Mode="OneWay">
+                                                <MultiBinding.Converter><i:MultiEqualsConverter/></MultiBinding.Converter>
+                                                <Binding Path="Key"/>
+                                                <Binding Path="DataContext.CurrentKey" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                            </MultiBinding>
+                                        </RadioButton.IsChecked>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="26" Height="26" CornerRadius="7" Background="{StaticResource Tint.pro}" BorderBrush="#1A0306" BorderThickness="1">
+                                                <i:Icon Glyph="{Binding Glyph}" Width="15" Height="15" StrokeWidth="2.3" Foreground="#FFFFFF"/>
+                                            </Border>
+                                            <i:OutlinedText Margin="11,0,0,0" VerticalAlignment="Center" Text="{Binding TitleKey, Converter={StaticResource LocKey}}"
+                                                            FontSize="15" FontWeight="Black" Fill="#A1122D" Stroke="#0B0B0B" StrokeThickness="0.75"/>
                                         </StackPanel>
                                     </RadioButton>
                                 </Grid>
@@ -195,10 +216,20 @@
                             </StackPanel>
                         </Grid>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
-                        <i:Icon Glyph="{StaticResource Icon.Clock}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextFaint}" Margin="0,0,8,0"/>
-                        <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding StatusText}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
+                    <!-- Game being played right now (detected from the running processes): the bar's only text, and only when it matters. -->
+                    <Border VerticalAlignment="Center" HorizontalAlignment="Left" Padding="10,6,12,6" CornerRadius="8" Background="{DynamicResource Brush.Card}"
+                            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Cursor="Hand"
+                            Visibility="{Binding NowPlaying.IsPlaying, Converter={StaticResource BoolToVis}}"
+                            AutomationProperties.Name="{Binding NowPlaying.Title}">
+                        <Border.InputBindings>
+                            <MouseBinding MouseAction="LeftClick" Command="{Binding NavigateCommand}" CommandParameter="hardware"/>
+                        </Border.InputBindings>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="#22B35E" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding NowPlaying.Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260"/>
+                            <TextBlock Text="{Binding NowPlaying.Duration}" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </Border>
                 </DockPanel>
             </Grid>
         </Grid>
