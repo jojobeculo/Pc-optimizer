@@ -24,10 +24,10 @@ public sealed class SplashOverlay : Grid
     public double Exit { get => (double)GetValue(ExitProperty); set => SetValue(ExitProperty, value); }
 
     private readonly Border _paper = new();
-    private readonly BrandMark _mark = new() { Width = 220, Height = 220 };
-    private readonly TextBlock _name = new() { Text = "FrameCore", FontSize = 52, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly BrandMark _mark = new() { Width = 270, Height = 270 };
+    private readonly TextBlock _name = new() { Text = "FrameCore", FontSize = 46, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly TextBlock _tag = new() { FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
-    private readonly StackPanel _words = new() { Margin = new Thickness(0, 22, 0, 0) };
+    private readonly StackPanel _words = new() { Margin = new Thickness(0, 10, 0, 0) };
     private readonly (Ellipse Shape, TranslateTransform Move, double X, double Y)[] _clouds;
 
     // Direction each frame comes from / leaves to (degrees), and how it turns.
@@ -37,6 +37,7 @@ public sealed class SplashOverlay : Grid
     public SplashOverlay()
     {
         IsHitTestVisible = true;
+        ClipToBounds = true;
         _paper.SetResourceReference(Border.BackgroundProperty, "Brush.Bg0");
         Children.Add(_paper);
 
@@ -51,7 +52,13 @@ public sealed class SplashOverlay : Grid
             var col = (Color)ColorConverter.ConvertFromString(c.Color);
             var fill = new RadialGradientBrush
             {
-                GradientStops = { new GradientStop(col, 0), new GradientStop(Color.FromArgb(150, col.R, col.G, col.B), 0.35), new GradientStop(Color.FromArgb(0, col.R, col.G, col.B), 1) },
+                // Gaussian-like fall-off: no visible disc edge.
+                GradientStops =
+                {
+                    new GradientStop(col, 0), new GradientStop(Color.FromArgb(190, col.R, col.G, col.B), 0.25),
+                    new GradientStop(Color.FromArgb(100, col.R, col.G, col.B), 0.5), new GradientStop(Color.FromArgb(32, col.R, col.G, col.B), 0.75),
+                    new GradientStop(Color.FromArgb(0, col.R, col.G, col.B), 1),
+                },
             };
             fill.Freeze();
             var e = new Ellipse
