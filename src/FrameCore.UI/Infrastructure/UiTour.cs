@@ -465,6 +465,11 @@ public static class UiTour
             report["workingSetMB"] = Math.Round(proc.WorkingSet64 / 1048576.0, 1);
             report["privateMB"] = Math.Round(proc.PrivateMemorySize64 / 1048576.0, 1);
             report["managedHeapMB"] = Math.Round(GC.GetTotalMemory(false) / 1048576.0, 1);
+            // Native memory that only waits for a collection (bitmaps, render targets) versus memory really held.
+            GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+            await Task.Delay(1500);
+            proc.Refresh();
+            report["privateMBAfterGC"] = Math.Round(proc.PrivateMemorySize64 / 1048576.0, 1);
         }
         catch (Exception ex)
         {
@@ -561,6 +566,7 @@ public static class UiTour
             go();
             await Settle();
             entry["renderMs"] = sw.ElapsedMilliseconds;
+            using (var me = Process.GetCurrentProcess()) entry["privateMB"] = Math.Round(me.PrivateMemorySize64 / 1048576.0);
             await Task.Delay(700); // let entrance animations finish
             await Settle();
             var scroller = FindPageScroller(window);

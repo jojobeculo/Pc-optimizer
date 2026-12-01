@@ -65,6 +65,8 @@ public partial class MainWindow : Window
     public void HideSplash(FrameCore.UI.Infrastructure.SplashOverlay splash) => SplashHost.Children.Remove(splash);
 
     private readonly DispatcherTimer _frostTimer;
+    private WriteableBitmap? _frost;
+    private byte[]? _frostPixels;
 
     /// <summary>Asks for a new frosted snapshot (coalesced: at most one every 40 ms while scrolling).</summary>
     public void RefreshFrost(int delayMs = 0)
@@ -111,9 +113,15 @@ public partial class MainWindow : Window
             blurred.Arrange(new Rect(0, 0, cw, ch));
             var result = new RenderTargetBitmap(cw, ch, 96, 96, PixelFormats.Pbgra32);
             result.Render(blurred);
-            var cropped = new CroppedBitmap(result, new Int32Rect(pad, pad, pw, ph));
-            cropped.Freeze();
-            FrostBrush.ImageSource = cropped;
+            // Copy into one reusable bitmap: the two render targets above are released at once instead of piling up.
+            if (_frost == null || _frost.PixelWidth != pw || _frost.PixelHeight != ph)
+            {
+                _frost = new WriteableBitmap(pw, ph, 96, 96, PixelFormats.Pbgra32, null);
+                _frostPixels = new byte[pw * ph * 4];
+                FrostBrush.ImageSource = _frost;
+            }
+            result.CopyPixels(new Int32Rect(pad, pad, pw, ph), _frostPixels!, pw * 4, 0);
+            _frost.WritePixels(new Int32Rect(0, 0, pw, ph), _frostPixels!, pw * 4, 0);
         }
         catch (Exception ex) { FrameCore.Core.Log.Warn("Frost", ex.Message); }
     }
