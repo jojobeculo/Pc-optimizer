@@ -2053,6 +2053,7 @@
  "problems.none": "Aucun problème enregistré ces {0} derniers jours.",
  "problems.none.detail": "Windows n'a enregistré ni plantage, ni gel, ni écran bleu, ni erreur matérielle. Tant qu'il est ouvert, FrameCore continue de noter les ralentissements (mémoire pleine, surchauffe).",
  "problems.note": "Sources : journaux de Windows (plantages, écrans bleus, erreurs matérielles et disque) et les ralentissements relevés par FrameCore quand il est ouvert. Les causes sont des probabilités : c'est la piste la plus fréquente pour ce type de problème.",
+ "problems.period": "Période",
  "problems.summary": "{0} problème(s) ces {1} derniers jours, dont {2} sérieux.",
  "proc.reason.background": "Programme tiers en arrière-plan (éditeur : {0}).",
  "proc.reason.game": "Jeu en cours : jamais touché.",

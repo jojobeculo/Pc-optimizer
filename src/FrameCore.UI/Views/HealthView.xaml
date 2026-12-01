@@ -168,6 +168,7 @@
             <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=problems}">
                 <DockPanel Margin="0,0,0,10">
                     <WrapPanel DockPanel.Dock="Right">
+                        <TextBlock Text="{i:Loc problems.period}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" Margin="0,0,10,6"/>
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc problems.days.7}" IsChecked="{Binding ProblemDays, Converter={StaticResource Eq}, ConverterParameter=7}"/>
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc problems.days.30}" IsChecked="{Binding ProblemDays, Converter={StaticResource Eq}, ConverterParameter=30}"/>
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc problems.days.90}" IsChecked="{Binding ProblemDays, Converter={StaticResource Eq}, ConverterParameter=90}"/>

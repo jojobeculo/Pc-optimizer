@@ -114,13 +114,16 @@ public sealed class SparkChart : FrameworkElement
         geo.Freeze();
         var stroke = HeatScale ? TempScale.Vertical(min, max, h) : Stroke;
         var fill = HeatScale ? TempScale.Vertical(min, max, h, 0x30) : Fill;
-        if (fill != null && !values.Any(double.IsNaN))
+        // Area under the most recent unbroken run of values (a missing sample early on no longer removes the whole fill).
+        var first = values.Count - 1;
+        while (first > 0 && !double.IsNaN(values[first - 1])) first--;
+        if (fill != null && !double.IsNaN(values[^1]) && values.Count - first >= 2)
         {
             var area = new StreamGeometry();
             using (var ctx = area.Open())
             {
-                ctx.BeginFigure(new Point(offset, h), true, true);
-                for (var i = 0; i < values.Count; i++) ctx.LineTo(new Point(offset + i * step, Y(values[i])), true, true);
+                ctx.BeginFigure(new Point(offset + first * step, h), true, true);
+                for (var i = first; i < values.Count; i++) ctx.LineTo(new Point(offset + i * step, Y(values[i])), true, true);
                 ctx.LineTo(new Point(offset + (values.Count - 1) * step, h), true, true);
             }
             area.Freeze();

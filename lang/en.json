@@ -2053,6 +2053,7 @@
  "problems.none": "No problem recorded in the last {0} days.",
  "problems.none.detail": "Windows recorded no crash, freeze, blue screen or hardware error. While it is open, FrameCore keeps noting slowdowns (full memory, overheating).",
  "problems.note": "Sources: Windows logs (crashes, blue screens, hardware and disk errors) and the slowdowns FrameCore records while it is open. Causes are probabilities: the most frequent explanation for this kind of problem.",
+ "problems.period": "Period",
  "problems.summary": "{0} problem(s) in the last {1} days, {2} of them serious.",
  "proc.reason.background": "Third-party program in the background (publisher: {0}).",
  "proc.reason.game": "Game running: never touched.",
