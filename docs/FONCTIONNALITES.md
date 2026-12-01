@@ -75,6 +75,24 @@ AMD EPYC, 16 Go, pilote d'affichage de base Microsoft (pas de GPU), droits admin
 | Rapport PDF illustré (Edge sans interface) | Testée | PDF produit sur la VM pendant la visite |
 | Boutons principaux et choix en dégradé lumineux, option « Réduire les animations » | Testée (affichage) | — |
 
+## Nouveautés 2.4
+
+| Fonctionnalité | État | Comment c'est vérifié |
+|---|---|---|
+| Ouverture animée au lancement normal (pas seulement en démonstration) : elle démarre sur la première image réellement affichée ; le diagnostic et les mesures attendent la fin du tressage du logo | Testée | lancement réel sur la VM : le journal indique l'heure d'affichage, la durée et le nombre d'images dessinées ; lancement filmé |
+| Accueil en tableau de bord : jeux récents avec temps de jeu et bouton Jouer, état du PC, mesures en direct, accès rapide à tous les services | Partielle | affichage testé ; aucun jeu installé sur la VM (état vide) |
+| Bibliothèque de jeux : Steam (temps de jeu inclus), Epic, Xbox / Microsoft Store, GOG, Ubisoft Connect, EA, Rockstar ; jeu en cours détecté avec ce qu'il consomme | Partielle | lecteurs écrits d'après les formats documentés ; aucun lanceur sur la VM |
+| Gain potentiel : améliorations classées (gratuites d'abord), goulot d'étranglement, conséquences, références et prix relevés le 1er décembre 2026 avec lien de recherche à jour | Testée (affichage) | prix datés dans `catalog/knowledge/upgrade-prices.json` ; ils vieillissent, le lien de recherche donne le prix du jour |
+| Centre de commande (ex-Matériel) : aperçu, processus (programmes ouverts / arrière-plan, processeur, mémoire, carte graphique, disque, temps processeur), historique 1 min / 10 min / 1 h / depuis l'allumage, cœurs logiques cliquables | Testée (VM) | 150 processus lus sur la VM ; carte graphique par processus non testable (pilote de base) |
+| Instruments : vu-mètre de fréquence, thermomètre, jauge de puissance, mêmes vues pour carte graphique et mémoire | Partielle | affichage testé ; ni capteur de température ni carte graphique sur la VM |
+| Historique depuis l'allumage même FrameCore fermé (option, petit enregistreur lancé avec Windows) | Partielle | lecture et écriture du fichier couvertes par des tests ; démarrage avec Windows non testé sur la VM |
+| Courbes fluides (glissement continu) et valeur au survol au-dessus du point sur tous les graphiques | Testée (affichage) | coût mesuré au repos, accueil et centre de commande animés |
+| Overclocking en deux parcours : processeur (4 pages : votre processeur, BIOS, Windows, stabilité, selon l'objectif choisi) et carte graphique (lue à l'ouverture, réglage automatique en premier) | Partielle | pages capturées avec un profil de démonstration Ryzen 5 7600 ; aucune carte graphique sur la VM |
+| Pilotes : un bouton « Vérifier », les mises à jour installables par FrameCore déjà cochées avec un bouton d'installation, et pour chaque composant à installer soi-même : où le trouver et comment l'installer | Partielle | recherche Windows Update réelle sur la VM ; installation non lancée en CI |
+| Benchmark : note sur 100, rang Bronze → Diamant, FPS attendus dans des jeux connus, détails techniques repliés | Testée (VM) | processeur serveur de la VM non répertorié : « Non classé » |
+| Lecture progressive partout : titre d'abord, détails derrière une flèche (Cities: Skylines II, Jeux, constats, Paramètres, Optimisation, Overclocking, Pilotes) | Testée (affichage) | — |
+| Nouveau logo plus aérien, icône transparente dans la barre des tâches, barre latérale aux couleurs de chaque page, bouton Mode Pro | Testée (affichage) | — |
+
 ## Réglages expérimentaux
 
 Proposés dans « Performance maximale » (jamais cochés d'office, avec confirmation spécifique) et cochés dans « Extrême » (après l'avertissement du niveau) :

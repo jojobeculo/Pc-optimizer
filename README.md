@@ -9,7 +9,7 @@ explique ce qui limite ses performances et propose des optimisations adaptées *
 son mécanisme, son impact attendu, son niveau de preuve, ses risques et sa méthode de restauration. Chaque
 modification est enregistrée avec la valeur exacte d'origine et peut être annulée individuellement ou en bloc.
 
-> **État du projet — version 2.3.** Le moteur (catalogue, transactions, vérification, statistiques, estimation) est couvert
+> **État du projet — version 2.4.** Le moteur (catalogue, transactions, vérification, statistiques, estimation) est couvert
 > par des tests automatisés, et l'application est testée sur un vrai Windows (machine virtuelle jetable de CI) : chaque
 > optimisation y est appliquée puis restaurée à l'identique, chaque écran est visité et capturé, et les parcours
 > utilisateur (benchmark, optimisation mesurée, mode Pro, démarrage, restauration) y sont exécutés, en administrateur et en
@@ -21,15 +21,15 @@ modification est enregistrée avec la valeur exacte d'origine et peut être annu
 
 | Domaine | Ce que fait FrameCore |
 |---|---|
-| Tableau de bord | Diagnostic hiérarchisé, jauge factuelle des réglages actifs, actions rapides, alerte d'opération interrompue |
+| Accueil (2.4) | Tableau de bord : vos jeux récents (Steam, Epic, Xbox, GOG, Ubisoft, EA, Rockstar) avec temps de jeu, état du PC, mesures en direct, gain potentiel classé avec prix datés, accès rapide à tous les services |
 | Optimisation | 4 niveaux (Équilibré, Performances, Performance maximale, Extrême pour un PC dédié au jeu, avec avertissement), plan propre au PC avant application, mesure avant/après, progression réelle par étapes, vérification et réparation automatiques |
 | Jeux & FPS | 91 jeux : FPS estimés avant/après avec plage, limitation, confiance et origine du chiffre ; 3 jeux mis en avant ; explorateur ; calibration par vos mesures réelles |
 | Santé du PC (2.3) | Classe et forme du PC par composant, journal des problèmes (plantages, écrans bleus, gels, mémoire épuisée) avec cause et solution, santé et usure des SSD avec port PCIe, contrôle de sécurité léger, conseils d'amélioration classés, rapport PDF illustré |
 | Overlay (2.3) | Panneau toujours visible (Ctrl + Alt + O) : FPS, 1 % low, charges, températures colorées, fréquences, VRAM, RAM, ventilateurs… au choix, position/taille/opacité réglables |
 | Benchmark | Benchmark rapide (≈ 5 min ou 1 min 30), comparaison statistique partageable (HTML), laboratoire (CPU, RAM, GPU/VRAM, stockage, réactivité, calcul type IA, latence réseau, stress combiné), capture en jeu (ETW, PresentMon, CSV) |
-| Matériel | Détection complète avec **fiabilité de chaque donnée**, mesures en direct, procédure guidée XMP/EXPO |
-| Pilotes & BIOS | Inventaire, signataires, Windows Update, sources officielles, historique des versions ; BIOS : informations et liens officiels, jamais de flash |
-| Overclocking | GPU NVIDIA (NVML) et AMD (ADLX) : manuel, automatique progressif, test de stabilité, réglages d'usine ; CPU : test et conseils |
+| Centre de commande (2.4) | Gestionnaire des tâches clair : processus et ce qu'ils consomment, historique depuis l'allumage, cœurs logiques, vu-mètre de fréquence, thermomètres, puissance ; détection complète avec **fiabilité de chaque donnée** |
+| Pilotes & BIOS | Un bouton « Vérifier » : mises à jour Windows Update installables en un clic, et pour chaque pilote de constructeur (carte graphique, chipset AMD, son, réseau) où le trouver et comment l'installer ; inventaire, signataires, historique ; BIOS : informations et liens officiels, jamais de flash |
+| Overclocking | Deux parcours : carte graphique NVIDIA (NVML) et AMD (ADLX) avec réglage automatique progressif en un clic, manuel, test de stabilité, réglages d'usine ; processeur : guide en 4 étapes selon l'objectif (léger, modéré, élevé) illustré par le BIOS de votre carte mère |
 | Restauration | Valeur exacte d'origine pour chaque modification, restauration élément/catégorie/profil/tout, rapports, reprise, vérification après redémarrage |
 | Mode Pro | Chaque réglage avec sa fiche complète, carte graphique par application, démarrage et services, profils exportables, surveillance, réglages écartés |
 | Catalogue | 73 optimisations documentées ([docs/CATALOGUE.md](docs/CATALOGUE.md)) + 19 « astuces » écartées avec la raison |

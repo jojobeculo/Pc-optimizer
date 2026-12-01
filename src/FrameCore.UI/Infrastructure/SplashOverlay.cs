@@ -66,6 +66,8 @@ public sealed class SplashOverlay : Grid
                 Width = c.Size, Height = c.Size, Fill = fill,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 RenderTransform = t, IsHitTestVisible = false,
+                // Drawn once into a bitmap, then only moved and faded: a soft gradient costs nothing per frame.
+                CacheMode = new BitmapCache(),
             };
             _clouds[i] = (e, t, c.X, c.Y);
             Children.Add(e);
@@ -82,6 +84,9 @@ public sealed class SplashOverlay : Grid
         center.Children.Add(_mark);
         center.Children.Add(_words);
         Children.Add(center);
+        // The blurred glows likewise: blurred once, then turned, scaled and faded as bitmaps.
+        // (The mark is drawn in 100-unit space and enlarged 2.7 times by its Viewbox: cached at 3x so it stays smooth.)
+        foreach (var glow in _mark.GlowElements) if (glow != null) glow.CacheMode = new BitmapCache(3);
         Update();
     }
 

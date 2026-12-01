@@ -42,7 +42,14 @@ public sealed partial class DriversViewModel : ObservableObject, IDiagnosticCons
     public int ManualToDo => ManualDrivers.Count(m => m.NeedsAction);
     public int SelectedCount => Updates.Count(u => u.IsSelected);
     public bool CanInstall => SelectedCount > 0;
-    public string Summary => !Searched ? Loc.T("drivers.summary.notYet", ManualToDo)
+
+    public void SetManual(IEnumerable<ManualDriver> list)
+    {
+        ManualDrivers.Clear();
+        foreach (var m in list) ManualDrivers.Add(m);
+        OnPropertyChanged(nameof(ManualToDo)); OnPropertyChanged(nameof(Summary)); OnPropertyChanged(nameof(AllGood));
+    }
+    public string Summary => !Searched ? (ManualToDo == 0 ? Loc.T("drivers.summary.notYetNone") : Loc.T("drivers.summary.notYet", ManualToDo))
         : Updates.Count == 0 && ManualToDo == 0 ? Loc.T("drivers.summary.allGood")
         : Loc.T("drivers.summary.found", Updates.Count, ManualToDo);
     public bool AllGood => Searched && Updates.Count == 0 && ManualToDo == 0;
@@ -62,9 +69,7 @@ public sealed partial class DriversViewModel : ObservableObject, IDiagnosticCons
         Filter();
         Findings.Clear();
         foreach (var f in r.Findings.Where(f => f.Category == "Drivers")) Findings.Add(f);
-        ManualDrivers.Clear();
-        foreach (var m in DriverGuide.Build(_all, r.Profile)) ManualDrivers.Add(m);
-        OnPropertyChanged(nameof(ManualToDo)); OnPropertyChanged(nameof(Summary)); OnPropertyChanged(nameof(AllGood));
+        SetManual(DriverGuide.Build(_all, r.Profile));
         OfficialSources.Clear();
         foreach (var s in _all.Where(d => d.OfficialUrl != null && d.Category is "Gpu" or "Chipset" or "Audio" or "Ethernet" or "WiFi")
                      .Select(d => new LinkInfo($"{Loc.T("drivers.cat." + d.Category)} — {d.OfficialSource}", d.OfficialUrl!)).DistinctBy(l => l.Label))

@@ -53,6 +53,8 @@ public static class DriverGuide
             if (inbox && d.Category is "Bluetooth") continue;
             // A Microsoft device (virtual machine adapters, Surface parts): there is no other driver than Windows'.
             if (vendor == "microsoft" && !basic) continue;
+            // The HDMI sound of a graphics card comes with the graphics driver, which has its own card.
+            if (d.Category == "Audio" && vendor is "nvidia" or "amd") continue;
             var (where, url, kind) = Source(d, vendor, boardUrl, boardName, makerTool);
             var steps = Steps(kind, d, boardName, makerTool);
             list.Add(new ManualDriver
@@ -104,6 +106,14 @@ public static class DriverGuide
 
     private static string Vendor(DriverEntry d)
     {
+        // The chip maker from the hardware ID first: Windows' generic "High Definition Audio Device" is usually a Realtek chip.
+        var hw = (d.HardwareId ?? d.DeviceId ?? "").ToUpperInvariant();
+        if (hw.Contains("VEN_10EC")) return "realtek";
+        if (hw.Contains("VEN_8086")) return "intel";
+        if (hw.Contains("VEN_10DE")) return "nvidia";
+        if (hw.Contains("VEN_1002") || hw.Contains("VEN_1022")) return "amd";
+        if (hw.Contains("VEN_14C3")) return "mediatek";
+        if (hw.Contains("VEN_17CB") || hw.Contains("VEN_168C")) return "qualcomm";
         var who = ((d.Provider ?? "") + " " + (d.Manufacturer ?? "") + " " + d.DeviceName).ToUpperInvariant();
         if (who.Contains("NVIDIA")) return "nvidia";
         if (who.Contains("AMD") || who.Contains("ADVANCED MICRO")) return "amd";

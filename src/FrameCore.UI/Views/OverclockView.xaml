@@ -340,9 +340,10 @@
             <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=gpu}">
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
-                    <TextBlock Text="{i:Loc oc.gpu.desc}" Style="{StaticResource Text.Muted}"/>
+                    <TextBlock Text="{i:Loc oc.gpu.desc}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"/>
                     <Button Content="{i:Loc oc.gpu.load}" Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Margin="0,10,0,6"
-                            Command="{Binding LoadGpuCommand}" IsEnabled="{Binding GpuBusy, Converter={StaticResource Not}}"/>
+                            Command="{Binding LoadGpuCommand}" IsEnabled="{Binding GpuBusy, Converter={StaticResource Not}}"
+                            Visibility="{Binding GpuLoaded, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
                     <TextBlock Text="{Binding GpuStatus}" Style="{StaticResource Text.Muted}"/>
                     <ListBox ItemsSource="{Binding GpuCaps}" SelectedItem="{Binding SelectedGpu}" Style="{StaticResource List.Plain}"
                              ItemContainerStyle="{StaticResource ListItem.Selectable}" Margin="0,6,0,0" Visibility="{Binding GpuLoaded, Converter={StaticResource BoolToVis}}">
@@ -488,7 +489,7 @@
                 </Border>
             </StackPanel>
 
-            <Border Style="{StaticResource Card}">
+            <Border Style="{StaticResource Card}" Visibility="{Binding Profiles.Count, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <TextBlock Text="{i:Loc oc.profiles}" Style="{StaticResource Text.CardTitle}"/>
                     <TextBlock Text="{i:Loc oc.profiles.desc}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>

@@ -139,6 +139,29 @@ public static class UiTour
                 ["upgrades"] = shell.HealthPage.Upgrades.Select(u => $"{u.Rank}. {u.Title}").ToList(),
             };
 
+            // Drivers to install yourself: the VM only has Microsoft devices (nothing to show), so the list a typical
+            // gaming PC would get is built for one capture (nothing is read from or written to this machine), then restored.
+            {
+                var real = shell.Drivers.ManualDrivers.ToList();
+                var today = DateTime.Today;
+                var sample = new List<DriverManager.DriverEntry>
+                {
+                    new() { DeviceName = "NVIDIA GeForce RTX 4070", Category = "Gpu", Provider = "NVIDIA", Manufacturer = "NVIDIA", Version = "32.0.15.6094", Date = today.AddDays(-420), HardwareId = "PCI\\VEN_10DE&DEV_2786" },
+                    new() { DeviceName = "Realtek Gaming 2.5GbE Family Controller", Category = "Ethernet", Provider = "Microsoft", Manufacturer = "Realtek", Version = "10.0.26100.1", Date = new DateTime(2006, 6, 21), HardwareId = "PCI\\VEN_10EC&DEV_8125" },
+                    new() { DeviceName = "Realtek USB Audio", Category = "Audio", Provider = "Realtek Semiconductor Corp.", Manufacturer = "Realtek", Version = "6.3.9600.2355", Date = today.AddDays(-250), HardwareId = "USB\\VID_0BDA&PID_4014" },
+                    new() { DeviceName = "Intel(R) Wi-Fi 6E AX210 160MHz", Category = "WiFi", Provider = "Intel", Manufacturer = "Intel Corporation", Version = "23.60.0.10", Date = today.AddDays(-60), HardwareId = "PCI\\VEN_8086&DEV_2725" },
+                };
+                var pc = new Core.Hardware.MachineProfile
+                {
+                    Cpu = new Core.Hardware.CpuInfo { Vendor = Core.Hardware.CpuVendor.Amd, Name = "AMD Ryzen 5 7600 6-Core Processor" },
+                    Board = new Core.Hardware.BoardInfo { Manufacturer = "Micro-Star International Co., Ltd.", Product = "MAG B650 TOMAHAWK WIFI (MS-7D75)" },
+                };
+                shell.Drivers.SetManual(ViewModels.DriverGuide.Build(sample, pc));
+                report["manualDriversDemo"] = shell.Drivers.ManualDrivers.Select(m => $"{m.Title}: {m.Device} [{m.State}] {m.StateText} → {m.Where} | {string.Join(" / ", m.Steps)}").ToList();
+                pages.Add(await Visit(shell, window, dir, "drivers-manual-demo", () => shell.CurrentKey = "drivers", scrollShots: 2));
+                shell.Drivers.SetManual(real);
+            }
+
             // CPU overclocking guide: the test VM has a server CPU (no guide), so a desktop Ryzen 5 7600 profile is shown
             // for the screenshots only (nothing is read from or written to this machine), then the real profile is restored.
             {

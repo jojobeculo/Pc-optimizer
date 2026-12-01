@@ -84,7 +84,8 @@
                                     <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="{i:Loc home.games.all}" Command="{Binding GoCommand}" CommandParameter="games" Margin="0,-6,-8,0"/>
                                     <TextBlock Text="{i:Loc home.games.title}" Style="{StaticResource Text.CardTitle}" FontSize="17"/>
                                 </DockPanel>
-                                <TextBlock Text="{Binding Games.LibraryText}" Style="{StaticResource Text.Muted}" Margin="0,2,0,10" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Games.LibraryText}" Style="{StaticResource Text.Muted}" Margin="0,2,0,10" TextTrimming="CharacterEllipsis"
+                                           Visibility="{Binding Games.Recent.Count, Converter={StaticResource BoolToVis}}"/>
                                 <ItemsControl ItemsSource="{Binding Games.Recent}" Focusable="False">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>

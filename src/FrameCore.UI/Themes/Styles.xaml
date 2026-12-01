@@ -571,7 +571,7 @@
                         <!-- Heat rising from the right -->
                         <Border x:Name="Glow" CornerRadius="9" Opacity="0.75" IsHitTestVisible="False">
                             <Border.Background>
-                                <RadialGradientBrush Center="1,0.85" GradientOrigin="1,0.85" RadiusX="0.75" RadiusY="1.5">
+                                <RadialGradientBrush Center="1,0.85" GradientOrigin="1,0.85" RadiusX="0.55" RadiusY="1.4">
                                     <GradientStop Color="#CCFF5A14" Offset="0"/><GradientStop Color="#66DC2626" Offset="0.45"/><GradientStop Color="#00B91C1C" Offset="1"/>
                                 </RadialGradientBrush>
                             </Border.Background>

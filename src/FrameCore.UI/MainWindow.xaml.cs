@@ -42,6 +42,8 @@ public partial class MainWindow : Window
     {
         var splash = new FrameCore.UI.Infrastructure.SplashOverlay();
         SplashHost.Children.Add(splash);
+        _underSplash = ((System.Windows.Controls.Panel)SplashHost.Parent).Children.OfType<UIElement>()
+            .Where(c => c != SplashHost && c.Visibility == Visibility.Visible).ToList();
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var started = false;
         async void Play()
@@ -51,6 +53,9 @@ public partial class MainWindow : Window
             try
             {
                 FrameCore.Core.Log.Info("Splash", $"window on screen after {clock.ElapsedMilliseconds} ms, opening starts");
+                // The opening covers the whole window, but WPF still redraws what lies under it wherever something moves
+                // (it does not skip hidden content): the sidebar and the page are set aside until the opening lifts.
+                foreach (var c in _underSplash) c.Visibility = Visibility.Hidden;
                 await Task.Delay(60);
                 // Frames actually drawn while it plays: the fluidity the user sees, measured (not guessed).
                 var frames = 0;
@@ -60,6 +65,7 @@ public partial class MainWindow : Window
                 await splash.PlayIntroAsync();
                 FrameCore.UI.Infrastructure.SplashOverlay.MarkIntroFinished();
                 await Task.Delay(260);   // the woven mark holds a moment
+                foreach (var c in _underSplash) c.Visibility = Visibility.Visible;
                 await splash.PlayExitAsync();
                 System.Windows.Media.CompositionTarget.Rendering -= Count;
                 var fps = frames / Math.Max(0.001, played.Elapsed.TotalSeconds);
@@ -69,6 +75,7 @@ public partial class MainWindow : Window
             finally
             {
                 FrameCore.UI.Infrastructure.SplashOverlay.MarkIntroFinished();
+                foreach (var c in _underSplash) c.Visibility = Visibility.Visible;
                 SplashHost.Children.Remove(splash);
                 _splashActive = false;
                 RefreshFrost();
@@ -85,6 +92,7 @@ public partial class MainWindow : Window
 
     /// <summary>While the opening covers the window the frosted bar is not redrawn (invisible, and costly on the UI thread).</summary>
     private bool _splashActive;
+    private List<UIElement> _underSplash = new();
 
     /// <summary>True when the opening was started for this window (reported by the launch check).</summary>
     public bool SplashPlaying { get; private set; }
