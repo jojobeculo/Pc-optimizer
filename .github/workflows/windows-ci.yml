@@ -128,18 +128,28 @@ jobs:
           New-Item -ItemType Directory -Force $out | Out-Null
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $p = Start-Process -FilePath publish\FrameCore\FrameCore.exe -PassThru
-          $clock = [System.Diagnostics.Stopwatch]::StartNew()
+          $ff = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source
           $i = 0
-          while ($clock.ElapsedMilliseconds -lt 6500) {
-            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-            $g = [System.Drawing.Graphics]::FromImage($bmp)
-            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-            $small = New-Object System.Drawing.Bitmap $bmp, ([int]($b.Width / 2)), ([int]($b.Height / 2))
-            $small.Save(("{0}\launch-{1:D3}-{2:D5}ms.png" -f $out, $i, $clock.ElapsedMilliseconds), [System.Drawing.Imaging.ImageFormat]::Png)
-            $g.Dispose(); $bmp.Dispose(); $small.Dispose()
-            $i++
-            Start-Sleep -Milliseconds 40
+          if ($ff) {
+            # A real screen recorder at 30 images per second (gdigrab), started just before the app.
+            $rec = Start-Process -FilePath $ff -ArgumentList '-y','-loglevel','error','-f','gdigrab','-framerate','30','-t','7','-i','desktop','-vf','scale=iw/2:-2','-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p',"$out\launch.mp4" -PassThru -NoNewWindow
+            Start-Sleep -Milliseconds 400
+            $p = Start-Process -FilePath publish\FrameCore\FrameCore.exe -PassThru
+            $rec.WaitForExit(15000) | Out-Null
+            "recorded: $(Test-Path "$out\launch.mp4")"
+          } else {
+            $p = Start-Process -FilePath publish\FrameCore\FrameCore.exe -PassThru
+            $clock = [System.Diagnostics.Stopwatch]::StartNew()
+            while ($clock.ElapsedMilliseconds -lt 6500) {
+              $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+              $g = [System.Drawing.Graphics]::FromImage($bmp)
+              $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+              $small = New-Object System.Drawing.Bitmap $bmp, ([int]($b.Width / 2)), ([int]($b.Height / 2))
+              $small.Save(("{0}\launch-{1:D3}-{2:D5}ms.png" -f $out, $i, $clock.ElapsedMilliseconds), [System.Drawing.Imaging.ImageFormat]::Png)
+              $g.Dispose(); $bmp.Dispose(); $small.Dispose()
+              $i++
+              Start-Sleep -Milliseconds 40
+            }
           }
           "frames: $i"
           Start-Sleep -Seconds 2
@@ -173,6 +183,7 @@ jobs:
           }
           Copy-Item "$src\report.json" $dst -ErrorAction SilentlyContinue
           Copy-Item "$src\launch-log.txt" $dst -ErrorAction SilentlyContinue
+          Copy-Item "$src\launch.mp4" $dst -ErrorAction SilentlyContinue
           Copy-Item "$src\*.pdf" $dst -ErrorAction SilentlyContinue
           Copy-Item "$src\*.html" $dst -ErrorAction SilentlyContinue
           Copy-Item "$pwd\out\user-tour\report.json" (Join-Path $dst 'user-report.json') -ErrorAction SilentlyContinue

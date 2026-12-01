@@ -404,7 +404,7 @@ public sealed partial class QuickBenchViewModel : ObservableObject
             result.OsBuild = _shell.Diagnostic.Profile.Os.Build * 100000 + _shell.Diagnostic.Profile.Os.Ubr;
             result.ActiveTweakIds = _shell.Services.Journal.ChangeSets.Where(c => c.Status == ChangeSetStatus.Applied && c.TweakId != null).Select(c => c.TweakId!).Distinct().ToList();
             foreach (var s in Steps.Where(s => s.State != "done")) s.State = result.Cancelled ? "skipped" : "done";
-            if (!result.Cancelled) _shell.Services.QuickBenches.Save(result);
+            if (!result.Cancelled) { _shell.Services.QuickBenches.Save(result); _scoreStale = true; }
             Show(result);
             Load();
             if (History.Count >= 2) { CompareAfter = History[0]; CompareBefore = History[1]; }
@@ -461,6 +461,7 @@ public sealed partial class QuickBenchViewModel : ObservableObject
               + (st.SensorsAvailable ? "" : " " + Loc.T("quick.stress.noSensors"));
         StressKey = r.Stress is not { } s2 ? "Neutral" : s2.Passed ? "Success" : s2.StopReason == "cancelled" ? "Neutral" : "Warning";
         HasResult = true;
+        _ = RefreshScoreAsync();
     }
 
     public static MetricRow ToRow(BenchMetric m, IReadOnlyList<ChartBar>? history = null)

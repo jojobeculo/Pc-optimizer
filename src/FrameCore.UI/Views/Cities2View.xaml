@@ -97,9 +97,15 @@
                             </Button>
                             <Button Style="{StaticResource Button.Ghost}" Content="{i:Loc cs2.rescan}" Command="{Binding ScanCommand}" MinHeight="42" Margin="0,0,0,8"/>
                         </WrapPanel>
-                        <TextBlock Text="{Binding InstallText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                        <TextBlock Text="{Binding MachineText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                        <TextBlock Text="{Binding ModsText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        <DockPanel Margin="0,6,0,0">
+                            <ToggleButton x:Name="InstallMore" DockPanel.Dock="Right" Style="{StaticResource Toggle.More}" Content="{i:Loc common.details}" Margin="8,-3,0,0" VerticalAlignment="Top"/>
+                            <TextBlock Text="{Binding InstallShort}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"/>
+                        </DockPanel>
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=InstallMore, Converter={StaticResource BoolToVis}}" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding InstallText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding MachineText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                            <TextBlock Text="{Binding ModsText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -123,7 +129,10 @@
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontWeight="SemiBold" Foreground="{Binding Key, Converter={StaticResource LevelBrush}}" Margin="10,0,0,0" TextAlignment="Right" TextWrapping="Wrap" MaxWidth="200"/>
                                                 <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                             </DockPanel>
-                                            <TextBlock Text="{Binding Advice}" Style="{StaticResource Text.Muted}" Margin="0,3,0,0" Visibility="{Binding Ok, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                                            <ToggleButton x:Name="AdviceMore" Style="{StaticResource Toggle.More}" Content="{i:Loc cs2.why}" Margin="-6,2,0,0"
+                                                          Visibility="{Binding Ok, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                                            <TextBlock Text="{Binding Advice}" Style="{StaticResource Text.Muted}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                                       Visibility="{Binding IsChecked, ElementName=AdviceMore, Converter={StaticResource BoolToVis}}"/>
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
@@ -145,7 +154,12 @@
                             </Button>
                             <Button Style="{StaticResource Button.Secondary}" Content="{i:Loc common.cancel}" Command="{Binding CancelAnalyzeCommand}" Margin="0,8,0,0" Visibility="{Binding Analyzing, Converter={StaticResource BoolToVis}}"/>
                         </StackPanel>
-                        <TextBlock Text="{i:Loc cs2.analyze.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,16,0"/>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="{i:Loc cs2.analyze.short}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"/>
+                            <ToggleButton x:Name="AnalyzeMore" Style="{StaticResource Toggle.More}" Content="{i:Loc common.details}" Margin="-6,4,0,0"/>
+                            <TextBlock Text="{i:Loc cs2.analyze.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                       Visibility="{Binding IsChecked, ElementName=AnalyzeMore, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
                     </DockPanel>
                     <!-- Verdict of the last measurement -->
                     <Border Background="{DynamicResource Brush.Inset}" CornerRadius="14" Padding="16,14" Margin="0,14,0,0">
@@ -230,8 +244,10 @@
                                             <Border Height="6" CornerRadius="3" Background="{DynamicResource Brush.Inset}" ClipToBounds="True" Margin="0,5,0,4">
                                                 <Border CornerRadius="3" Background="{Binding Key, Converter={StaticResource LevelBrush}, ConverterParameter=vivid}" i:Motion.Fraction="{Binding Fraction}"/>
                                             </Border>
-                                            <TextBlock Text="{Binding Evidence}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Ui}" TextWrapping="Wrap"/>
-                                            <TextBlock Text="{Binding Advice}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            <TextBlock Text="{Binding Advice}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,1,0,0"/>
+                                            <ToggleButton x:Name="EvidenceMore" Style="{StaticResource Toggle.More}" Content="{i:Loc cs2.measured}" Margin="-6,2,0,0"/>
+                                            <TextBlock Text="{Binding Evidence}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" LineHeight="17"
+                                                       Visibility="{Binding IsChecked, ElementName=EvidenceMore, Converter={StaticResource BoolToVis}}"/>
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
@@ -245,7 +261,10 @@
             <TextBlock Text="{i:Loc cs2.act.title}" Style="{StaticResource Text.Section}" Margin="0,18,0,8"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="{i:Loc cs2.act.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <StackPanel Margin="0,0,16,10">
+                        <ToggleButton x:Name="ActMore" Style="{StaticResource Toggle.More}" Content="{i:Loc cs2.howItWorks}" Margin="-6,0,0,0"/>
+                        <TextBlock Text="{i:Loc cs2.act.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding IsChecked, ElementName=ActMore, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
                     <ItemsControl ItemsSource="{Binding Actions}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -282,7 +301,10 @@
                 <StackPanel>
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="{i:Loc cs2.ram.prepare}" Command="{Binding PrepareFreeRamCommand}" VerticalAlignment="Top"/>
-                        <TextBlock Text="{i:Loc cs2.ram.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,16,0"/>
+                        <StackPanel Margin="0,0,16,10">
+                            <ToggleButton x:Name="RamMore" Style="{StaticResource Toggle.More}" Content="{i:Loc cs2.howItWorks}" Margin="-6,0,0,0"/>
+                            <TextBlock Text="{i:Loc cs2.ram.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding IsChecked, ElementName=RamMore, Converter={StaticResource BoolToVis}}"/>
+                        </StackPanel>
                     </DockPanel>
                     <TextBlock Text="{Binding RamNow}" Style="{StaticResource Text.Caption}" Margin="0,8,0,4"/>
                     <ItemsControl ItemsSource="{Binding FreeRam}">
@@ -365,7 +387,10 @@
             <TextBlock Text="{i:Loc cs2.preset.title}" Style="{StaticResource Text.Section}" Margin="0,18,0,8"/>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Text="{i:Loc cs2.preset.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"/>
+                    <StackPanel>
+                        <ToggleButton x:Name="PresetMore" Style="{StaticResource Toggle.More}" Content="{i:Loc cs2.howItWorks}" Margin="-6,0,0,0"/>
+                        <TextBlock Text="{i:Loc cs2.preset.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding IsChecked, ElementName=PresetMore, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
                     <WrapPanel Margin="0,8,0,10">
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cs2.preset.quality}" IsChecked="{Binding PresetStyle, Converter={StaticResource Eq}, ConverterParameter=quality}"/>
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc cs2.preset.fluid}" IsChecked="{Binding PresetStyle, Converter={StaticResource Eq}, ConverterParameter=fluid}"/>

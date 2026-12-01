@@ -62,7 +62,7 @@ public sealed partial class CoreTile : ObservableObject
 }
 
 /// <summary>A program (all its processes together) in the process list.</summary>
-public sealed partial class ProcessRow : ObservableObject
+public sealed partial class ProgramRow : ObservableObject
 {
     public string Key { get; init; } = "";
     public string? Path { get; init; }
@@ -444,11 +444,11 @@ public sealed partial class HardwareViewModel
     }
 
     // ------------------------------------------------------------------ processes
-    public ObservableCollection<ProcessRow> Apps { get; } = new();
-    public ObservableCollection<ProcessRow> Background { get; } = new();
+    public ObservableCollection<ProgramRow> Apps { get; } = new();
+    public ObservableCollection<ProgramRow> Background { get; } = new();
     public ObservableCollection<BootUseRow> BootCpu { get; } = new();
     public ObservableCollection<BootUseRow> BootIo { get; } = new();
-    private readonly Dictionary<string, ProcessRow> _rows = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ProgramRow> _rows = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>"cpu", "memory", "gpu", "io", "time".</summary>
     [ObservableProperty] private string _processSort = "cpu";
     [ObservableProperty] private string _processFilter = "";
@@ -476,14 +476,14 @@ public sealed partial class HardwareViewModel
                 return (Key: g.Key, Items: g.ToList(), First: first, HasWindow: g.Any(x => x.HasWindow));
             }).ToList();
         var filter = ProcessFilter.Trim();
-        double SortValue(ProcessRow r) => ProcessSort switch
+        double SortValue(ProgramRow r) => ProcessSort switch
         {
             "memory" => r.Memory, "gpu" => r.Gpu, "io" => r.Io, "time" => r.CpuTime.TotalSeconds, _ => r.Cpu + r.Gpu / 1000,
         };
-        var apps = new List<ProcessRow>(); var bg = new List<ProcessRow>();
+        var apps = new List<ProgramRow>(); var bg = new List<ProgramRow>();
         foreach (var g in groups)
         {
-            if (!_rows.TryGetValue(g.Key, out var row)) _rows[g.Key] = row = new ProcessRow { Key = g.Key, Path = g.First.Path };
+            if (!_rows.TryGetValue(g.Key, out var row)) _rows[g.Key] = row = new ProgramRow { Key = g.Key, Path = g.First.Path };
             row.Title = g.First.Title;
             row.Count = g.Items.Count;
             row.Cpu = g.Items.Sum(x => x.CpuPercent);
@@ -531,7 +531,7 @@ public sealed partial class HardwareViewModel
     }
 
     /// <summary>Puts <paramref name="target"/> in the collection keeping existing rows (no flicker, expanded rows stay open).</summary>
-    private static void Sync(ObservableCollection<ProcessRow> col, List<ProcessRow> target)
+    private static void Sync(ObservableCollection<ProgramRow> col, List<ProgramRow> target)
     {
         for (var i = 0; i < target.Count; i++)
         {
@@ -545,10 +545,10 @@ public sealed partial class HardwareViewModel
     [RelayCommand]
     private void ShowMemoryUsers() { ProcessSort = "memory"; Section = "processes"; }
 
-    [RelayCommand] private void ToggleProcess(ProcessRow? r) { if (r != null) r.IsExpanded = !r.IsExpanded; }
+    [RelayCommand] private void ToggleProcess(ProgramRow? r) { if (r != null) r.IsExpanded = !r.IsExpanded; }
 
     [RelayCommand]
-    private void EndProcess(ProcessRow? r)
+    private void EndProcess(ProgramRow? r)
     {
         if (r == null || !r.CanClose) return;
         if (!Dialogs.Confirm(Loc.T("cc.end.title", r.Title), Loc.T("cc.end.confirm"), Loc.T("cc.end.ok"), true)) return;

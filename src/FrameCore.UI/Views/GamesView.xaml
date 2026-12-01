@@ -41,14 +41,17 @@
                     </Grid>
                     <WrapPanel Margin="0,14,0,0">
                         <Border Style="{StaticResource Badge}"><TextBlock Style="{StaticResource Text.Badge}" Text="{Binding LimiterText}"/></Border>
-                        <Border Style="{StaticResource Badge}" Background="{Binding ConfidenceKey, Converter={StaticResource LevelBrush}, ConverterParameter=soft}">
+                    </WrapPanel>
+                    <ToggleButton x:Name="CardMore" Style="{StaticResource Toggle.More}" Content="{i:Loc common.details}" Margin="-6,2,0,0"/>
+                    <StackPanel Visibility="{Binding IsChecked, ElementName=CardMore, Converter={StaticResource BoolToVis}}">
+                        <Border Style="{StaticResource Badge}" HorizontalAlignment="Left" Margin="0,4,0,0" Background="{Binding ConfidenceKey, Converter={StaticResource LevelBrush}, ConverterParameter=soft}">
                             <TextBlock Style="{StaticResource Text.Badge}" Text="{Binding ConfidenceText}" Foreground="{Binding ConfidenceKey, Converter={StaticResource LevelBrush}}"/>
                         </Border>
-                    </WrapPanel>
-                    <TextBlock Text="{Binding BasisText}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0"/>
-                    <TextBlock Text="{Binding GainReason}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                    <Button Style="{StaticResource Button.Small}" Content="{i:Loc games.measureInGame}" HorizontalAlignment="Left" Margin="0,10,0,0"
-                            Command="{Binding DataContext.MeasureInGameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                        <TextBlock Text="{Binding BasisText}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding GainReason}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        <Button Style="{StaticResource Button.Small}" Content="{i:Loc games.measureInGame}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                Command="{Binding DataContext.MeasureInGameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </DataTemplate>
@@ -83,7 +86,11 @@
                                       AutomationProperties.Name="{i:Loc gameprofile.title}"/>
                             <TextBlock Text="{i:Loc gameprofile.title}" Style="{StaticResource Text.CardTitle}" FontSize="16" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <TextBlock Text="{i:Loc gameprofile.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,12" MaxWidth="760" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{i:Loc gameprofile.short}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0" MaxWidth="760" HorizontalAlignment="Left"/>
+                        <ToggleButton x:Name="ProfileMore" Style="{StaticResource Toggle.More}" Content="{i:Loc common.details}" Margin="-6,4,0,0"/>
+                        <TextBlock Text="{i:Loc gameprofile.desc}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" MaxWidth="760" HorizontalAlignment="Left"
+                                   Visibility="{Binding IsChecked, ElementName=ProfileMore, Converter={StaticResource BoolToVis}}"/>
+                        <Border Height="12"/>
                         <TextBlock Text="{i:Loc gameprofile.levelLabel}" Style="{StaticResource Text.Overline}" Margin="0,0,0,6"/>
                         <WrapPanel>
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc profile.Balanced}" IsChecked="{Binding GameProfileLevel, Converter={StaticResource Eq}, ConverterParameter=Balanced}"/>
@@ -165,22 +172,24 @@
             <ItemsControl ItemsSource="{Binding Showcase}" ItemTemplate="{StaticResource ShowcaseCard}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             </ItemsControl>
-            <!-- Where the "after" figure comes from: a quiet note with the two ways to measure for real -->
-            <Border Style="{StaticResource Card}" Margin="0,2,0,12" Padding="18,16">
-                <DockPanel>
-                    <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Info}" Width="16" Height="16" Foreground="{DynamicResource Brush.Info}" Margin="0,1,12,0" VerticalAlignment="Top"/>
-                    <StackPanel>
-                        <TextBlock Text="{i:Loc games.howGain}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" MaxWidth="900" HorizontalAlignment="Left"/>
-                        <WrapPanel Margin="0,10,0,0">
+            <!-- Where the "after" figure comes from: one line, the explanation folded -->
+            <Border Style="{StaticResource Card}" Margin="0,2,0,12" Padding="18,12">
+                <StackPanel>
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Right">
                             <Button Style="{StaticResource Button.SmallPrimary}" Content="{i:Loc games.measureInGame}" Command="{Binding MeasureInGameCommand}" Margin="0,0,8,0"/>
                             <Button Style="{StaticResource Button.Small}" Content="{i:Loc games.goBench}" Command="{Binding GoBenchmarkCommand}"/>
                         </WrapPanel>
-                    </StackPanel>
-                </DockPanel>
+                        <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Info}" Width="16" Height="16" Foreground="{DynamicResource Brush.Info}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                        <ToggleButton x:Name="HowMore" Style="{StaticResource Toggle.More}" Content="{i:Loc games.howGain.short}" Foreground="{DynamicResource Brush.Text}"/>
+                    </DockPanel>
+                    <TextBlock Text="{i:Loc games.howGain}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" MaxWidth="900" HorizontalAlignment="Left" Margin="26,8,0,0"
+                               Visibility="{Binding IsChecked, ElementName=HowMore, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
             </Border>
 
             <!-- Explorer -->
-            <Grid Visibility="{Binding ShowExplorer, Converter={StaticResource BoolToVis}}">
+            <Grid x:Name="Explorer" Visibility="{Binding ShowExplorer, Converter={StaticResource BoolToVis}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*"/>
                     <ColumnDefinition Width="2*"/>

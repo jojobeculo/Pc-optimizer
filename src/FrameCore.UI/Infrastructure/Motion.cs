@@ -201,3 +201,36 @@ public sealed class TransitionContentControl : ContentControl
         t.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(280)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
     }
 }
+
+/// <summary>Scrolls the page so an element comes into view under the floating top bar, gliding when animations are on.</summary>
+public static class SmoothScroll
+{
+    public static void To(FrameworkElement target, double topMargin = 96)
+    {
+        var scroller = FindScroller(target);
+        if (scroller == null) { target.BringIntoView(); return; }
+        double goal;
+        try { goal = target.TransformToAncestor(scroller).Transform(new Point(0, 0)).Y + scroller.VerticalOffset - topMargin; }
+        catch (InvalidOperationException) { target.BringIntoView(); return; }
+        goal = Math.Clamp(goal, 0, scroller.ScrollableHeight);
+        if (!Motion.Enabled) { scroller.ScrollToVerticalOffset(goal); return; }
+        var start = scroller.VerticalOffset;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var timer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
+        timer.Tick += (_, _) =>
+        {
+            var t = Math.Min(1, clock.ElapsedMilliseconds / 480.0);
+            var k = 1 - Math.Pow(1 - t, 3);
+            scroller.ScrollToVerticalOffset(start + (goal - start) * k);
+            if (t >= 1) timer.Stop();
+        };
+        timer.Start();
+    }
+
+    private static ScrollViewer? FindScroller(DependencyObject d)
+    {
+        for (var p = VisualTreeHelper.GetParent(d); p != null; p = VisualTreeHelper.GetParent(p))
+            if (p is ScrollViewer sv) return sv;
+        return null;
+    }
+}

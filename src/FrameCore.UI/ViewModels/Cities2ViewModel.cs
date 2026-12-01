@@ -122,6 +122,8 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
     /// <summary>The game or its data is on this PC (the home page then shows its card).</summary>
     [ObservableProperty] private bool _detected;
     [ObservableProperty] private string _installText = "";
+    /// <summary>One short line under the title ("Game found: Steam, version 1.2.5"); the paths and counts fold under Details.</summary>
+    [ObservableProperty] private string _installShort = "";
     [ObservableProperty] private string _modsText = "";
     [ObservableProperty] private string _machineText = "";
     [ObservableProperty] private string _verdictTitle = "";
@@ -190,6 +192,9 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
         InstallText = inv.Install.Found
             ? Loc.T("cs2.install.found", inv.Install.Platform ?? "?", inv.Install.Version ?? "?", inv.Install.GameDir ?? "")
             : Loc.T(inv.Install.UserDataExists ? "cs2.install.dataOnly" : "cs2.install.none");
+        InstallShort = inv.Install.Found
+            ? Loc.T("cs2.install.short", inv.Install.Platform ?? "?", inv.Install.Version ?? "?", inv.Mods.Count)
+            : InstallText;
         ModsText = Loc.T("cs2.mods.summary", inv.Mods.Count, (inv.ModsBytes / 1073741824.0).ToString("0.0"), inv.CodeMods, inv.Mods.Count - inv.CodeMods,
             inv.Saves, (inv.SavesBytes / 1073741824.0).ToString("0.0"));
         MachineText = Loc.T("cs2.machine", m.CpuName, m.RamGb.ToString("0"), m.RamSpeedMts?.ToString() ?? "?", m.RamSticks, m.GpuName, m.VramGb.ToString("0"));

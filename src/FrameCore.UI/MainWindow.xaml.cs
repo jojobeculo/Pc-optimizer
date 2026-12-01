@@ -51,10 +51,17 @@ public partial class MainWindow : Window
             {
                 FrameCore.Core.Log.Info("Splash", $"window on screen after {clock.ElapsedMilliseconds} ms, opening starts");
                 await Task.Delay(60);
+                // Frames actually drawn while it plays: the fluidity the user sees, measured (not guessed).
+                var frames = 0;
+                void Count(object? s, EventArgs e) => frames++;
+                System.Windows.Media.CompositionTarget.Rendering += Count;
+                var played = System.Diagnostics.Stopwatch.StartNew();
                 await splash.PlayIntroAsync();
                 await Task.Delay(260);   // the woven mark holds a moment
                 await splash.PlayExitAsync();
-                FrameCore.Core.Log.Info("Splash", $"opening played in full ({clock.ElapsedMilliseconds} ms)");
+                System.Windows.Media.CompositionTarget.Rendering -= Count;
+                var fps = frames / Math.Max(0.001, played.Elapsed.TotalSeconds);
+                FrameCore.Core.Log.Info("Splash", $"opening played in full ({clock.ElapsedMilliseconds} ms): {frames} frames in {played.ElapsedMilliseconds} ms, {fps:0} fps, render tier {System.Windows.Media.RenderCapability.Tier >> 16}");
             }
             catch (Exception ex) { FrameCore.Core.Log.Warn("Splash", ex.Message); }
             finally { SplashHost.Children.Remove(splash); RefreshFrost(); }
