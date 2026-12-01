@@ -1150,6 +1150,7 @@
  "drivers.manual.absent": "Not installed on this PC",
  "drivers.manual.how": "How to install it",
  "drivers.manual.installed": "Installed: version {0} from {1}",
+ "drivers.manual.installedInbox": "Installed: version {0}",
  "drivers.manual.none": "Nothing to install yourself: your components have no driver other than Windows' own.",
  "drivers.manual.open": "Open {0}",
  "drivers.manual.openBoard": "Open the maker's site",

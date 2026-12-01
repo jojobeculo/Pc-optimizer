@@ -62,9 +62,9 @@ public static class DriverGuide
                 Category = d.Category,
                 Title = Loc.T("drivers.cat." + d.Category),
                 Device = d.DeviceName,
-                Installed = d.Version is { Length: > 0 } v
-                    ? Loc.T("drivers.manual.installed", v, inbox || d.Date == null ? "—" : d.Date.Value.ToString("d", CultureInfo.CurrentCulture))
-                    : Loc.T("drivers.manual.unknown"),
+                Installed = d.Version is not { Length: > 0 } v ? Loc.T("drivers.manual.unknown")
+                    : inbox || d.Date == null ? Loc.T("drivers.manual.installedInbox", v)
+                    : Loc.T("drivers.manual.installed", v, d.Date.Value.ToString("d", CultureInfo.CurrentCulture)),
                 State = state,
                 StateText = state switch
                 {

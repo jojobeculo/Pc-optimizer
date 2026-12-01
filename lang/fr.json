@@ -1150,6 +1150,7 @@
  "drivers.manual.absent": "Pas installé sur ce PC",
  "drivers.manual.how": "Comment l'installer",
  "drivers.manual.installed": "Installé : version {0} du {1}",
+ "drivers.manual.installedInbox": "Installé : version {0}",
  "drivers.manual.none": "Rien à installer vous-même : vos composants n'ont pas d'autre pilote que celui de Windows.",
  "drivers.manual.open": "Ouvrir {0}",
  "drivers.manual.openBoard": "Ouvrir le site du fabricant",
