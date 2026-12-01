@@ -82,7 +82,9 @@ public sealed partial class HomeViewModel
     {
         ShowGains = true;
         var prices = UpgradePrices.Load();
-        PricesNote = (prices.CheckedOn > DateTime.MinValue ? Loc.T("upgrade.panel.pricesOn", prices.CheckedOn.ToString("d MMMM yyyy", CultureInfo.CurrentCulture)) + " " : "") + prices.Note;
+        // "1er décembre" in French, as it is written.
+        var day = prices.CheckedOn.Day == 1 && Loc.Language != "en" ? "1er" : prices.CheckedOn.Day.ToString(CultureInfo.CurrentCulture);
+        PricesNote = (prices.CheckedOn > DateTime.MinValue ? Loc.T("upgrade.panel.pricesOn", day + prices.CheckedOn.ToString(" MMMM yyyy", CultureInfo.CurrentCulture)) + " " : "") + prices.Note;
         if (Gains.Count == 0)
         {
             GainsLoading = true;

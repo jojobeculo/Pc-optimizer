@@ -341,7 +341,7 @@
                                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                                         <TextBlock Text="{Binding ImpactText}" FontSize="11.5" FontWeight="Bold" Foreground="{Binding ImpactColor}"/>
-                                                        <TextBlock Text="{Binding BudgetText}" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" Margin="10,0,0,0"/>
+                                                        <TextBlock Text="{Binding BudgetText}" FontSize="11.5" Foreground="{DynamicResource Brush.TextMuted}" Margin="10,0,0,0" Visibility="{Binding ShowBudget, Converter={StaticResource BoolToVis}}"/>
                                                     </StackPanel>
                                                 </StackPanel>
                                             </DockPanel>
@@ -357,13 +357,13 @@
                                     <Border CornerRadius="5" Padding="8,3" Background="{Binding SelectedGain.ImpactColor}">
                                         <TextBlock Text="{Binding SelectedGain.ImpactText}" FontSize="12" FontWeight="Bold" Foreground="#FFFFFF"/>
                                     </Border>
-                                    <Border Style="{StaticResource Badge}" Margin="8,0,0,0" VerticalAlignment="Center"><TextBlock Text="{Binding SelectedGain.BudgetText}" Style="{StaticResource Text.Badge}"/></Border>
+                                    <Border Style="{StaticResource Badge}" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding SelectedGain.ShowBudget, Converter={StaticResource BoolToVis}}"><TextBlock Text="{Binding SelectedGain.BudgetText}" Style="{StaticResource Text.Badge}"/></Border>
                                 </StackPanel>
                                 <Border Style="{StaticResource Banner}" Background="{DynamicResource Brush.AccentSoft}" Margin="0,14,0,0"
                                         Visibility="{Binding SelectedGain.Bottleneck, Converter={StaticResource BoolToVis}}">
                                     <StackPanel Orientation="Horizontal">
                                         <i:Icon Glyph="{StaticResource Icon.Target}" Width="16" Height="16" Foreground="{DynamicResource Brush.AccentText}" Margin="0,0,10,0"/>
-                                        <TextBlock Text="{i:Loc upgrade.bottleneck}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentText}"/>
+                                        <TextBlock Text="{Binding SelectedGain.BottleneckText}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentText}"/>
                                     </StackPanel>
                                 </Border>
                                 <TextBlock Text="{i:Loc upgrade.why}" Style="{StaticResource Text.Overline}" Margin="0,16,0,4"/>

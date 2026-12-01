@@ -464,7 +464,7 @@
  "cpu.proc.amd.pbo": "Avant tout : mettez le BIOS à jour depuis le site officiel du fabricant de la carte mère, puis faites un « Benchmark complet » dans FrameCore comme référence.|Dans le BIOS (chemin ci-dessus), activez Precision Boost Overdrive (« Enabled »). Ne modifiez aucune tension.|Enregistrez (F10) et redémarrez, puis lancez le test de stabilité CPU (30 min) et un Benchmark complet.|Comparez avec la référence : sans gain mesuré, ou au-delà de 90 °C sous charge, remettez PBO sur « Auto ».",
  "cpu.proc.amd.x3d": "Ce Ryzen X3D (Zen 3/Zen 4) n'autorise pas la hausse du multiplicateur : seul le Curve Optimizer négatif est possible, selon votre BIOS. Si l'option n'apparaît pas, n'insistez pas.",
  "cpu.proc.common.back": "En cas de problème (démarrage impossible, écrans bleus) : dans le BIOS, « Load Optimized Defaults » (F5 sur la plupart des cartes) ; si le PC ne démarre plus, effacement du CMOS selon le manuel de la carte mère. Rien n'est cassé : tout revient aux réglages d'usine.",
- "cpu.proc.intel.locked": "Ce processeur ne s'overclocke pas (multiplicateur verrouillé ou chipset non Z) : inutile de chercher dans le BIOS.|Ce qui reste utile : activer le profil XMP de la mémoire (procédure dans Matériel › Mémoire vive), vérifier que les limites de puissance sont celles d'Intel (« Intel Default Settings ») et garder un bon refroidissement.|Mesurez l'effet avec un Benchmark complet avant et après.",
+ "cpu.proc.intel.locked": "Ce processeur ne s'overclocke pas (multiplicateur verrouillé ou chipset non Z) : inutile de chercher dans le BIOS.|Ce qui reste utile : activer le profil XMP de la mémoire (procédure dans Centre de commande › Mémoire vive), vérifier que les limites de puissance sont celles d'Intel (« Intel Default Settings ») et garder un bon refroidissement.|Mesurez l'effet avec un Benchmark complet avant et après.",
  "cpu.proc.intel.raptor": "Core i7/i9 de 13e/14e génération : BIOS avec microcode Intel 0x12B ou plus récent obligatoire (voir le constat dédié), et l'overclocking du ratio est déconseillé sur ces modèles.",
  "cpu.proc.intel.ratio": "Avant tout : mettez le BIOS à jour depuis le site officiel du fabricant de la carte mère, puis faites un « Benchmark complet » dans FrameCore comme référence.|Dans le BIOS, choisissez d'abord le profil de puissance « Intel Default Settings » (ou « Intel Baseline ») : c'est la base stable.|Augmentez le ratio des cœurs P de +1 (100 MHz) sur tous les cœurs, dans le BIOS (chemin ci-dessus) ou avec Intel XTU. Laissez les tensions en automatique.|Redémarrez, puis lancez le test de stabilité CPU (30 min) et un Benchmark complet ; la température doit rester sous 90 °C.|Stable et plus rapide : essayez encore +1. Erreur, écran bleu ou chaleur excessive : revenez au palier précédent.",
  "cpu.rpl.old": "Microcode installé : {0}. Intel a corrigé l'instabilité « Vmin shift » des Core i7/i9 13e/14e génération par le microcode 0x12B et suivants, distribué via les mises à jour BIOS.",
@@ -2951,7 +2951,7 @@
  "upgrade.panel.close": "Fermer",
  "upgrade.panel.loading": "Analyse de votre PC…",
  "upgrade.panel.open": "Gain potentiel",
- "upgrade.panel.pricesOn": "Prix relevés le {0}.",
+ "upgrade.panel.pricesOn": "Prix relevés chez les revendeurs français le {0}.",
  "upgrade.panel.subtitle": "Ce qui rendrait votre PC plus rapide, du plus utile au moins utile, à partir de ce que FrameCore a mesuré.",
  "upgrade.panel.title": "Gain potentiel",
  "upgrade.products": "Références au prix actuel",
@@ -2974,7 +2974,7 @@
  "upgrade.vram.title": "Une carte graphique avec plus de mémoire vidéo",
  "upgrade.vram.why": "La mémoire vidéo (8 Go) a été pleine {0} fois pendant vos parties.",
  "upgrade.why": "Pourquoi",
- "upgrade.xmp.gain": "5 à 15 % de FPS en plus dans les jeux limités par le processeur, sans rien acheter (procédure guidée dans Matériel → Mémoire).",
+ "upgrade.xmp.gain": "5 à 15 % de FPS en plus dans les jeux limités par le processeur, sans rien acheter (procédure guidée dans Centre de commande → Mémoire vive).",
  "upgrade.xmp.title": "Activer le profil XMP / EXPO de la RAM",
  "upgrade.xmp.why": "Votre RAM tourne à {0} MT/s, moins vite que sa vitesse prévue : le profil n'est pas activé dans le BIOS.",
  "verdict.Improved": "Amélioration confirmée (au-delà du bruit de ±{0} %)",
@@ -3020,5 +3020,6 @@
  "xmp.guide.intro": "Votre RAM semble tourner en dessous de sa vitesse nominale. Le profil {0} s'active uniquement dans le BIOS : FrameCore ne peut pas (et ne doit pas) le faire depuis Windows.",
  "xmp.guide.msi": "MSI : redémarrez, appuyez sur Suppr → bouton « XMP » / « A-XMP » / « EXPO » en haut de l'écran (EZ Mode) → profil 1 → F10.",
  "xmp.guide.oem": "PC de marque ou portable : le BIOS ne propose souvent pas ce réglage ; la mémoire tourne à la vitesse validée par le constructeur. Rien à faire si l'option n'existe pas.",
- "xmp.guide.title": "Activer le profil mémoire (XMP / EXPO) — procédure guidée"
+ "xmp.guide.title": "Activer le profil mémoire (XMP / EXPO) — procédure guidée",
+ "upgrade.bottleneck.also": "Ça freine aussi votre PC en jeu."
 }

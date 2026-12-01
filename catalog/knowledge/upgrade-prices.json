@@ -1,8 +1,8 @@
 {
   "checkedOn": "2026-12-01",
   "note": {
-    "fr": "Prix relevés chez les revendeurs français fin novembre 2026. La pénurie de mémoire fait varier la RAM, les SSD et les cartes graphiques d'une semaine à l'autre : regardez le prix du jour avant d'acheter.",
-    "en": "Prices seen at French retailers at the end of November 2026. The memory shortage moves RAM, SSD and graphics card prices from one week to the next: check today's price before buying."
+    "fr": "La pénurie de mémoire fait varier la RAM, les SSD et les cartes graphiques d'une semaine à l'autre : le lien « Prix du jour » donne le prix actuel.",
+    "en": "The memory shortage moves RAM, SSD and graphics card prices from one week to the next: the \"Today's price\" link gives the current price."
   },
   "groups": {
     "ram32-ddr5": [

@@ -152,6 +152,10 @@ public sealed class UpgradeAdvice : CommunityToolkit.Mvvm.ComponentModel.Observa
     /// <summary>free | small | medium | large</summary>
     public string Budget { get; set; } = "small";
     public string BudgetText => Loc.T("upgrade.budget." + Budget);
+    /// <summary>"Free" is already said by the impact label: the budget is not repeated next to it.</summary>
+    public bool ShowBudget => Budget != "free";
+    public bool MainBottleneck { get; set; }
+    public string BottleneckText => Loc.T(MainBottleneck ? "upgrade.bottleneck" : "upgrade.bottleneck.also");
     public int Impact { get; set; }
     public string Component { get; set; } = "System";
     public int Rank { get; set; }
@@ -589,6 +593,8 @@ public static class PcHealthService
         }
         var order = list.OrderBy(a => a.Budget == "free" ? 0 : 1).ThenByDescending(a => a.Bottleneck).ThenByDescending(a => a.Impact).ToList();
         for (var i = 0; i < order.Count; i++) order[i].Rank = i + 1;
+        // Only one thing can hold the PC back the most: the first bottleneck in the order; the others "also" do.
+        if (order.FirstOrDefault(a => a.Bottleneck) is { } main) main.MainBottleneck = true;
         return order;
     }
 }

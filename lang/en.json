@@ -464,7 +464,7 @@
  "cpu.proc.amd.pbo": "First: update the BIOS from the motherboard maker's official site, then run a 'Complete benchmark' in FrameCore as a reference.|In the BIOS (path above), enable Precision Boost Overdrive ('Enabled'). Do not change any voltage.|Save (F10) and restart, then run the CPU stability test (30 min) and a Complete benchmark.|Compare with the reference: without a measured gain, or above 90 °C under load, set PBO back to 'Auto'.",
  "cpu.proc.amd.x3d": "This Ryzen X3D (Zen 3/Zen 4) does not allow raising the multiplier: only a negative Curve Optimizer is possible, depending on your BIOS. If the option is not there, leave it.",
  "cpu.proc.common.back": "If anything goes wrong (no boot, blue screens): in the BIOS, 'Load Optimized Defaults' (F5 on most boards); if the PC no longer starts, clear the CMOS as described in the motherboard manual. Nothing is broken: everything returns to factory settings.",
- "cpu.proc.intel.locked": "This processor cannot be overclocked (locked multiplier or non-Z chipset): no need to look in the BIOS.|What remains useful: enable the memory XMP profile (procedure in Hardware › Memory), check that power limits are Intel's ('Intel Default Settings') and keep good cooling.|Measure the effect with a Complete benchmark before and after.",
+ "cpu.proc.intel.locked": "This processor cannot be overclocked (locked multiplier or non-Z chipset): no need to look in the BIOS.|What remains useful: enable the memory XMP profile (procedure in Command centre › Memory), check that power limits are Intel's ('Intel Default Settings') and keep good cooling.|Measure the effect with a Complete benchmark before and after.",
  "cpu.proc.intel.raptor": "13th/14th gen Core i7/i9: a BIOS with Intel microcode 0x12B or later is mandatory (see the dedicated finding), and ratio overclocking is not advised on these models.",
  "cpu.proc.intel.ratio": "First: update the BIOS from the motherboard maker's official site, then run a 'Complete benchmark' in FrameCore as a reference.|In the BIOS, first choose the 'Intel Default Settings' (or 'Intel Baseline') power profile: that is the stable base.|Raise the P-core ratio by +1 (100 MHz) on all cores, in the BIOS (path above) or with Intel XTU. Leave voltages on automatic.|Restart, then run the CPU stability test (30 min) and a Complete benchmark; the temperature must stay below 90 °C.|Stable and faster: try +1 again. Error, blue screen or excessive heat: step back.",
  "cpu.rpl.old": "Installed microcode: {0}. Intel fixed the 13th/14th gen Core i7/i9 \"Vmin shift\" instability with microcode 0x12B and later, delivered through BIOS updates.",
@@ -2951,7 +2951,7 @@
  "upgrade.panel.close": "Close",
  "upgrade.panel.loading": "Analysing your PC…",
  "upgrade.panel.open": "Potential gain",
- "upgrade.panel.pricesOn": "Prices checked on {0}.",
+ "upgrade.panel.pricesOn": "Prices seen at French retailers on {0}.",
  "upgrade.panel.subtitle": "What would make your PC faster, most useful first, based on what FrameCore measured.",
  "upgrade.panel.title": "Potential gain",
  "upgrade.products": "Products at today's prices",
@@ -2974,7 +2974,7 @@
  "upgrade.vram.title": "A graphics card with more video memory",
  "upgrade.vram.why": "Video memory (8 GB) was full {0} time(s) while you played.",
  "upgrade.why": "Why",
- "upgrade.xmp.gain": "5 to 15 % more FPS in processor-limited games, without buying anything (guided steps in Hardware → Memory).",
+ "upgrade.xmp.gain": "5 to 15 % more FPS in processor-limited games, without buying anything (guided steps in Command centre → Memory).",
  "upgrade.xmp.title": "Turn on the RAM XMP / EXPO profile",
  "upgrade.xmp.why": "Your RAM runs at {0} MT/s, slower than its rated speed: the profile is not turned on in the BIOS.",
  "verdict.Improved": "Confirmed improvement (beyond ±{0} % noise)",
@@ -3020,5 +3020,6 @@
  "xmp.guide.intro": "Your RAM seems to run below its rated speed. The {0} profile is enabled only in the BIOS: FrameCore cannot (and must not) do it from Windows.",
  "xmp.guide.msi": "MSI: reboot, press Del → \"XMP\" / \"A-XMP\" / \"EXPO\" button at the top (EZ Mode) → profile 1 → F10.",
  "xmp.guide.oem": "Branded PC or laptop: the BIOS often has no such option; memory runs at the speed validated by the manufacturer. Nothing to do if the option is absent.",
- "xmp.guide.title": "Enable the memory profile (XMP / EXPO) — guided procedure"
+ "xmp.guide.title": "Enable the memory profile (XMP / EXPO) — guided procedure",
+ "upgrade.bottleneck.also": "It also holds your PC back in games."
 }
