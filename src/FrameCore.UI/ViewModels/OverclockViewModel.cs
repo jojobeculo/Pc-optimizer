@@ -97,9 +97,17 @@ public sealed partial class OverclockViewModel : ObservableObject, IDiagnosticCo
     // ------------------------------------------------------------------ 2.4: two paths, and the processor guide one page at a time
     /// <summary>"cpu" (guide, done in the BIOS) or "gpu" (automatic, from Windows).</summary>
     [ObservableProperty] private string _section = "cpu";
+    /// <summary>The processor this guide is about, said first (page 1).</summary>
+    [ObservableProperty] private string _cpuName = "";
+    [ObservableProperty] private string _cpuSpecs = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanNextCpuPage)), NotifyPropertyChangedFor(nameof(CanPreviousCpuPage))] private int _cpuPage = 1;
     public bool CanNextCpuPage => CpuPage < 4;
     public bool CanPreviousCpuPage => CpuPage > 1;
+    /// <summary>Opening the graphics card tab reads the card at once (no rights needed): one click less before the automatic overclock.</summary>
+    partial void OnSectionChanged(string value)
+    {
+        if (value == "gpu" && !GpuLoaded && !GpuBusy) LoadGpuCommand.Execute(null);
+    }
     [RelayCommand] private void NextCpuPage() { if (CpuPage < 4) CpuPage++; }
     [RelayCommand] private void PreviousCpuPage() { if (CpuPage > 1) CpuPage--; }
 
@@ -141,6 +149,9 @@ public sealed partial class OverclockViewModel : ObservableObject, IDiagnosticCo
     {
         CpuReport = r.CpuTuning;
         CpuSupport = r.CpuTuning == null ? "" : Loc.T("oc.cpu.support." + r.CpuTuning.OverclockSupported);
+        var c = r.Profile.Cpu;
+        CpuName = c.Name.Trim();
+        CpuSpecs = Loc.T("oc.cpu.specs", c.Cores, c.Threads, c.MaxMhz is { } mhz ? (mhz / 1000.0).ToString("0.0#") : "—");
         CpuGuide.OnProfile(r.Profile);
     }
 

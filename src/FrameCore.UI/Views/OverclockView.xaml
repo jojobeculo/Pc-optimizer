@@ -45,13 +45,18 @@
                 <StackPanel Visibility="{Binding CpuPage, Converter={StaticResource EqVis}, ConverterParameter=1}">
                     <Border Style="{StaticResource Card.Hero}" Margin="0,0,0,12">
                         <StackPanel>
-                        <TextBlock Text="{Binding CpuReport.Adapter}" Style="{StaticResource Text.Caption}"/>
-                        <TextBlock Text="{Binding CpuSupport}" Style="{StaticResource Text.CardTitle}" Margin="0,2,0,6"/>
-                        <TextBlock Text="{Binding CpuReport.Summary}" Style="{StaticResource Text.Body}"/>
-                        <TextBlock Text="{i:Loc oc.cpu.noApi}" Style="{StaticResource Text.Caption}" Margin="0,6,0,0"/>
-                        <ItemsControl ItemsSource="{Binding CpuReport.Notes}" Margin="0,8,0,0">
-                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" Style="{StaticResource Text.Muted}" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <TextBlock Text="{i:Loc oc.cpu.yours}" Style="{StaticResource Text.Caption}"/>
+                        <TextBlock Text="{Binding CpuName}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding CpuSpecs}" Style="{StaticResource Text.Muted}" Margin="0,2,0,10"/>
+                        <TextBlock Text="{Binding CpuSupport}" Style="{StaticResource Text.CardTitle}"/>
+                        <TextBlock Text="{Binding CpuReport.Summary}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <ToggleButton x:Name="CpuMore" Style="{StaticResource Toggle.More}" Content="{i:Loc common.details}" Margin="-6,4,0,0"/>
+                        <StackPanel Visibility="{Binding IsChecked, ElementName=CpuMore, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{i:Loc oc.cpu.noApi}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            <ItemsControl ItemsSource="{Binding CpuReport.Notes}" Margin="0,6,0,0">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}" Margin="0,0,0,12" DataContext="{Binding CpuGuide}">
@@ -207,14 +212,16 @@
                         </Expander>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding CpuPage, Converter={StaticResource EqVis}, ConverterParameter=2}">
-                    <StackPanel>
-                        <TextBlock Text="{i:Loc oc.cpu.bios}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,4" Visibility="{Binding CpuReport.BiosSteps.Count, Converter={StaticResource BoolToVis}}"/>
-                        <ItemsControl ItemsSource="{Binding CpuReport.BiosSteps}">
-                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='› {0}'}" Style="{StaticResource Text.Muted}" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
+                <StackPanel Visibility="{Binding CpuPage, Converter={StaticResource EqVis}, ConverterParameter=2}">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding CpuReport.BiosSteps.Count, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{i:Loc oc.cpu.bios}" Style="{StaticResource Text.CardTitle}" Margin="0,0,0,4"/>
+                            <ItemsControl ItemsSource="{Binding CpuReport.BiosSteps}">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='› {0}'}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
 
                 <!-- 3. In Windows: check that it took, and the software alternative -->
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12" DataContext="{Binding CpuGuide}" Visibility="{Binding DataContext.CpuPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EqVis}, ConverterParameter=3}">

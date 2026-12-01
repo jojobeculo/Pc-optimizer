@@ -150,6 +150,8 @@ public static class UiTour
                 };
                 guide.Brand = null;
                 guide.OnProfile(demo);
+                var (realName, realSpecs) = (shell.Overclock.CpuName, shell.Overclock.CpuSpecs);
+                shell.Overclock.CpuName = demo.Cpu.Name; shell.Overclock.CpuSpecs = "6 cœurs · 12 threads · jusqu'à 5,1 GHz";
                 foreach (var (level, brand) in new[] { ("Light", "msi"), ("High", "msi"), ("High", "asus"), ("Moderate", "gigabyte"), ("High", "asrock") })
                 {
                     guide.Level = level;
@@ -164,6 +166,7 @@ public static class UiTour
                     pages.Add(await Visit(shell, window, dir, $"oc-cpu-page{page}", () => { shell.CurrentKey = "overclock"; shell.Overclock.Section = "cpu"; shell.Overclock.CpuPage = page; }, scrollShots: 1));
                 pages.Add(await Visit(shell, window, dir, "oc-gpu", () => { shell.CurrentKey = "overclock"; shell.Overclock.Section = "gpu"; }, scrollShots: 2));
                 shell.Overclock.Section = "cpu"; shell.Overclock.CpuPage = 1;
+                (shell.Overclock.CpuName, shell.Overclock.CpuSpecs) = (realName, realSpecs);
                 report["cpuGuideDemo"] = new Dictionary<string, object?>
                 {
                     ["family"] = guide.FamilyTitle, ["steps"] = guide.Steps.Select(x => $"{x.Label} = {x.Value} [{x.Path}]").ToList(),

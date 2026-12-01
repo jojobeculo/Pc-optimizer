@@ -66,6 +66,26 @@ désactive les animations.
 - **Arrivée sur une page ou un onglet** : anneaux, barres, compteurs, courbes et barres de progression repartent de zéro
   et se remplissent les uns après les autres (40 ms d'écart).
 
+## Évolutions 2.4 — lisible d'abord, détail sur demande
+
+- **Une ligne, puis une flèche** : chaque constat, conseil, jeu ou réglage montre d'abord son titre et l'essentiel
+  (« Jeu trouvé », « 3 mises à jour installables ») ; le reste est replié derrière un petit bouton « Détails » à flèche
+  (`Toggle.More`). Les longs textes des Paramètres, de l'Optimisation et de l'Overclocking sont repliés de la même façon.
+- **Parcours en étapes** : l'overclocking du processeur se lit en quatre pages (votre processeur → dans le BIOS → dans
+  Windows → stabilité) avec « Étape suivante » ; le processeur est annoncé en premier, en grand.
+- **Instruments** (`Infrastructure/Instruments.cs`) : fréquence en vu-mètre vertical (maximum en haut, l'aiguille oscille
+  avec la mesure), température en thermomètre coloré par l'échelle `TempScale`, puissance en jauge qui change de couleur ;
+  mêmes instruments pour le processeur, la carte graphique (charge, température, fréquence, puissance, VRAM) et la mémoire.
+- **Courbes** : la courbe glisse en continu entre deux mesures (translation animée rendue par le fil de rendu, 30 images/s) ;
+  au survol, la valeur de l'instant s'affiche dans une bulle au-dessus du point, sur tous les graphiques.
+- **Barre latérale** : chaque icône reprend le dégradé de sa page (même teinte que l'en-tête de la page) ; Paramètres seul en
+  gris ; le mode Pro est un bouton rectangulaire gris acier avec une texture rouge/orange et son nom en bordeaux cerné de noir.
+- **Cases à cocher** : carré adouci de 19 px, rempli du dégradé de marque avec une coche blanche qui grandit à la sélection.
+- **Couleurs d'état** : vert à jour, ambre à vérifier, rouge à faire en premier ; les listes d'amélioration et de pilotes sont
+  classées dans cet ordre.
+- **Marque** : le signe est plus aérien (rubans arrondis plus fins, sans fond), l'icône de la barre des tâches est
+  transparente ; l'ouverture se joue quand la fenêtre est réellement affichée.
+
 ## Jetons (`src/FrameCore.UI/Themes`)
 
 | Fichier | Contenu |
