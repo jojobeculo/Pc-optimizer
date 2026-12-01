@@ -26,6 +26,7 @@
             <i:ResourceKeyConverter x:Key="Res"/>
             <i:MinWidthToVisibilityConverter x:Key="MinWidthVis"/>
             <i:TempToBrushConverter x:Key="TempBrush"/>
+            <i:PluralWordConverter x:Key="PluralWord"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

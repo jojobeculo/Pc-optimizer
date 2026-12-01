@@ -13,13 +13,15 @@
             </StackPanel>
             <TextBlock Text="{i:Loc bench.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,14" MaxWidth="820" HorizontalAlignment="Left"/>
 
-            <WrapPanel Margin="0,0,0,10">
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc bench.tab.quick}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=quick}"/>
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc bench.tab.lab}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=lab}"/>
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc bench.tab.ingame}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=ingame}"/>
-            </WrapPanel>
+            <Border Style="{StaticResource TabStrip}">
+                <WrapPanel>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc bench.tab.quick}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=quick}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc bench.tab.lab}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=lab}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc bench.tab.ingame}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=ingame}"/>
+                </WrapPanel>
+            </Border>
             <!-- What the chosen tab is for -->
-            <DockPanel Margin="2,-6,0,14" MaxWidth="860" HorizontalAlignment="Left">
+            <DockPanel Margin="1,0,0,16" MaxWidth="860" HorizontalAlignment="Left">
                 <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Info}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,2,7,0" VerticalAlignment="Top"/>
                 <TextBlock Text="{Binding SectionDescription}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"/>
             </DockPanel>

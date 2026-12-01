@@ -50,12 +50,13 @@
                             <i:Icon Glyph="{StaticResource Icon.Search}" Width="22" Height="22" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,10,0"/>
                             <TextBlock Text="{i:Loc detective.hero.title}" Style="{StaticResource Text.Section}" Margin="0"/>
                         </StackPanel>
-                        <TextBlock Text="{i:Loc detective.hero.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,6,0,12" MaxWidth="720" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{i:Loc detective.hero.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,6,0,14" MaxWidth="720" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{i:Loc detective.depthLabel}" Style="{StaticResource Text.Overline}" Margin="0,0,0,6"/>
                         <WrapPanel>
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc detective.mode.quick}" IsChecked="{Binding Deep, Converter={StaticResource Eq}, ConverterParameter=False}" IsEnabled="{Binding Running, Converter={StaticResource Not}}"/>
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc detective.mode.deep}" IsChecked="{Binding Deep, Converter={StaticResource Eq}, ConverterParameter=True}" IsEnabled="{Binding Running, Converter={StaticResource Not}}"/>
                         </WrapPanel>
-                        <TextBlock Text="{i:Loc detective.levelFor}" Style="{StaticResource Text.Caption}" Margin="0,8,0,2"/>
+                        <TextBlock Text="{i:Loc detective.levelFor}" Style="{StaticResource Text.Overline}" Margin="0,8,0,6"/>
                         <WrapPanel>
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc profile.Balanced}" IsChecked="{Binding Level, Converter={StaticResource Eq}, ConverterParameter=Balanced}"/>
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc profile.Performance}" IsChecked="{Binding Level, Converter={StaticResource Eq}, ConverterParameter=Performance}"/>
@@ -66,13 +67,57 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <Button Style="{StaticResource Button.Primary}" Command="{Binding StartCommand}" IsEnabled="{Binding Running, Converter={StaticResource Not}}" MinWidth="220">
                             <StackPanel Orientation="Horizontal">
-                                <i:Icon Glyph="{StaticResource Icon.Play}" Width="15" Height="15" Foreground="{DynamicResource Brush.OnAccent}" Margin="0,0,8,0"/>
+                                <i:Icon Glyph="{StaticResource Icon.Play}" Width="15" Height="15" Foreground="#FFFFFF" Margin="0,0,8,0"/>
                                 <TextBlock Text="{i:Loc detective.start}"/>
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource Button.Secondary}" Content="{i:Loc common.cancel}" Command="{Binding CancelCommand}" Margin="0,8,0,0" Visibility="{Binding Running, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
                 </Grid>
+            </Border>
+
+            <!-- Before the first investigation: what it looks at -->
+            <Border Style="{StaticResource Card}" Visibility="{Binding ShowIntro, Converter={StaticResource BoolToVis}}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{i:Loc detective.intro.title}" Style="{StaticResource Text.CardTitle}" Margin="0,0,0,14"/>
+                    <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={StaticResource WidthToColumns}, ConverterParameter=860:3:5}">
+                    <StackPanel Margin="0,0,18,14">
+                        <Border Width="34" Height="34" CornerRadius="9" Background="#FF6B2C" HorizontalAlignment="Left">
+                            <i:Icon Glyph="{StaticResource Icon.Activity}" Width="18" Height="18" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                        </Border>
+                        <TextBlock Text="{i:Loc detective.intro.proc}" Style="{StaticResource Text.CardTitle}" Margin="0,10,0,3"/>
+                        <TextBlock Text="{i:Loc detective.intro.proc.desc}" Style="{StaticResource Text.Muted}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,18,14">
+                        <Border Width="34" Height="34" CornerRadius="9" Background="#5B5FEF" HorizontalAlignment="Left">
+                            <i:Icon Glyph="{StaticResource Icon.Drivers}" Width="18" Height="18" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                        </Border>
+                        <TextBlock Text="{i:Loc detective.intro.drivers}" Style="{StaticResource Text.CardTitle}" Margin="0,10,0,3"/>
+                        <TextBlock Text="{i:Loc detective.intro.drivers.desc}" Style="{StaticResource Text.Muted}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,18,14">
+                        <Border Width="34" Height="34" CornerRadius="9" Background="#0EA5E9" HorizontalAlignment="Left">
+                            <i:Icon Glyph="{StaticResource Icon.Network}" Width="18" Height="18" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                        </Border>
+                        <TextBlock Text="{i:Loc detective.intro.net}" Style="{StaticResource Text.CardTitle}" Margin="0,10,0,3"/>
+                        <TextBlock Text="{i:Loc detective.intro.net.desc}" Style="{StaticResource Text.Muted}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,18,14">
+                        <Border Width="34" Height="34" CornerRadius="9" Background="#10B981" HorizontalAlignment="Left">
+                            <i:Icon Glyph="{StaticResource Icon.Shield}" Width="18" Height="18" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                        </Border>
+                        <TextBlock Text="{i:Loc detective.intro.stab}" Style="{StaticResource Text.CardTitle}" Margin="0,10,0,3"/>
+                        <TextBlock Text="{i:Loc detective.intro.stab.desc}" Style="{StaticResource Text.Muted}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,18,14">
+                        <Border Width="34" Height="34" CornerRadius="9" Background="#8B5CF6" HorizontalAlignment="Left">
+                            <i:Icon Glyph="{StaticResource Icon.Chip}" Width="18" Height="18" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                        </Border>
+                        <TextBlock Text="{i:Loc detective.intro.hw}" Style="{StaticResource Text.CardTitle}" Margin="0,10,0,3"/>
+                        <TextBlock Text="{i:Loc detective.intro.hw.desc}" Style="{StaticResource Text.Muted}"/>
+                    </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
             </Border>
 
             <!-- Progress -->

@@ -5,6 +5,9 @@
     <Color x:Key="Color.Accent">#FF6B2C</Color>
     <Color x:Key="Color.Card">#FFFFFF</Color>
     <Color x:Key="Color.Shadow">#5A4632</Color>
+    <SolidColorBrush x:Key="Brush.Shadow" Color="#5A4632"/>
+    <!-- Tint laid over the blurred page under the floating top bar -->
+    <SolidColorBrush x:Key="Brush.Frost" Color="#99F6F3EE"/>
     <SolidColorBrush x:Key="Brush.Bg0" Color="#F6F3EE"/>
     <SolidColorBrush x:Key="Brush.Bg1" Color="#EFE9E0"/>
     <SolidColorBrush x:Key="Brush.Card" Color="#FFFFFF"/>

@@ -12,24 +12,28 @@
             </StackPanel>
             <TextBlock Text="{i:Loc hw.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,18"/>
 
-            <WrapPanel Margin="0,0,0,14">
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc hw.cpu}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=cpu}"/>
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc hw.gpu}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=gpu}"/>
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc hw.ram}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=ram}"/>
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc hw.board}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=board}"/>
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc hw.storage}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=storage}"/>
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc hw.display}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=display}"/>
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc hw.network}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=network}"/>
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc hw.windows}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=windows}"/>
-                <RadioButton Style="{StaticResource Segment}" Content="{i:Loc dq.title}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=quality}"/>
-            </WrapPanel>
+            <Border Style="{StaticResource TabStrip}">
+                <WrapPanel>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.cpu}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=cpu}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.gpu}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=gpu}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.ram}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=ram}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.board}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=board}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.storage}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=storage}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.display}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=display}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.network}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=network}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.windows}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=windows}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc dq.title}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=quality}"/>
+                </WrapPanel>
+            </Border>
 
             <!-- CPU -->
             <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=cpu}">
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="{i:Loc hw.live}" Style="{StaticResource Text.Section}"/>
-                        <TextBlock Text="{Binding CpuLive}" Style="{StaticResource Text.Muted}" Margin="0,0,0,8"/>
+                        <ItemsControl ItemsSource="{Binding CpuStats}" ItemTemplate="{StaticResource LiveStatTile}" Margin="0,2,0,8" Focusable="False">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        </ItemsControl>
                         <i:SparkChart Values="{Binding CpuHistory}" Height="80" Stroke="{DynamicResource Brush.Chart1}" Fill="{DynamicResource Brush.ChartFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                         <TextBlock Text="{i:Loc hw.perCore}" Style="{StaticResource Text.Caption}" Margin="0,10,0,4"/>
                         <ItemsControl ItemsSource="{Binding PerCore}">
@@ -55,7 +59,9 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="{i:Loc hw.live}" Style="{StaticResource Text.Section}"/>
-                        <TextBlock Text="{Binding GpuLive}" Style="{StaticResource Text.Muted}" Margin="0,0,0,8"/>
+                        <ItemsControl ItemsSource="{Binding GpuStats}" ItemTemplate="{StaticResource LiveStatTile}" Margin="0,2,0,8" Focusable="False">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        </ItemsControl>
                         <i:SparkChart Values="{Binding GpuHistory}" Height="80" Stroke="{DynamicResource Brush.Chart2}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                     </StackPanel>
                 </Border>
@@ -107,7 +113,9 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="{i:Loc hw.live}" Style="{StaticResource Text.Section}"/>
-                        <TextBlock Text="{Binding RamLive}" Style="{StaticResource Text.Muted}" Margin="0,0,0,8"/>
+                        <ItemsControl ItemsSource="{Binding RamStats}" ItemTemplate="{StaticResource LiveStatTile}" Margin="0,2,0,8" Focusable="False">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        </ItemsControl>
                         <i:SparkChart Values="{Binding RamHistory}" Height="80" Stroke="{DynamicResource Brush.Chart3}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                         <TextBlock Text="{i:Loc ram.noCleaner}" Style="{StaticResource Text.Caption}" Margin="0,8,0,0"/>
                     </StackPanel>

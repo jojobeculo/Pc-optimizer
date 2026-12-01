@@ -94,72 +94,133 @@
         </Border>
 
         <!-- ===================== Content ===================== -->
-        <Grid Grid.Column="1" Background="{DynamicResource Brush.PageGlow}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+        <Grid Grid.Column="1">
+            <!-- Page surface: everything that scrolls. The top bar floats over it and shows it blurred, like frosted glass. -->
+            <Border x:Name="PageSurface" Background="{DynamicResource Brush.Bg0}">
+                <Grid Background="{DynamicResource Brush.PageGlow}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <i:TransitionContentControl Content="{Binding CurrentPage, Converter={StaticResource ViewCache}}" Focusable="False"/>
 
-            <!-- Top bar: what happened last + global action -->
-            <Border Padding="40,16,40,4">
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Command="{Binding RunDiagnosticCommand}"
+                    <!-- Activity bar: always says what is running (indeterminate when the duration is unknown) -->
+                    <Border Grid.Row="1" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="40,12"
+                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Activity}" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,10,0"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding BusyText}" Style="{StaticResource Text.Muted}" Margin="0,0,0,6"/>
+                                <ProgressBar IsIndeterminate="True" Height="4"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Floating top bar: what happened last, live CPU / GPU / RAM, global action. No frame: the page shows through, blurred. -->
+            <Grid x:Name="TopBar" VerticalAlignment="Top">
+                <Grid x:Name="Frost" IsHitTestVisible="False" Margin="0,0,0,-16">
+                    <Grid.OpacityMask>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#FF000000" Offset="0"/>
+                            <GradientStop Color="#FF000000" Offset="0.7"/>
+                            <GradientStop Color="#00000000" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Grid.OpacityMask>
+                    <Rectangle Fill="{DynamicResource Brush.Bg0}"/>
+                    <Rectangle>
+                        <Rectangle.Fill>
+                            <VisualBrush x:Name="FrostBrush" Visual="{Binding ElementName=PageSurface}" ViewboxUnits="Absolute" Viewbox="0,0,1,1" Stretch="Fill"/>
+                        </Rectangle.Fill>
+                        <Rectangle.Effect><BlurEffect Radius="28" KernelType="Gaussian" RenderingBias="Performance"/></Rectangle.Effect>
+                    </Rectangle>
+                    <Rectangle Fill="{DynamicResource Brush.Frost}"/>
+                </Grid>
+
+                <DockPanel Margin="40,14,40,12">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Command="{Binding RunDiagnosticCommand}" VerticalAlignment="Center"
                             IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" AutomationProperties.Name="{i:Loc home.runDiagnostic}">
                         <StackPanel Orientation="Horizontal">
                             <i:Icon Glyph="{StaticResource Icon.Refresh}" Width="15" Height="15" Foreground="{DynamicResource Brush.Text}" Margin="0,0,8,0"/>
                             <TextBlock Text="{i:Loc home.runDiagnostic}"/>
                         </StackPanel>
                     </Button>
-<!-- Live strip: real-time CPU / GPU / RAM, animated, on every page -->
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center" x:Name="LiveStrip"
-                                Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource MinWidthVis}, ConverterParameter=1360}">
-                        <Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="999" Padding="14,5" Margin="0,0,8,0" ToolTip="{i:Loc live.cpu}">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,4,0" VerticalAlignment="Center" x:Name="LiveStrip"
+                                Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource MinWidthVis}, ConverterParameter=1280}">
+                        <!-- CPU: frameless, its line glows in its own colour over the frosted bar -->
+                        <Grid Margin="0,0,24,0" VerticalAlignment="Center" ToolTip="{i:Loc live.cpu}">
+                            <Border Width="120" Height="28" HorizontalAlignment="Right" Margin="0,6,-8,-2" Opacity="0.22" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FF6B2C" Offset="0"/><GradientStop Color="#FF6B2C" Offset="0.7"/><GradientStop Color="#00FF6B2C" Offset="1"/></LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Effect><BlurEffect Radius="16"/></Border.Effect>
+                            </Border>
                             <StackPanel Orientation="Horizontal">
-                                <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-                                    <TextBlock Text="CPU" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Chart1}"/>
-                                    <TextBlock Text="{Binding Home.CpuUsage}" FontSize="12.5" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}" MinWidth="44"/>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,10,0" MinWidth="44">
+                                    <TextBlock Text="CPU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Chart1}"/>
+                                    <TextBlock Text="{Binding Home.CpuUsage}" FontSize="15" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}"/>
                                 </StackPanel>
-                                <i:SparkChart Width="64" Height="24" Values="{Binding Home.CpuHistory}" Capacity="120" Maximum="100" Stroke="{DynamicResource Brush.Chart1}" Fill="{DynamicResource Brush.ChartFill}"/>
+                                <i:SparkChart Width="86" Height="32" Values="{Binding Home.CpuHistory}" Capacity="60" Maximum="100" StrokeThickness="2" Stroke="{DynamicResource Brush.Chart1}"
+                                              AutomationProperties.Name="{i:Loc live.cpu}">
+                                    <i:SparkChart.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#66FF6B2C" Offset="0"/><GradientStop Color="#00FF6B2C" Offset="1"/></LinearGradientBrush>
+                                    </i:SparkChart.Fill>
+                                    <i:SparkChart.Effect><DropShadowEffect Color="#FF6B2C" BlurRadius="9" ShadowDepth="2" Direction="270" Opacity="0.5"/></i:SparkChart.Effect>
+                                </i:SparkChart>
                             </StackPanel>
-                        </Border><Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="999" Padding="14,5" Margin="0,0,8,0" ToolTip="{i:Loc live.gpu}">
+                        </Grid>
+                        <!-- GPU: frameless, its line glows in its own colour over the frosted bar -->
+                        <Grid Margin="0,0,24,0" VerticalAlignment="Center" ToolTip="{i:Loc live.gpu}">
+                            <Border Width="120" Height="28" HorizontalAlignment="Right" Margin="0,6,-8,-2" Opacity="0.22" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#002F7BF6" Offset="0"/><GradientStop Color="#2F7BF6" Offset="0.7"/><GradientStop Color="#002F7BF6" Offset="1"/></LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Effect><BlurEffect Radius="16"/></Border.Effect>
+                            </Border>
                             <StackPanel Orientation="Horizontal">
-                                <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-                                    <TextBlock Text="GPU" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Chart2}"/>
-                                    <TextBlock Text="{Binding Home.GpuUsage}" FontSize="12.5" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}" MinWidth="44"/>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,10,0" MinWidth="44">
+                                    <TextBlock Text="GPU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Chart2}"/>
+                                    <TextBlock Text="{Binding Home.GpuUsage}" FontSize="15" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}"/>
                                 </StackPanel>
-                                <i:SparkChart Width="64" Height="24" Values="{Binding Home.GpuHistory}" Capacity="120" Maximum="100" Stroke="{DynamicResource Brush.Chart2}" Fill="{DynamicResource Brush.ChartFill}"/>
+                                <i:SparkChart Width="86" Height="32" Values="{Binding Home.GpuHistory}" Capacity="60" Maximum="100" StrokeThickness="2" Stroke="{DynamicResource Brush.Chart2}"
+                                              AutomationProperties.Name="{i:Loc live.gpu}">
+                                    <i:SparkChart.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#662F7BF6" Offset="0"/><GradientStop Color="#002F7BF6" Offset="1"/></LinearGradientBrush>
+                                    </i:SparkChart.Fill>
+                                    <i:SparkChart.Effect><DropShadowEffect Color="#2F7BF6" BlurRadius="9" ShadowDepth="2" Direction="270" Opacity="0.5"/></i:SparkChart.Effect>
+                                </i:SparkChart>
                             </StackPanel>
-                        </Border><Border Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="999" Padding="14,5" Margin="0,0,8,0" ToolTip="{i:Loc live.ram}">
+                        </Grid>
+                        <!-- RAM: frameless, its line glows in its own colour over the frosted bar -->
+                        <Grid Margin="0,0,24,0" VerticalAlignment="Center" ToolTip="{i:Loc live.ram}">
+                            <Border Width="120" Height="28" HorizontalAlignment="Right" Margin="0,6,-8,-2" Opacity="0.22" IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#008B5CF6" Offset="0"/><GradientStop Color="#8B5CF6" Offset="0.7"/><GradientStop Color="#008B5CF6" Offset="1"/></LinearGradientBrush>
+                                </Border.Background>
+                                <Border.Effect><BlurEffect Radius="16"/></Border.Effect>
+                            </Border>
                             <StackPanel Orientation="Horizontal">
-                                <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
-                                    <TextBlock Text="RAM" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Chart3}"/>
-                                    <TextBlock Text="{Binding Home.RamUsage}" FontSize="12.5" FontWeight="SemiBold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}" MinWidth="44"/>
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,10,0" MinWidth="44">
+                                    <TextBlock Text="RAM" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Chart3}"/>
+                                    <TextBlock Text="{Binding Home.RamUsage}" FontSize="15" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}"/>
                                 </StackPanel>
-                                <i:SparkChart Width="64" Height="24" Values="{Binding Home.RamHistory}" Capacity="120" Maximum="100" Stroke="{DynamicResource Brush.Chart3}" Fill="{DynamicResource Brush.ChartFill}"/>
+                                <i:SparkChart Width="86" Height="32" Values="{Binding Home.RamHistory}" Capacity="60" Maximum="100" StrokeThickness="2" Stroke="{DynamicResource Brush.Chart3}"
+                                              AutomationProperties.Name="{i:Loc live.ram}">
+                                    <i:SparkChart.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#668B5CF6" Offset="0"/><GradientStop Color="#008B5CF6" Offset="1"/></LinearGradientBrush>
+                                    </i:SparkChart.Fill>
+                                    <i:SparkChart.Effect><DropShadowEffect Color="#8B5CF6" BlurRadius="9" ShadowDepth="2" Direction="270" Opacity="0.5"/></i:SparkChart.Effect>
+                                </i:SparkChart>
                             </StackPanel>
-                        </Border>
+                        </Grid>
                     </StackPanel>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
                         <i:Icon Glyph="{StaticResource Icon.Clock}" Width="14" Height="14" Foreground="{DynamicResource Brush.TextFaint}" Margin="0,0,8,0"/>
-                        <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding StatusText}" VerticalAlignment="Center"/>
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding StatusText}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </DockPanel>
-            </Border>
-
-            <i:TransitionContentControl Grid.Row="1" Content="{Binding CurrentPage, Converter={StaticResource ViewCache}}" Focusable="False"/>
-
-            <!-- Activity bar: always says what is running (indeterminate when the duration is unknown) -->
-            <Border Grid.Row="2" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="40,12"
-                    Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
-                <DockPanel>
-                    <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Activity}" Width="16" Height="16" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,10,0"/>
-                    <StackPanel>
-                        <TextBlock Text="{Binding BusyText}" Style="{StaticResource Text.Muted}" Margin="0,0,0,6"/>
-                        <ProgressBar IsIndeterminate="True" Height="4"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
+            </Grid>
         </Grid>
     </Grid>
 </Window>

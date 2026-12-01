@@ -79,8 +79,10 @@ public sealed partial class DetectiveViewModel : ObservableObject
     public ObservableCollection<DriverRow> Drivers { get; } = new();
     public ObservableCollection<StabilityEvent> StabilityEvents { get; } = new();
 
-    [ObservableProperty] private bool _running;
-    [ObservableProperty] private bool _hasReport;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowIntro))] private bool _running;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowIntro))] private bool _hasReport;
+    /// <summary>Before the first investigation: show what it looks at instead of an empty page.</summary>
+    public bool ShowIntro => !Running && !HasReport;
     [ObservableProperty] private bool _deep = true;
     [ObservableProperty] private string _level = "Maximum";
     [ObservableProperty] private double _overall;

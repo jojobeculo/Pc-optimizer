@@ -38,9 +38,10 @@ public sealed partial class HardwareViewModel : ObservableObject, IDiagnosticCon
     [ObservableProperty] private double[] _cpuHistory = Array.Empty<double>();
     [ObservableProperty] private double[] _gpuHistory = Array.Empty<double>();
     [ObservableProperty] private double[] _ramHistory = Array.Empty<double>();
-    [ObservableProperty] private string _cpuLive = "";
-    [ObservableProperty] private string _gpuLive = "";
-    [ObservableProperty] private string _ramLive = "";
+    // Live measures as tiles (2.3.1): a big value per measure instead of one long sentence.
+    [ObservableProperty] private LiveStat[] _cpuStats = [];
+    [ObservableProperty] private LiveStat[] _gpuStats = [];
+    [ObservableProperty] private LiveStat[] _ramStats = [];
     [ObservableProperty] private double[] _perCore = Array.Empty<double>();
     [ObservableProperty] private string _latencyResult = "";
     [ObservableProperty] private bool _latencyRunning;
@@ -106,7 +107,7 @@ public sealed partial class HardwareViewModel : ObservableObject, IDiagnosticCon
         foreach (var row in new[]
         {
             new PropertyRow(Loc.T("hw.cpu.model"), p.Cpu.Name),
-            new PropertyRow(Loc.T("hw.cpu.vendor"), p.Cpu.Vendor.ToString()),
+            new PropertyRow(Loc.T("hw.cpu.vendor"), PropertyRow.Vendor(p.Cpu.Vendor)),
             new PropertyRow(Loc.T("hw.cpu.arch"), p.Cpu.Microarchitecture),
             new PropertyRow(Loc.T("hw.cpu.generation"), p.Cpu.Generation),
             new PropertyRow(Loc.T("hw.cpu.signature"), p.Cpu.Family > 0 ? $"Family {p.Cpu.Family:X} · Model {p.Cpu.Model:X} · Stepping {p.Cpu.Stepping}" : null),
@@ -126,7 +127,7 @@ public sealed partial class HardwareViewModel : ObservableObject, IDiagnosticCon
                 Title = g.Name + (g.IsIntegrated ? $" ({Loc.T("hw.gpu.integrated")})" : ""),
                 Rows = new()
                 {
-                    new(Loc.T("hw.gpu.vendor"), g.Vendor.ToString()), new(Loc.T("hw.gpu.arch"), g.Architecture),
+                    new(Loc.T("hw.gpu.vendor"), PropertyRow.Vendor(g.Vendor)), new(Loc.T("hw.gpu.arch"), g.Architecture),
                     new(Loc.T("hw.gpu.vram"), g.DedicatedVramBytes is > 0 and var v ? BytesConverter.Format(v) : null),
                     new(Loc.T("hw.gpu.driver"), g.DriverVersion is null ? null : $"{g.DriverVersion} ({g.DriverDate:d})"), new(Loc.T("hw.gpu.provider"), g.DriverProvider),
                     new(Loc.T("hw.gpu.wddm"), g.WddmVersion is { } w ? $"WDDM {w / 1000}.{w % 1000 / 100}" : null),
@@ -260,16 +261,38 @@ public sealed partial class HardwareViewModel : ObservableObject, IDiagnosticCon
         GpuHistory = _shell.Monitoring.GpuHistory.Snapshot();
         RamHistory = _shell.Monitoring.RamHistory.Snapshot();
         PerCore = s.Cpu.PerCore.ToArray();
-        CpuLive = Loc.T("hw.live.cpu", s.Cpu.TotalPercent?.ToString("0") ?? "–", s.Cpu.EffectiveMhz?.ToString("0") ?? "–",
-            s.CpuTemp?.ToString("0") ?? Loc.Unknown, s.Cpu.PerformanceLimitPercent?.ToString("0") ?? "–", s.CpuPowerW?.ToString("0") ?? Loc.Unknown);
+        static LiveStat Stat(string key, double? v, string format, string unit) =>
+            v is { } x && !double.IsNaN(x) ? new(Loc.T(key), x.ToString(format, CultureInfo.CurrentCulture), unit) : new(Loc.T(key), "—", "");
+        static LiveStat Text(string key, string value) => new(Loc.T(key), value, "");
+        CpuStats =
+        [
+            Stat("hw.stat.load", s.Cpu.TotalPercent, "0", " %"),
+            Stat("hw.stat.clock", s.Cpu.EffectiveMhz / 1000.0, "0.00", " GHz"),
+            Stat("hw.stat.temp", s.CpuTemp, "0", " °C"),
+            Stat("hw.stat.perf", s.Cpu.PerformanceLimitPercent, "0", " %"),
+            // 0 W is not a reading (virtual machines, missing sensor): say it is unknown rather than show 0.
+            Stat("hw.stat.power", s.CpuPowerW is > 0 ? s.CpuPowerW : null, "0", " W"),
+        ];
         var g = s.PrimaryGpu;
-        GpuLive = g == null ? "" : Loc.T("hw.live.gpu", g.UtilizationPercent?.ToString("0") ?? "–", (g.TemperatureC ?? s.GpuTemp)?.ToString("0") ?? Loc.Unknown,
-            g.CoreClockMhz?.ToString("0") ?? Loc.Unknown, g.PowerW?.ToString("0") ?? Loc.Unknown,
-            g.DedicatedUsedBytes is { } u ? BytesConverter.Format(u) : "–", g.LimitReasons.Count > 0 ? string.Join(", ", g.LimitReasons) : "–");
+        GpuStats = g == null ? [] :
+        [
+            Stat("hw.stat.load", g.UtilizationPercent, "0", " %"),
+            Stat("hw.stat.temp", g.TemperatureC ?? s.GpuTemp, "0", " °C"),
+            Stat("hw.stat.clock", g.CoreClockMhz, "0", " MHz"),
+            Stat("hw.stat.power", g.PowerW is > 0 ? g.PowerW : null, "0", " W"),
+            Text("hw.stat.vram", g.DedicatedUsedBytes is { } u ? BytesConverter.Format(u) : "—"),
+            Text("hw.stat.gpuLimit", g.LimitReasons.Count > 0 ? string.Join(", ", g.LimitReasons) : Loc.T("hw.stat.none")),
+        ];
         var m = s.Memory;
-        RamLive = Loc.T("hw.live.ram", BytesConverter.Format(m.UsedBytes), BytesConverter.Format(m.TotalBytes), BytesConverter.Format(m.AvailableBytes),
-            BytesConverter.Format(m.CommitBytes), BytesConverter.Format(m.CommitLimitBytes), BytesConverter.Format(m.StandbyBytes), BytesConverter.Format(m.ModifiedBytes),
-            m.HardFaultsPerSec?.ToString("0") ?? "–");
+        RamStats =
+        [
+            Text("hw.stat.ramUsed", BytesConverter.Format(m.UsedBytes) + " / " + BytesConverter.Format(m.TotalBytes)),
+            Text("hw.stat.ramFree", BytesConverter.Format(m.AvailableBytes)),
+            Text("hw.stat.commit", BytesConverter.Format(m.CommitBytes) + " / " + BytesConverter.Format(m.CommitLimitBytes)),
+            Text("hw.stat.standby", BytesConverter.Format(m.StandbyBytes)),
+            Text("hw.stat.modified", BytesConverter.Format(m.ModifiedBytes)),
+            Stat("hw.stat.faults", m.HardFaultsPerSec, "0", " /s"),
+        ];
         if (Section == "ram" && DateTime.Now - _lastProcessSample > TimeSpan.FromSeconds(5))
         {
             _lastProcessSample = DateTime.Now;
@@ -341,3 +364,6 @@ public sealed class DataQualityRow
     public string Source => Point.Source;
     public string Note => Point.Note ?? "";
 }
+
+/// <summary>One live measure shown as a tile: label, big value, small unit ("—" when the sensor gives nothing).</summary>
+public sealed record LiveStat(string Label, string Value, string Unit);

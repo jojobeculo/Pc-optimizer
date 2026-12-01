@@ -25,6 +25,9 @@ public sealed class SparkChart : FrameworkElement
         new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty FillProperty = DependencyProperty.Register(nameof(Fill), typeof(Brush), typeof(SparkChart),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty StrokeThicknessProperty = DependencyProperty.Register(nameof(StrokeThickness), typeof(double), typeof(SparkChart),
+        new FrameworkPropertyMetadata(1.6, FrameworkPropertyMetadataOptions.AffectsRender));
+    public double StrokeThickness { get => (double)GetValue(StrokeThicknessProperty); set => SetValue(StrokeThicknessProperty, value); }
     public static readonly DependencyProperty GridBrushProperty = DependencyProperty.Register(nameof(GridBrush), typeof(Brush), typeof(SparkChart),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty CapacityProperty = DependencyProperty.Register(nameof(Capacity), typeof(int), typeof(SparkChart),
@@ -119,7 +122,7 @@ public sealed class SparkChart : FrameworkElement
             area.Freeze();
             dc.DrawGeometry(fill, null, area);
         }
-        dc.DrawGeometry(null, new Pen(stroke, HeatScale ? 2.2 : 1.6) { LineJoin = PenLineJoin.Round }, geo);
+        dc.DrawGeometry(null, new Pen(stroke, HeatScale ? Math.Max(2.2, StrokeThickness) : StrokeThickness) { LineJoin = PenLineJoin.Round }, geo);
 
         // Hover: vertical guide + dot on the value under the mouse.
         if (_hover >= 0 && _hover < values.Count && !double.IsNaN(values[_hover]))

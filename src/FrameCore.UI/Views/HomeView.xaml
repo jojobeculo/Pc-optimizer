@@ -31,21 +31,24 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="{i:Loc home.health}" Style="{StaticResource Text.Overline}"/>
                         <TextBlock Text="{Binding HealthTitle}" Style="{StaticResource Text.Display}" FontSize="28" Margin="0,4,0,10" TextWrapping="Wrap"/>
-                        <WrapPanel Margin="0,0,0,12">
-                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.DangerSoft}">
-                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Danger}"><Run Text="{Binding Critical, Mode=OneWay}"/> <Run Text="{i:Loc home.critical}"/></TextBlock>
+                        <WrapPanel Margin="0,0,0,14">
+                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.SuccessSoft}" Visibility="{Binding AllClear, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Success}" Text="{i:Loc home.allClear}"/>
                             </Border>
-                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.WarningSoft}">
-                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Warning}"><Run Text="{Binding Warnings, Mode=OneWay}"/> <Run Text="{i:Loc home.warnings}"/></TextBlock>
+                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.DangerSoft}" Visibility="{Binding Critical, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Danger}"><Run Text="{Binding Critical, Mode=OneWay}"/> <Run Text="{Binding Critical, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=home.critical}"/></TextBlock>
                             </Border>
-                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.InfoSoft}">
-                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Info}"><Run Text="{Binding Suggestions, Mode=OneWay}"/> <Run Text="{i:Loc home.suggestions}"/></TextBlock>
+                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.WarningSoft}" Visibility="{Binding Warnings, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Warning}"><Run Text="{Binding Warnings, Mode=OneWay}"/> <Run Text="{Binding Warnings, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=home.warnings}"/></TextBlock>
+                            </Border>
+                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.InfoSoft}" Visibility="{Binding Suggestions, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Info}"><Run Text="{Binding Suggestions, Mode=OneWay}"/> <Run Text="{Binding Suggestions, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=home.suggestions}"/></TextBlock>
                             </Border>
                         </WrapPanel>
                         <WrapPanel>
                             <Button Style="{StaticResource Button.Primary}" Command="{Binding Shell.NavigateCommand}" CommandParameter="optimization" Margin="0,0,8,8">
                                 <StackPanel Orientation="Horizontal">
-                                    <i:Icon Glyph="{StaticResource Icon.Optimize}" Width="15" Height="15" Foreground="{DynamicResource Brush.OnAccent}" Margin="0,0,8,0"/>
+                                    <i:Icon Glyph="{StaticResource Icon.Optimize}" Width="15" Height="15" Foreground="#FFFFFF" Margin="0,0,8,0"/>
                                     <TextBlock Text="{i:Loc home.goOptimize}"/>
                                 </StackPanel>
                             </Button>
@@ -100,78 +103,110 @@
                 </DockPanel>
             </Border>
 
-            <!-- Hardware cards -->
-            <UniformGrid Columns="3" Margin="-7,0,-7,14">
+            <!-- Hardware cards: each row is as tall as its content; every component keeps its colour across the app -->
+            <Grid Margin="-7,0,-7,14">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <Border Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding CpuUsage}" Style="{StaticResource Text.Metric}" FontSize="22"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding CpuUsage}" Style="{StaticResource Text.Metric}" FontSize="22" Margin="10,0,0,0"/>
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#FF6B2C" Margin="0,0,12,0" VerticalAlignment="Top">
+                                <i:Icon Glyph="{StaticResource Icon.Chip}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                            </Border>
                             <StackPanel>
                                 <TextBlock Text="{i:Loc hw.cpu}" Style="{StaticResource Text.Caption}"/>
                                 <TextBlock Text="{Binding CpuName}" Style="{StaticResource Text.CardTitle}"/>
                             </StackPanel>
                         </DockPanel>
-                        <TextBlock Text="{Binding CpuDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
+                        <TextBlock Text="{Binding CpuDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,10"/>
                         <i:SparkChart Values="{Binding CpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart1}" Fill="{DynamicResource Brush.OrangeFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
-                        <WrapPanel Margin="0,8,0,0">
+                        <WrapPanel Margin="0,10,0,0">
                             <TextBlock Text="{Binding CpuTemp}" Style="{StaticResource Text.Muted}" Margin="0,0,14,0"/>
                             <TextBlock Text="{Binding CpuClock}" Style="{StaticResource Text.Muted}"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}" Margin="7">
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding GpuUsage}" Style="{StaticResource Text.Metric}" FontSize="22"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding GpuUsage}" Style="{StaticResource Text.Metric}" FontSize="22" Margin="10,0,0,0"/>
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#2F7BF6" Margin="0,0,12,0" VerticalAlignment="Top">
+                                <i:Icon Glyph="{StaticResource Icon.Gpu}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                            </Border>
                             <StackPanel>
                                 <TextBlock Text="{i:Loc hw.gpu}" Style="{StaticResource Text.Caption}"/>
                                 <TextBlock Text="{Binding GpuName}" Style="{StaticResource Text.CardTitle}"/>
                             </StackPanel>
                         </DockPanel>
-                        <TextBlock Text="{Binding GpuDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
+                        <TextBlock Text="{Binding GpuDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,10"/>
                         <i:SparkChart Values="{Binding GpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart2}" Fill="{DynamicResource Brush.BlueFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
-                        <WrapPanel Margin="0,8,0,0">
+                        <WrapPanel Margin="0,10,0,0">
                             <TextBlock Text="{Binding GpuTemp}" Style="{StaticResource Text.Muted}" Margin="0,0,14,0"/>
                             <TextBlock Text="{Binding GpuVram}" Style="{StaticResource Text.Muted}"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}" Margin="7">
+                <Border Grid.Column="2" Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding RamUsage}" Style="{StaticResource Text.Metric}" FontSize="22"/>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding RamUsage}" Style="{StaticResource Text.Metric}" FontSize="22" Margin="10,0,0,0"/>
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#8B5CF6" Margin="0,0,12,0" VerticalAlignment="Top">
+                                <i:Icon Glyph="{StaticResource Icon.Ram}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                            </Border>
                             <StackPanel>
                                 <TextBlock Text="{i:Loc hw.ram}" Style="{StaticResource Text.Caption}"/>
                                 <TextBlock Text="{Binding RamTotal}" Style="{StaticResource Text.CardTitle}"/>
                             </StackPanel>
                         </DockPanel>
-                        <TextBlock Text="{Binding RamDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
+                        <TextBlock Text="{Binding RamDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,10"/>
                         <i:SparkChart Values="{Binding RamHistory}" Height="54" Stroke="{DynamicResource Brush.Chart3}" Fill="{DynamicResource Brush.PurpleFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}" Margin="7">
+                <Border Grid.Row="1" Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
-                        <TextBlock Text="{i:Loc hw.storage}" Style="{StaticResource Text.Caption}"/>
-                        <TextBlock Text="{Binding StorageTitle}" Style="{StaticResource Text.CardTitle}"/>
-                        <TextBlock Text="{Binding StorageDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
-                        <ProgressBar Value="{Binding SystemFreePercent, Mode=OneWay}" Maximum="100"/>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#12A89A" Margin="0,0,12,0" VerticalAlignment="Top">
+                                <i:Icon Glyph="{StaticResource Icon.Disk}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="{i:Loc hw.storage}" Style="{StaticResource Text.Caption}"/>
+                                <TextBlock Text="{Binding StorageTitle}" Style="{StaticResource Text.CardTitle}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="{Binding StorageDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,10"/>
+                        <ProgressBar Value="{Binding SystemFreePercent, Mode=OneWay}" Maximum="100" Margin="44,0,0,0" Foreground="#12A89A"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}" Margin="7">
+                <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
-                        <TextBlock Text="{i:Loc hw.display}" Style="{StaticResource Text.Caption}"/>
-                        <TextBlock Text="{Binding DisplayTitle}" Style="{StaticResource Text.CardTitle}"/>
-                        <TextBlock Text="{Binding DisplayDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,0"/>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#0EA5E9" Margin="0,0,12,0" VerticalAlignment="Top">
+                                <i:Icon Glyph="{StaticResource Icon.Monitor}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="{i:Loc hw.display}" Style="{StaticResource Text.Caption}"/>
+                                <TextBlock Text="{Binding DisplayTitle}" Style="{StaticResource Text.CardTitle}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="{Binding DisplayDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,0"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Card}" Margin="7">
+                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
-                        <TextBlock Text="{i:Loc hw.windows}" Style="{StaticResource Text.Caption}"/>
-                        <TextBlock Text="{Binding WindowsTitle}" Style="{StaticResource Text.CardTitle}"/>
-                        <TextBlock Text="{Binding WindowsDetail}" Style="{StaticResource Text.Muted}" Margin="0,4,0,0"/>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#F5A300" Margin="0,0,12,0" VerticalAlignment="Top">
+                                <i:Icon Glyph="{StaticResource Icon.Layers}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="{i:Loc hw.windows}" Style="{StaticResource Text.Caption}"/>
+                                <TextBlock Text="{Binding WindowsTitle}" Style="{StaticResource Text.CardTitle}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="{Binding WindowsDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,0"/>
                     </StackPanel>
                 </Border>
-            </UniformGrid>
+            </Grid>
 
             <TextBlock Text="{i:Loc home.findings}" Style="{StaticResource Text.Section}"/>
             <TextBlock Text="{i:Loc home.noDiagnostic}" Style="{StaticResource Text.Muted}" Visibility="{Binding HasDiagnostic, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>

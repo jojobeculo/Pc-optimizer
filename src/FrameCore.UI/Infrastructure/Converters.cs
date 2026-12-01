@@ -199,3 +199,20 @@ public sealed class ViewCacheConverter : IValueConverter
 
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => Binding.DoNothing;
 }
+
+/// <summary>
+/// The word that follows a count, agreed with it: <c>{Binding Count, Converter={StaticResource PluralWord}, ConverterParameter=home.warnings}</c>
+/// gives "avertissement" for 1 and "avertissements" for 2 (the count itself stays in its own Run, so it can be bold).
+/// </summary>
+public sealed class PluralWordConverter : IValueConverter
+{
+    public object Convert(object value, Type t, object p, CultureInfo c)
+    {
+        var word = FrameCore.Core.Localization.Loc.Instance.Get(p?.ToString() ?? "");
+        var n = System.Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+        if (n.Length == 0) return word;
+        var agreed = FrameCore.Core.Localization.Plural.Agree(n + " " + word, FrameCore.Core.Localization.Loc.Language);
+        return agreed.Length > n.Length + 1 ? agreed[(n.Length + 1)..] : word;
+    }
+    public object ConvertBack(object value, Type t, object p, CultureInfo c) => Binding.DoNothing;
+}

@@ -12,11 +12,15 @@
             </StackPanel>
             <TextBlock Text="{i:Loc oc.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,18"/>
 
-            <Border Style="{StaticResource Banner}" Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock Text="{i:Loc oc.warning}" Style="{StaticResource Text.Body}"/>
-                    <CheckBox Content="{i:Loc oc.ack}" IsChecked="{Binding AcknowledgeRisk}" Margin="0,8,0,0"/>
-                </StackPanel>
+            <!-- A risk, so it says so in amber (not the neutral information blue) -->
+            <Border Style="{StaticResource Banner}" Background="{DynamicResource Brush.WarningSoft}" Margin="0,0,0,18" Padding="16,14">
+                <DockPanel>
+                    <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Warning}" Width="18" Height="18" Foreground="{DynamicResource Brush.Warning}" Margin="0,1,12,0" VerticalAlignment="Top"/>
+                    <StackPanel>
+                        <TextBlock Text="{i:Loc oc.warning}" Style="{StaticResource Text.Body}"/>
+                        <CheckBox Content="{i:Loc oc.ack}" IsChecked="{Binding AcknowledgeRisk}" Margin="0,10,0,0" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </DockPanel>
             </Border>
 
             <!-- CPU -->
@@ -36,7 +40,7 @@
                         <ItemsControl ItemsSource="{Binding CpuReport.Notes}" Margin="0,8,0,0">
                             <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" Style="{StaticResource Text.Muted}" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="{i:Loc oc.cpu.bios}" Style="{StaticResource Text.CardTitle}" Margin="0,10,0,4"/>
+                        <TextBlock Text="{i:Loc oc.cpu.bios}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,4" Visibility="{Binding CpuReport.BiosSteps.Count, Converter={StaticResource BoolToVis}}"/>
                         <ItemsControl ItemsSource="{Binding CpuReport.BiosSteps}">
                             <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='› {0}'}" Style="{StaticResource Text.Muted}" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -59,12 +63,12 @@
                                         Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="benchmark"/>
                             </WrapPanel>
                         </StackPanel>
-                        <TextBlock Text="{i:Loc oc.cpu.tools}" Style="{StaticResource Text.CardTitle}" Margin="0,10,0,4"/>
+                        <TextBlock Text="{i:Loc oc.cpu.tools}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,4" Visibility="{Binding CpuReport.Tools.Count, Converter={StaticResource BoolToVis}}"/>
                         <ItemsControl ItemsSource="{Binding CpuReport.Tools}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal">
-                                        <Button Style="{StaticResource Button.Ghost}" Content="{Binding Name}" ToolTip="{Binding Url}"
+                                        <Button Style="{StaticResource Button.Link}" Content="{Binding Name}" ToolTip="{Binding Url}"
                                                 Command="{Binding DataContext.OpenUriCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Url}"/>
                                         <TextBlock Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
                                                    Text="{Binding Installed, Converter={StaticResource LocKey}, ConverterParameter=oc.installed.}"/>
@@ -308,7 +312,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding SelectedGpu.Available, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
                     <StackPanel>
                         <TextBlock Text="{Binding SelectedGpu.UnavailableReason}" Style="{StaticResource Text.Body}"/>
-                        <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Content="{Binding SelectedGpu.OfficialTool}"
+                        <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Content="{Binding SelectedGpu.OfficialTool}"
                                 Command="{Binding OpenUriCommand}" CommandParameter="{Binding SelectedGpu.OfficialToolUrl}"/>
                     </StackPanel>
                 </Border>

@@ -10,6 +10,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         FitToWorkArea();
+        // The frosted top bar shows exactly the part of the page that lies under it.
+        Frost.SizeChanged += (_, e) => FrostBrush.Viewbox = new Rect(0, 0, Math.Max(1, e.NewSize.Width), Math.Max(1, e.NewSize.Height));
         SourceInitialized += (_, _) => ApplyTitleBarTheme(((App)Application.Current).Resources["Brush.Bg0"] is System.Windows.Media.SolidColorBrush b && b.Color.R < 128);
     }
 

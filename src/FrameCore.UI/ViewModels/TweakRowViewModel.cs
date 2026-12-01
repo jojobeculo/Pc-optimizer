@@ -97,5 +97,21 @@ public sealed class PropertyRow
     public string Label { get; init; } = "";
     public string Value { get; init; } = "";
     public PropertyRow() { }
-    public PropertyRow(string label, string? value) { Label = label; Value = string.IsNullOrWhiteSpace(value) ? Loc.Unknown : value; }
+    public PropertyRow(string label, string? value) { Label = label; Value = Clean(value); }
+
+    /// <summary>What Windows sometimes reports for "nothing" ("None", "Unknown", "To Be Filled By O.E.M.") reads as unknown.</summary>
+    private static string Clean(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return Loc.Unknown;
+        var v = value.Trim();
+        return v.Equals("None", StringComparison.OrdinalIgnoreCase) || v.Equals("Unknown", StringComparison.OrdinalIgnoreCase)
+            || v.Equals("Other", StringComparison.OrdinalIgnoreCase) || v.StartsWith("To Be Filled", StringComparison.OrdinalIgnoreCase)
+            || v.Equals("Default string", StringComparison.OrdinalIgnoreCase) ? Loc.Unknown : v;
+    }
+
+    /// <summary>Vendor names as people write them (AMD, NVIDIA), not as the enum spells them.</summary>
+    public static string Vendor(Enum vendor) => vendor.ToString() switch
+    {
+        "Amd" => "AMD", "Nvidia" => "NVIDIA", "Intel" => "Intel", "Microsoft" => "Microsoft", _ => Loc.Unknown,
+    };
 }

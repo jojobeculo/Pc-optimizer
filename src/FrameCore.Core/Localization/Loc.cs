@@ -74,7 +74,7 @@ public sealed class Loc : INotifyPropertyChanged
     {
         var s = Instance.Get(key);
         if (args.Length == 0) return s;
-        try { return string.Format(CultureInfo.CurrentCulture, s, args); }
+        try { return Plural.Agree(string.Format(CultureInfo.CurrentCulture, s, args), Instance.CurrentLanguage); }
         catch (FormatException) { return s; }
     }
 

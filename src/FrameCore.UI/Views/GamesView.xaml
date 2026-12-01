@@ -73,14 +73,18 @@
             <!-- Automatic game profile -->
             <Border Style="{StaticResource Card.Hero}" Margin="0,0,0,14" Padding="20,16">
                 <DockPanel>
-                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding GameProfile.Enabled}" VerticalAlignment="Center"
-                              AutomationProperties.Name="{i:Loc gameprofile.title}"/>
-                    <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="12" Background="{DynamicResource Brush.AccentSoft}" Margin="0,0,14,0" VerticalAlignment="Top">
+                    <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="10" Background="{DynamicResource Brush.AccentSoft}" Margin="0,0,14,0" VerticalAlignment="Top">
                         <i:Icon Glyph="{StaticResource Icon.Games}" Width="20" Height="20" Foreground="{DynamicResource Brush.Accent}"/>
                     </Border>
                     <StackPanel>
-                        <TextBlock Text="{i:Loc gameprofile.title}" Style="{StaticResource Text.CardTitle}" FontSize="16"/>
-                        <TextBlock Text="{i:Loc gameprofile.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,8" MaxWidth="760" HorizontalAlignment="Left"/>
+                        <!-- The switch sits on the title line: what it turns on is read first, then the switch -->
+                        <DockPanel>
+                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding GameProfile.Enabled}" VerticalAlignment="Center" Margin="16,0,0,0"
+                                      AutomationProperties.Name="{i:Loc gameprofile.title}"/>
+                            <TextBlock Text="{i:Loc gameprofile.title}" Style="{StaticResource Text.CardTitle}" FontSize="16" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock Text="{i:Loc gameprofile.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,12" MaxWidth="760" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{i:Loc gameprofile.levelLabel}" Style="{StaticResource Text.Overline}" Margin="0,0,0,6"/>
                         <WrapPanel>
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc profile.Balanced}" IsChecked="{Binding GameProfileLevel, Converter={StaticResource Eq}, ConverterParameter=Balanced}"/>
                             <RadioButton Style="{StaticResource Segment}" Content="{i:Loc profile.Performance}" IsChecked="{Binding GameProfileLevel, Converter={StaticResource Eq}, ConverterParameter=Performance}"/>
@@ -161,13 +165,17 @@
             <ItemsControl ItemsSource="{Binding Showcase}" ItemTemplate="{StaticResource ShowcaseCard}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             </ItemsControl>
-            <Border Style="{StaticResource Banner}" Margin="0,0,0,12">
+            <!-- Where the "after" figure comes from: a quiet note with the two ways to measure for real -->
+            <Border Style="{StaticResource Inset}" Margin="0,2,0,12" Padding="16,14">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0">
-                        <Button Style="{StaticResource Button.Small}" Content="{i:Loc games.measureInGame}" Command="{Binding MeasureInGameCommand}" Margin="0,0,0,6"/>
-                        <Button Style="{StaticResource Button.Small}" Content="{i:Loc games.goBench}" Command="{Binding GoBenchmarkCommand}"/>
+                    <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Info}" Width="16" Height="16" Foreground="{DynamicResource Brush.Info}" Margin="0,1,12,0" VerticalAlignment="Top"/>
+                    <StackPanel>
+                        <TextBlock Text="{i:Loc games.howGain}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" MaxWidth="900" HorizontalAlignment="Left"/>
+                        <WrapPanel Margin="0,10,0,0">
+                            <Button Style="{StaticResource Button.SmallPrimary}" Content="{i:Loc games.measureInGame}" Command="{Binding MeasureInGameCommand}" Margin="0,0,8,0"/>
+                            <Button Style="{StaticResource Button.Small}" Content="{i:Loc games.goBench}" Command="{Binding GoBenchmarkCommand}"/>
+                        </WrapPanel>
                     </StackPanel>
-                    <TextBlock Text="{i:Loc games.howGain}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                 </DockPanel>
             </Border>
 

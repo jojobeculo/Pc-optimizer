@@ -80,7 +80,7 @@
             <WrapPanel Margin="0,0,0,12">
                 <Button Style="{StaticResource Button.Primary}" Command="{Binding VerifyNowCommand}" Margin="0,0,8,8">
                     <StackPanel Orientation="Horizontal">
-                        <i:Icon Glyph="{StaticResource Icon.Shield}" Width="15" Height="15" Foreground="{DynamicResource Brush.OnAccent}" Margin="0,0,8,0"/>
+                        <i:Icon Glyph="{StaticResource Icon.Shield}" Width="15" Height="15" Foreground="#FFFFFF" Margin="0,0,8,0"/>
                         <TextBlock Text="{i:Loc restore.verifyNow}"/>
                     </StackPanel>
                 </Button>
@@ -134,7 +134,7 @@
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Caption}" Text="{Binding Date}"/>
                                     <TextBlock Style="{StaticResource Text.CardTitle}">
-                                        <Run Text="{Binding Effective, Mode=OneWay}"/> / <Run Text="{Binding Total, Mode=OneWay}"/> <Run Text="{i:Loc restore.report.effective}"/>
+                                        <Run Text="{Binding Effective, Mode=OneWay}"/> / <Run Text="{Binding Total, Mode=OneWay}"/> <Run Text="{Binding Total, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=restore.report.effective}"/>
                                     </TextBlock>
                                 </DockPanel>
                                 <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Muted}" Margin="0,4,0,0"/>
@@ -176,7 +176,7 @@
                                 <StackPanel>
                                     <TextBlock Text="{Binding Title}" FontWeight="Medium"/>
                                     <TextBlock Style="{StaticResource Text.Caption}">
-                                        <Run Text="{Binding CreatedUtc, Mode=OneWay, StringFormat=g}"/> · <Run Text="{Binding ChangeCount, Mode=OneWay}"/> <Run Text="{i:Loc restore.changesWord}"/> · <Run Text="{Binding StateText, Mode=OneWay}"/>
+                                        <Run Text="{Binding CreatedUtc, Mode=OneWay, StringFormat=g}"/> · <Run Text="{Binding ChangeCount, Mode=OneWay}"/> <Run Text="{Binding ChangeCount, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=restore.changesWord}"/> · <Run Text="{Binding StateText, Mode=OneWay}"/>
                                     </TextBlock>
                                     <TextBlock Text="{Binding RestorePointNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
                                 </StackPanel>

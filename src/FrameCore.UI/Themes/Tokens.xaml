@@ -21,15 +21,17 @@
     <!-- Spacing on a 4 px grid -->
     <Thickness x:Key="Pad.Card">22</Thickness>
     <Thickness x:Key="Pad.CardCompact">18,16</Thickness>
-    <Thickness x:Key="Pad.Page">40,20,40,40</Thickness>
+    <!-- The top of a page leaves room for the floating top bar (≈ 64 px), which the content scrolls under -->
+    <Thickness x:Key="Pad.Page">40,82,40,40</Thickness>
     <Thickness x:Key="Gap.Section">0,0,0,28</Thickness>
     <Thickness x:Key="Gap.Item">0,0,0,14</Thickness>
 
-    <!-- Radii -->
-    <CornerRadius x:Key="Radius.Control">10</CornerRadius>
+    <!-- Radii (2.3.1: no capsules; controls are soft rectangles) -->
+    <CornerRadius x:Key="Radius.Control">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Small">6</CornerRadius>
+    <CornerRadius x:Key="Radius.Tag">5</CornerRadius>
     <CornerRadius x:Key="Radius.Card">16</CornerRadius>
     <CornerRadius x:Key="Radius.Hero">22</CornerRadius>
-    <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
 
     <!-- Motion (ignored when Windows animations are turned off) -->
     <Duration x:Key="Motion.Fast">0:0:0.12</Duration>

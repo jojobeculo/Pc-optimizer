@@ -29,13 +29,13 @@
                 <StackPanel>
                     <TextBlock Text="{i:Loc drivers.wu.title}" Style="{StaticResource Text.Section}"/>
                     <TextBlock Text="{i:Loc drivers.wu.desc}" Style="{StaticResource Text.Muted}"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,8">
+                    <StackPanel Orientation="Horizontal" Margin="0,14,0,6">
                         <Button Content="{i:Loc drivers.wu.search}" Style="{StaticResource Button.Primary}" Command="{Binding SearchWindowsUpdateCommand}"
                                 IsEnabled="{Binding Searching, Converter={StaticResource Not}}" Margin="0,0,8,0"/>
                         <Button Content="{i:Loc drivers.wu.install}" Style="{StaticResource Button.Secondary}" Command="{Binding InstallSelectedCommand}"
                                 Visibility="{Binding Updates.Count, Converter={StaticResource BoolToVis}}"/>
                     </StackPanel>
-                    <TextBlock Text="{Binding WuStatus}" Style="{StaticResource Text.Muted}"/>
+                    <TextBlock Text="{Binding WuStatus}" Style="{StaticResource Text.Muted}" Visibility="{Binding WuStatus, Converter={StaticResource BoolToVis}}"/>
                     <ItemsControl ItemsSource="{Binding Updates}" Margin="0,8,0,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -58,11 +58,11 @@
             <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                 <StackPanel>
                     <TextBlock Text="{i:Loc drivers.official.title}" Style="{StaticResource Text.Section}"/>
-                    <TextBlock Text="{i:Loc drivers.official.desc}" Style="{StaticResource Text.Muted}" Margin="0,0,0,6"/>
+                    <TextBlock Text="{i:Loc drivers.official.desc}" Style="{StaticResource Text.Muted}" Margin="0,0,0,8"/>
                     <ItemsControl ItemsSource="{Binding OfficialSources}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Content="{Binding Label}" ToolTip="{Binding Url}"
+                                <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Content="{Binding Label}" ToolTip="{Binding Url}"
                                         Command="{Binding DataContext.OpenUriCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Url}"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -101,7 +101,7 @@
                             <DataGridTemplateColumn Header="{i:Loc drivers.col.source}" Width="150">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Button Style="{StaticResource Button.Ghost}" Content="{Binding OfficialSource}" ToolTip="{Binding OfficialUrl}"
+                                        <Button Style="{StaticResource Button.Link}" Content="{Binding OfficialSource}" ToolTip="{Binding OfficialUrl}"
                                                 Command="{Binding DataContext.OpenUriCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding OfficialUrl}"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>

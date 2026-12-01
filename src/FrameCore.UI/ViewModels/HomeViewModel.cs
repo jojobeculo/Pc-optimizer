@@ -43,27 +43,29 @@ public sealed partial class HomeViewModel : ObservableObject, IDiagnosticConsume
     [ObservableProperty] private int _critical;
     [ObservableProperty] private int _warnings;
     [ObservableProperty] private int _suggestions;
+    /// <summary>Diagnostic done and nothing to report: one green tag instead of three zero counters.</summary>
+    [ObservableProperty] private bool _allClear;
     [ObservableProperty] private string _healthTitle = "";
     [ObservableProperty] private string _healthLevel = "Neutral";
     [ObservableProperty] private string _lastOptimization = "";
 
     [ObservableProperty] private string _cpuName = "";
     [ObservableProperty] private string _cpuDetail = "";
-    [ObservableProperty] private string _cpuUsage = "–";
+    [ObservableProperty] private string _cpuUsage = "—";
     [ObservableProperty] private string _cpuTemp = "";
     [ObservableProperty] private string _cpuClock = "";
     [ObservableProperty] private double[] _cpuHistory = Array.Empty<double>();
 
     [ObservableProperty] private string _gpuName = "";
     [ObservableProperty] private string _gpuDetail = "";
-    [ObservableProperty] private string _gpuUsage = "–";
+    [ObservableProperty] private string _gpuUsage = "—";
     [ObservableProperty] private string _gpuTemp = "";
     [ObservableProperty] private string _gpuVram = "";
     [ObservableProperty] private double[] _gpuHistory = Array.Empty<double>();
 
     [ObservableProperty] private string _ramTotal = "";
     [ObservableProperty] private string _ramDetail = "";
-    [ObservableProperty] private string _ramUsage = "–";
+    [ObservableProperty] private string _ramUsage = "—";
     [ObservableProperty] private double[] _ramHistory = Array.Empty<double>();
 
     [ObservableProperty] private string _storageTitle = "";
@@ -102,6 +104,7 @@ public sealed partial class HomeViewModel : ObservableObject, IDiagnosticConsume
         Critical = r.Count(Severity.Critical);
         Warnings = r.Count(Severity.Warning);
         Suggestions = r.Count(Severity.Suggestion);
+        AllClear = Critical + Warnings + Suggestions == 0;
         (HealthTitle, HealthLevel) = Critical > 0 ? (Loc.T("home.health.critical"), "Danger")
                                    : Warnings > 0 ? (Loc.T("home.health.warnings"), "Warning")
                                    : Suggestions > 0 ? (Loc.T("home.health.suggestions"), "Accent")
@@ -144,12 +147,12 @@ public sealed partial class HomeViewModel : ObservableObject, IDiagnosticConsume
 
     private void OnSample(MonitorSnapshot s)
     {
-        CpuUsage = s.Cpu.TotalPercent is { } c ? $"{c:0} %" : "–";
+        CpuUsage = s.Cpu.TotalPercent is { } c ? $"{c:0} %" : "—";
         CpuTemp = s.CpuTemp is { } t ? $"{t:0} °C" : Loc.T("home.tempUnknown");
         CpuClock = s.Cpu.EffectiveMhz is { } mhz ? $"{mhz / 1000:0.00} GHz" : "";
         CpuHistory = _shell.Monitoring.CpuHistory.Snapshot();
         var g = s.PrimaryGpu;
-        GpuUsage = g?.UtilizationPercent is { } gu ? $"{gu:0} %" : "–";
+        GpuUsage = g?.UtilizationPercent is { } gu ? $"{gu:0} %" : "—";
         GpuTemp = (g?.TemperatureC ?? s.GpuTemp) is { } gt ? $"{gt:0} °C" : Loc.T("home.tempUnknown");
         GpuVram = g?.DedicatedUsedBytes is { } used ? $"{BytesConverter.Format(used)} / {(g.DedicatedTotalBytes is { } tot ? BytesConverter.Format(tot) : "?")}" : "";
         GpuHistory = _shell.Monitoring.GpuHistory.Snapshot();
