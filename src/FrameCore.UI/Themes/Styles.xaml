@@ -69,7 +69,7 @@
     <!-- Label above a value: quiet, sentence case -->
     <Style x:Key="Text.Overline" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="FontSize" Value="12"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
     </Style>
     <Style x:Key="Text.Metric" TargetType="TextBlock">
@@ -143,7 +143,7 @@
         <Setter Property="Background" Value="{DynamicResource Brush.NeutralSoft}"/>
     </Style>
     <Style x:Key="Text.Badge" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="11.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
     </Style>

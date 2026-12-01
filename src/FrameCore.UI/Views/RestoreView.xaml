@@ -51,7 +51,7 @@
                 <Border Style="{StaticResource Card}" Margin="0,0,12,12" i:Motion.Enter="1">
                     <StackPanel>
                         <TextBlock Text="{i:Loc restore.verified}" Style="{StaticResource Text.Overline}"/>
-                        <TextBlock Style="{StaticResource Text.Metric}" Foreground="{DynamicResource Brush.AccentText}" i:Motion.CountTo="{Binding VerifiedCount}"/>
+                        <TextBlock Style="{StaticResource Text.Metric}" Foreground="{DynamicResource Brush.Success}" i:Motion.CountTo="{Binding VerifiedCount}"/>
                         <TextBlock Text="{i:Loc restore.verifiedHint}" Style="{StaticResource Text.Caption}"/>
                     </StackPanel>
                 </Border>

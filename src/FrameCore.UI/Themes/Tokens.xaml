@@ -8,14 +8,14 @@
     <FontFamily x:Key="Font.Mono">/FrameCore;component/Assets/Fonts/#Inter, Segoe UI</FontFamily>
     <FontFamily x:Key="Font.Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
-    <!-- Type scale (px): display 34 · h1 30 · h2 19 · h3 15 · body 13.5 · small 12 · caption 11 -->
+    <!-- Type scale (px): display 34 · h1 30 · h2 19 · h3 15 · body 13.5 · small 12.5 · caption 11.5 (2.3.1: the two smallest sizes went up half a point for readability) -->
     <sys:Double x:Key="Size.Display">34</sys:Double>
     <sys:Double x:Key="Size.H1">30</sys:Double>
     <sys:Double x:Key="Size.H2">19</sys:Double>
     <sys:Double x:Key="Size.H3">15</sys:Double>
     <sys:Double x:Key="Size.Body">13.5</sys:Double>
-    <sys:Double x:Key="Size.Small">12</sys:Double>
-    <sys:Double x:Key="Size.Caption">11</sys:Double>
+    <sys:Double x:Key="Size.Small">12.5</sys:Double>
+    <sys:Double x:Key="Size.Caption">11.5</sys:Double>
     <sys:Double x:Key="Size.Metric">30</sys:Double>
 
     <!-- Spacing on a 4 px grid -->
