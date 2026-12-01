@@ -175,12 +175,13 @@
                             <DataTemplate>
                                 <Border Style="{StaticResource Inset}" Margin="5" Padding="14,12" i:Motion.Enter="99">
                                     <StackPanel>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Border Width="28" Height="28" CornerRadius="8" Background="{Binding Tint}">
+                                        <!-- Icon docked, name takes the rest and wraps (long names such as "Réactivité système" are never cut) -->
+                                        <DockPanel>
+                                            <Border DockPanel.Dock="Left" Width="28" Height="28" CornerRadius="8" Background="{Binding Tint}" VerticalAlignment="Top">
                                                 <i:Icon Glyph="{Binding Icon, Converter={StaticResource Res}}" Width="16" Height="16" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                                             </Border>
-                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.CardTitle}" Margin="9,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="150"/>
-                                        </StackPanel>
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.CardTitle}" Margin="9,4,0,0" VerticalAlignment="Top" TextWrapping="Wrap"/>
+                                        </DockPanel>
                                         <TextBlock Text="{Binding Headline}" Style="{StaticResource Text.Caption}" Margin="0,10,0,0" TextWrapping="Wrap"/>
                                         <WrapPanel>
                                             <TextBlock Text="{Binding Value}" Style="{StaticResource Text.Metric}" FontSize="26"/>

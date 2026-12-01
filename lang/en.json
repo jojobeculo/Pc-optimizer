@@ -2205,7 +2205,7 @@
  "quick.unavailable.lowDiskSpace": "not measured: not enough disk space",
  "quick.unavailable.noGpu": "not measured: no hardware graphics card",
  "quick.unavailable.unknown": "not measured",
- "quick.whatToggle": "What is it?",
+ "quick.whatToggle": "Learn more",
  "ram.anomalies": "Abnormal growth detected (possible leak)",
  "ram.anomaly": "{0}: +{1} MB/min over {2} min",
  "ram.channels.countBased": "likely with {0} modules (slots not identifiable)",

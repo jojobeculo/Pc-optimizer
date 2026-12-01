@@ -27,7 +27,7 @@ désactive les animations.
   mémoire #8B5CF6, stockage #12A89A, système #F5A300, réseau #0EA5E9. Les valeurs restent écrites en couleur de texte (contraste).
 - **Échelle de température** (`TempScale`) : bleu 30 °C → vert 50 → jaune 68 → orange 80 → rouge 90 → violet 98, avec des
   seuils de niveau propres au processeur et à la carte graphique ; courbes en dégradé vertical.
-- **Lecture progressive** : l'essentiel d'abord (cartes), le détail derrière « Qu'est-ce que c'est ? » ou « Voir les N mesures ».
+- **Lecture progressive** : l'essentiel d'abord (cartes), le détail derrière « En savoir plus » ou « Voir les N mesures ».
 - **Graphiques au survol** : repère vertical, point et info-bulle (valeur, « il y a 12 s » en direct, « à 12 s » pour une mesure).
 - **Réduire les animations** (Paramètres) coupe les animations de FrameCore en plus du réglage de Windows.
 

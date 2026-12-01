@@ -2205,7 +2205,7 @@
  "quick.unavailable.lowDiskSpace": "non mesuré : espace disque insuffisant",
  "quick.unavailable.noGpu": "non mesuré : pas de carte graphique matérielle",
  "quick.unavailable.unknown": "non mesuré",
- "quick.whatToggle": "Qu'est-ce que c'est ?",
+ "quick.whatToggle": "En savoir plus",
  "ram.anomalies": "Croissances anormales détectées (fuite possible)",
  "ram.anomaly": "{0} : +{1} Mo/min sur {2} min",
  "ram.channels.countBased": "probable avec {0} barrettes (emplacements non identifiables)",
