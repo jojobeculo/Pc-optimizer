@@ -30,6 +30,8 @@ jobs:
           retention-days: 7
       - name: Publish the installer to a download branch (ci-installer/<branch>)
         # One orphan commit per working branch, force-pushed: the .exe can be downloaded without signing in to GitHub.
+        # Two runs can race on the same branch: retry, and never fail the build over this convenience copy.
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -39,7 +41,10 @@ jobs:
           git init -q && git checkout -q -b inst
           git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
           git add -A && git commit -q -m "Installer for $GITHUB_SHA"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "inst:refs/heads/ci-installer/${GITHUB_REF_NAME//\//-}"
+          for i in 1 2 3; do
+            git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "inst:refs/heads/ci-installer/${GITHUB_REF_NAME//\//-}" && break
+            sleep $((i * 10))
+          done
 
   windows:
     needs: installer
@@ -109,6 +114,7 @@ jobs:
         # Screenshots as JPEG + the tour reports, force-pushed to one orphan branch per working branch, so the design can
         # be reviewed without downloading the artifact. Pushes made with GITHUB_TOKEN never start another workflow run.
         if: always()
+        continue-on-error: true
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
