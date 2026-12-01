@@ -1,0 +1,6 @@
+
+2026-12-01 21:37:28.828 [INFO] [ui] [Splash] window on screen after 272 ms, opening starts
+2026-12-01 21:37:31.142 [INFO] [ui] [Splash] opening played in full (2586 ms): 72 frames in 2249 ms, 32 fps, render tier 2
+2026-12-01 21:37:56.418 [INFO] [ui] [Splash] window on screen after 280 ms, opening starts
+2026-12-01 21:37:58.779 [INFO] [ui] [Splash] opening played in full (2641 ms): 53 frames in 2291 ms, 23 fps, render tier 2
+

@@ -1,0 +1,1032 @@
+{
+  "version": "2.4.0",
+  "os": "Microsoft Windows NT 10.0.26100.0",
+  "elevated": true,
+  "firstWindowMs": 753,
+  "diagnosticMs": 5908,
+  "readyMs": 6661,
+  "evaluationStatus": {
+    "NotApplied": 43,
+    "Unsupported": 17,
+    "Applied": 29
+  },
+  "unreadableStates": [
+    "power.repair.boost: Ce paramètre d'alimentation n'existe pas sur cette machine (fréquent en machine virtuelle ou sur certains firmwares).",
+    "power.repair.maxstate: Ce paramètre d'alimentation n'existe pas sur cette machine (fréquent en machine virtuelle ou sur certains firmwares).",
+    "power.minstate: Ce paramètre d'alimentation n'existe pas sur cette machine (fréquent en machine virtuelle ou sur certains firmwares).",
+    "power.coreparking: Ce paramètre d'alimentation n'existe pas sur cette machine (fréquent en machine virtuelle ou sur certains firmwares).",
+    "power.epp: Ce paramètre d'alimentation n'existe pas sur cette machine (fréquent en machine virtuelle ou sur certains firmwares).",
+    "storage.pagefile.auto: Le fichier d'échange est déjà configuré (géré par Windows ou personnalisé) : rien à réparer.",
+    "storage.hibernate.off: Hibernation non configurée sur cette machine.",
+    "defender.gamefolders.exclude: Aucun dossier de jeux détecté (Steam, Epic Games, Riot, Xbox, EA, Ubisoft).",
+    "cities2.defender.exclude: Aucun dossier de jeux détecté (Steam, Epic Games, Riot, Xbox, EA, Ubisoft)."
+  ],
+  "accessibilityIssues": [],
+  "manualDrivers": [],
+  "keyboardFocusStops": {
+    "home": 42,
+    "detective": 21,
+    "optimization": 21,
+    "games": 34,
+    "cities2": 54,
+    "benchmark": 22,
+    "health": 28,
+    "hardware": 36,
+    "drivers": 18,
+    "overclock": 23,
+    "restore": 23,
+    "pro": 78,
+    "settings": 80
+  },
+  "processes": 156,
+  "processSample": [
+    "VBCSCompiler pid=9396 cpu=0,0% mem=313MB io=0KB/s gpu=0 win=False started=21:21",
+    "FrameCore pid=8264 cpu=5,5% mem=164MB io=104KB/s gpu=2 win=True started=21:23",
+    "Microsoft Defender Antimalware Service pid=3836 cpu=0,0% mem=91MB io=0KB/s gpu=0 win=False started=21:19",
+    "MSBuild.dll pid=10028 cpu=0,0% mem=78MB io=0KB/s gpu=0 win=False started=21:22",
+    "MSBuild.dll pid=9084 cpu=0,0% mem=67MB io=0KB/s gpu=0 win=False started=21:22",
+    "Secure System pid=92 cpu=0,0% mem=52MB io=0KB/s gpu=0 win=False started=21:19",
+    "MSBuild.dll pid=8308 cpu=0,0% mem=44MB io=0KB/s gpu=0 win=False started=21:22",
+    "MSBuild.dll pid=7204 cpu=0,0% mem=43MB io=0KB/s gpu=0 win=False started=21:22"
+  ],
+  "gamesInstalled": [],
+  "pdfReport": "D:\\a\\Pc-optimizer\\Pc-optimizer\\out\\tour\\FrameCore-rapport.pdf",
+  "health": {
+    "status": "Rapport enregistré : D:\\a\\Pc-optimizer\\Pc-optimizer\\out\\tour\\FrameCore-rapport.pdf",
+    "power": null,
+    "condition": 100,
+    "scores": [
+      "Processeur: 100 ·  · —",
+      "Carte graphique: 100 ·  · —",
+      "Mémoire vive: 100 · Mieux équipé que 50 % des PC de jeu (estimation) · Correct",
+      "Stockage: 100 · Mieux équipé que 70 % des PC de jeu (estimation) · SSD NVMe",
+      "Stabilité de Windows: 100 ·  · —"
+    ],
+    "problems": [],
+    "disks": [
+      "Virtual_Disk NVME Premium: En bonne santé · Usure non lisible (activez les capteurs avancés dans Paramètres). · Liaison PCIe non lisible sur ce PC.",
+      "Microsoft NVMe Direct Disk v2: En bonne santé · Durée de vie utilisée : 0 % · Liaison PCIe non lisible sur ce PC."
+    ],
+    "security": [
+      "[Info] Fichier hosts modifié (2 entrées)",
+      "[Success] Pare-feu actif"
+    ],
+    "upgrades": []
+  },
+  "manualDriversDemo": [
+    "Chipset: AMD Chipset Software [missing] À installer → AMD | 1. Sur la page AMD (bouton ci-dessus) : Chipsets → votre socket (AM4 ou AM5) → le chipset de MSI MAG B650 TOMAHAWK WIFI (MS-7D75). / 2. Téléchargez « AMD Chipset Software » pour Windows 11 64 bits. / 3. Lancez l'installeur, gardez les choix par défaut et redémarrez.",
+    "Carte graphique: NVIDIA GeForce RTX 4070 [old] 14 mois, à mettre à jour → NVIDIA App | 1. Installez la NVIDIA App (bouton ci-dessus) si elle n'est pas déjà là. / 2. Ouvrez l'onglet Pilotes, cliquez sur Rechercher les mises à jour et gardez « Game Ready ». / 3. Téléchargez puis choisissez l'installation express. L'écran clignote quelques secondes, c'est normal.",
+    "Ethernet: Realtek Gaming 2.5GbE Family Controller [generic] Pilote générique de Windows → le site de votre carte mère (MSI MAG B650 TOMAHAWK WIFI (MS-7D75)) | 1. Ouvrez la page de MSI MAG B650 TOMAHAWK WIFI (MS-7D75) (bouton ci-dessus) puis Support → Pilotes et utilitaires. / 2. Choisissez Windows 11 64 bits et téléchargez le pilote ethernet le plus récent. / 3. Décompressez si besoin, lancez Setup ou Install, puis redémarrez.",
+    "Audio: Realtek USB Audio [check] 8 mois, à vérifier → le site de votre carte mère (MSI MAG B650 TOMAHAWK WIFI (MS-7D75)) | 1. Ouvrez la page de MSI MAG B650 TOMAHAWK WIFI (MS-7D75) (bouton ci-dessus) puis Support → Pilotes et utilitaires. / 2. Choisissez Windows 11 64 bits et téléchargez le pilote audio le plus récent. / 3. Décompressez si besoin, lancez Setup ou Install, puis redémarrez.",
+    "Wi-Fi: Intel(R) Wi-Fi 6E AX210 160MHz [ok] À jour → Intel Driver & Support Assistant | 1. Installez Intel Driver & Support Assistant (bouton ci-dessus). / 2. Il analyse le PC dans votre navigateur et liste les pilotes Intel plus récents. / 3. Cliquez sur Télécharger puis Installer pour chacun, et redémarrez à la fin."
+  ],
+  "gainsDemo": [
+    "1. Activer le profil XMP / EXPO de la RAM [free] ",
+    "2. Installer Windows et les jeux sur un SSD [big, bottleneck] Samsung 990 EVO Plus 1 To (NVMe PCIe 4.0) 170 – 190 € ; Corsair MP700 Elite 1 To (NVMe PCIe 5.0) 180 – 265 €",
+    "3. Changer de carte graphique [big, bottleneck] NVIDIA GeForce RTX 5060 Ti 16 Go 450 – 620 € ; AMD Radeon RX 9060 XT 16 Go 575 – 650 € ; NVIDIA GeForce RTX 5070 12 Go 560 – 710 €",
+    "4. Passer la RAM en double canal [medium, bottleneck] Corsair Vengeance LPX DDR4-3200 CL16, 2 × 16 Go 190 – 230 € ; G.Skill Ripjaws V DDR4-3600 CL18, 2 × 16 Go 200 – 240 € ; Kingston Fury Beast DDR4-3200 CL16, 2 × 16 Go 190 – 230 €"
+  ],
+  "cpuGuideDemo": {
+    "family": "AMD Ryzen 7000 / 9000 (AM5)",
+    "steps": [
+      "Profil mémoire EXPO / XMP = EXPO I [OC  ›  DRAM Setting  ›  Extreme Memory Profile (XMP/EXPO)]",
+      "Precision Boost Overdrive (PBO) = Advanced [OC  ›  Advanced CPU Configuration  ›  AMD Overclocking  ›  Precision Boost Overdrive]",
+      "Limites PBO = Motherboard [OC  ›  Advanced CPU Configuration  ›  AMD Overclocking  ›  Precision Boost Overdrive  ›  PBO Limits]",
+      "Curve Optimizer (tous les cœurs) = All Cores · Negative · 20 [OC  ›  Advanced CPU Configuration  ›  AMD Overclocking  ›  Precision Boost Overdrive  ›  Curve Optimizer]",
+      "Platform Thermal Throttle Limit = 85 °C [OC  ›  Advanced CPU Configuration  ›  AMD Overclocking  ›  Precision Boost Overdrive  ›  Platform Thermal Throttle Limit]",
+      "Fréquence FCLK (Infinity Fabric) = 2000 MHz (avec DDR5-6000) [OC  ›  Advanced DRAM Configuration  ›  FCLK Frequency]",
+      "UCLK DIV1 MODE = UCLK = MEMCLK [OC  ›  Advanced DRAM Configuration  ›  UCLK DIV1 MODE]"
+    ],
+    "screen": "OC  \\  Advanced CPU Configuration  \\  AMD Overclocking  \\  Precision Boost Overdrive",
+    "highlight": "Curve Optimizer"
+  },
+  "explorerAutoScroll": 636,
+  "gamesEstimated": 0,
+  "gamesShowcase": [],
+  "cities2Demo": {
+    "verdict": "Principal facteur limitant : Mémoire vive (RAM) saturée",
+    "bottlenecks": [
+      "ram 100",
+      "mods 74",
+      "cpu 62",
+      "vram 36",
+      "gpu 0"
+    ],
+    "actions": [
+      "gpu: À faire selected=True",
+      "profile: À faire selected=True",
+      "windows: 1/8 appliqués selected=True",
+      "pagefile: 0/1 appliqués selected=True",
+      "defender: Non applicable ici selected=False",
+      "backup: Disponible selected=True"
+    ],
+    "advice": [
+      "[Gros gain] Passer de 16 Go à 32 Go de RAM : le gain n° 1 pour une grande ville moddée",
+      "[Gros gain] Jouer en vitesse 1 ou 2 plutôt qu'en vitesse 3",
+      "[Gros gain] Un playset « jeu » allégé pour vos 198 mods (37,1 Go)",
+      "[Gros gain] 1240 erreurs (exceptions) dans les journaux récents du jeu",
+      "[Gain moyen] Sauvegarde automatique : intervalle long",
+      "[Gain moyen] Panneau de configuration NVIDIA : profil de Cities2.exe",
+      "[Gain moyen] Activer PBO sur le Ryzen (BIOS)",
+      "[Gain moyen] Une ville plus facile à simuler",
+      "[Gain moyen] Fermer navigateur, launchers et overlays avant de jouer",
+      "[Gain faible] Activer Resizable BAR",
+      "[Gain faible] Plus tard : un Ryzen 7 5700X3D ou 5800X3D sur la même carte mère"
+    ],
+    "presetRows": 20,
+    "screens": 3,
+    "mods": 15,
+    "issues": 3
+  },
+  "overlay": true,
+  "splash": true,
+  "bootHistory": {
+    "selectedCategory": "Startup",
+    "boots": 0,
+    "culprits": 0,
+    "accessDenied": false,
+    "unavailable": true,
+    "error": null,
+    "recentMedianSeconds": null,
+    "shownRows": 0,
+    "needsRightsButton": false,
+    "summary": "",
+    "status": "Ce journal n'existe pas ou est désactivé sur cette édition de Windows : aucune donnée de démarrage disponible."
+  },
+  "workerRoundTrip": {
+    "connectMs": 298,
+    "ping": true,
+    "ok": true,
+    "tried": 47,
+    "applied": 20,
+    "verified": 20,
+    "notApplicable": 1,
+    "alreadyInPlace": 26,
+    "exactlyRestored": 47,
+    "problems": [],
+    "ms": 1986
+  },
+  "detective": {
+    "seconds": 60.7091539,
+    "findings": [
+      "Warning [Storage] Réactiver l'optimisation planifiée des disques | Valeur actuelle : Désactivé — valeur recommandée : Activé.",
+      "Suggestion [Processes] 153 processus en cours, dont 25 peu utiles ou inutiles | 2\u202F216 réveils du processeur par seconde au total, dont 42 par les processus dispensables ; ceux-ci prennent 0,1 % du processeur et 1\u202F221 Mo de mémoire.",
+      "Suggestion [Processes] Programme à vérifier : provjobd.exe526951721 | Programme sans éditeur lancé depuis un dossier temporaire ou de téléchargement : suspect. — C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\provjobd.exe526951721",
+      "Info [Degradation] Première enquête : cet état est mémorisé comme référence pour détecter plus tard ce qui aura changé. | ",
+      "Info [Latency] Latence interne excellente : aucun pilote ne dépasse 0,5 ms | Pic maximal 0,200 ms sur 20 s (8\u202F603 appels mesurés).",
+      "Info [Network] Le ping vers Internet ne reçoit pas de réponse (bloqué par le réseau ou un pare-feu) : latence Internet non mesurable ici | ",
+      "Info [Stability] Aucun écran bleu ni erreur matérielle sur la période | Journaux de Windows des 30 à 90 derniers jours"
+    ],
+    "latencyError": null,
+    "maxDpcMs": 0.1995999999999185,
+    "maxIsrMs": 0.058399999999892316,
+    "dpcCount": 8252,
+    "topDrivers": [
+      "tcpip.sys (network) max 0,200 ms, 138 calls",
+      "vmbus.sys (other) max 0,199 ms, 246 calls",
+      "stornvme.sys (storage) max 0,198 ms, 210 calls",
+      "sacdrv.sys (other) max 0,081 ms, 20 calls",
+      "storport.sys (storage) max 0,058 ms, 450 calls",
+      "dxgkrnl.sys (graphics) max 0,036 ms, 4863 calls"
+    ],
+    "processes": 153,
+    "tiers": {
+      "Harmful": 1,
+      "LowValue": 24,
+      "Useful": 67,
+      "VeryUseful": 6,
+      "Essential": 55
+    },
+    "topWakeups": [
+      "System x1 Essential 1107/s 0,15%",
+      "dwm x1 Essential 852/s 0,68%",
+      "svchost x36 Essential 122/s 0,24%",
+      "provjobd.exe526951721 x1 Harmful 28/s 0,05%",
+      "WmiPrvSE x3 Useful 20/s 0,00%",
+      "csrss x2 Essential 17/s 0,00%",
+      "svchost x34 Useful 10/s 0,00%",
+      "lsass x1 Essential 8/s 0,00%"
+    ],
+    "gatewayPing": 0,
+    "internetPing": 0,
+    "stabilityEvents": 0
+  },
+  "flowQuickBenchMs": 101207,
+  "quickBenchMetrics": [
+    "Processeur · 1 cœur: 39\u202F592 points/s [3 mesures · variation 0,3 % · IC 95 % [39\u202F350,3 ; 39\u202F899,7]]",
+    "Processeur · tous les cœurs: 125\u202F509 points/s [3 mesures · variation 1,1 % · IC 95 % [121\u202F890,4 ; 128\u202F824,6]]",
+    "Processeur · charge prolongée: 124\u202F574 points/s [4 mesures · variation 0,5 % · IC 95 % [123\u202F400,1 ; 125\u202F479,3]]",
+    "Débit fin / début de charge: 100 % [une seule mesure : non comparable]",
+    "Bande passante mémoire: 51,6 Go/s [5 mesures · variation 3,8 % · IC 95 % [49,7 ; 54,6]]",
+    "Latence mémoire: 155 ns [2 mesures · variation 0,8 % · IC 95 % [143,5 ; 166,3]]",
+    "Calcul GPU: — passages/s [non mesuré]",
+    "Débit VRAM: — Go/s [non mesuré]",
+    "Écriture séquentielle: 128 Mo/s [une seule mesure : non comparable]",
+    "Lecture séquentielle: 242 Mo/s [une seule mesure : non comparable]",
+    "Lecture aléatoire 4 Ko: 5\u202F253 lectures/s [2 mesures · variation 6,1 % · IC 95 % [2\u202F356,0 ; 8\u202F150,0]]",
+    "Latence 4 Ko (99e centile): 402 µs [2 mesures · variation 13,1 % · IC 95 % [-71,6 ; 876,2]]",
+    "Retard de réveil médian: 532 µs [3 mesures · variation 0,0 % · IC 95 % [531,3 ; 532,0]]",
+    "Retard de réveil (99e centile): 562 µs [3 mesures · variation 15,0 % · IC 95 % [383,2 ; 840,0]]"
+  ],
+  "quickBenchThrottle": "Aucun bridage : le débit reste stable sous charge prolongée.",
+  "flowApplyMs": 239723,
+  "applyResult": "11 modifications appliquées, 0 échec.\nPoint de restauration non créé : la restauration du système n'est pas disponible sur cette édition de Windows.",
+  "applyVerification": "9 modifications sur 9 vérifiées et actives.",
+  "applyPerformance": "Indice relatif après/avant : 100,0 (100 = identique). Dégradation mesurée (stockage) mais aucune modification appliquée ne peut l'expliquer : facteur externe probable (température, tâche de fond).",
+  "applyLines": [
+    "✓ Bloquer l'installation silencieuse d'applications promues",
+    "✓ Désactiver suggestions et astuces",
+    "✓ Ne plus demander de commentaires",
+    "✓ Nettoyer les fichiers temporaires (utilisateur)",
+    "✓ Réactiver l'optimisation planifiée des disques",
+    "✓ ReTrim des SSD",
+    "✓ Désactiver l'enregistrement en arrière-plan",
+    "✓ Activer le Mode Jeu",
+    "✓ Optimisations pour les jeux fenêtrés",
+    "✓ Désactiver « Terminer la configuration de l'appareil »",
+    "✓ Désactiver la transparence"
+  ],
+  "comparisonExported": true,
+  "benchGraphical": {
+    "components": [
+      "Processeur: 126\u202F394 points/s · = stable par rapport au benchmark précédent (écart dans la marge de mesure)",
+      "Mémoire: 55,0 Go/s · = stable par rapport au benchmark précédent (écart dans la marge de mesure)",
+      "Stockage: 23,0 Mo/s · ≈ écart incertain par rapport au benchmark précédent (mesures trop dispersées)",
+      "Carte graphique: — non mesuré · benchmark précédent non comparable (autre mode ou autre matériel)",
+      "Réactivité système: 553 µs · = stable par rapport au benchmark précédent (écart dans la marge de mesure)"
+    ],
+    "expandedRow": "Processeur · 1 cœur",
+    "explained": "14/14",
+    "chartBars": 3,
+    "comparisonSummary": "0 amélioré, 1 dégradé, 9 stables dans la marge de mesure"
+  },
+  "gamesShowcaseAfter": [],
+  "flowProSingle": {
+    "tweak": "gaming.dvr.capture",
+    "rowFound": true,
+    "canApplyBefore": true,
+    "statusAfterApply": "Applied",
+    "canRestoreAfterApply": true,
+    "statusAfterCategoryRestore": "NotApplied",
+    "activeAfterCategoryRestore": 0
+  },
+  "flowGpuPreference": {
+    "exe": "C:\\Windows\\system32\\notepad.exe",
+    "set": true,
+    "listed": true,
+    "removedAfterReset": true
+  },
+  "flowStartup": {
+    "entries": 8,
+    "toggleable": 7,
+    "name": "AzureArcSetup",
+    "enabledAfterDisable": false,
+    "enabledAfterEnable": true
+  },
+  "restoreStatus": "13 actions restaurées et vérifiées.",
+  "activeAfterRestore": 0,
+  "combinedStress": {
+    "seconds": 20.4,
+    "cpuErrors": 0,
+    "gpuTested": true,
+    "gpuErrors": 0,
+    "sensors": false,
+    "stopReason": null,
+    "passed": true
+  },
+  "lab-system": [
+    "Retard de réveil médian: 532 µs",
+    "Retard de réveil (99e centile): 557 µs",
+    "Test terminé."
+  ],
+  "lab-inference": [
+    "Débit FP32 · 1 cœur: 24,5 GFLOPS",
+    "Débit FP32 · tous les cœurs: 51,3 GFLOPS",
+    "Indicateur de calcul dense, pas la vitesse d'un modèle d'IA précis (ONNX Runtime et llama.cpp ne sont pas embarqués)."
+  ],
+  "gamesReferenceMachine": [
+    "Call of Duty: Black Ops 6: 259 (plage 220–298) Limité par le processeur / Confiance moyenne / Estimation théorique (modèle FrameCore, matériel identifié)",
+    "Cyberpunk 2077: 102 (plage 87–118) Limité par la carte graphique / Confiance moyenne / Estimation théorique (modèle FrameCore, matériel identifié)",
+    "Grand Theft Auto V (Enhanced): 149 (plage 127–171) CPU et GPU équilibrés / Confiance moyenne / Estimation théorique (modèle FrameCore, matériel identifié)",
+    "estimated: 91/91"
+  ],
+  "layoutOverflow": [],
+  "idleCpuPercent": 1.484,
+  "idleCpuAnimatedHome": 1.68,
+  "idleCpuAnimatedCommandCentre": 4.492,
+  "workingSetMB": 267.4,
+  "privateMB": 218.2,
+  "managedHeapMB": 78.3,
+  "privateMBAfterGC": 218.6,
+  "uiExceptions": 0,
+  "pages": [
+    {
+      "page": "home",
+      "renderMs": 470,
+      "privateMB": 100,
+      "shots": 1,
+      "scrollableHeight": 735
+    },
+    {
+      "page": "detective",
+      "renderMs": 176,
+      "privateMB": 173,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "optimization",
+      "renderMs": 173,
+      "privateMB": 120,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "games",
+      "renderMs": 175,
+      "privateMB": 123,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "cities2",
+      "renderMs": 180,
+      "privateMB": 130,
+      "shots": 3,
+      "scrollableHeight": 3567
+    },
+    {
+      "page": "benchmark",
+      "renderMs": 178,
+      "privateMB": 148,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "health",
+      "renderMs": 166,
+      "privateMB": 153,
+      "shots": 1,
+      "scrollableHeight": 160
+    },
+    {
+      "page": "hardware",
+      "renderMs": 166,
+      "privateMB": 149,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "drivers",
+      "renderMs": 162,
+      "privateMB": 139,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "overclock",
+      "renderMs": 162,
+      "privateMB": 147,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "restore",
+      "renderMs": 159,
+      "privateMB": 125,
+      "shots": 1,
+      "scrollableHeight": 2
+    },
+    {
+      "page": "pro",
+      "renderMs": 157,
+      "privateMB": 141,
+      "shots": 3,
+      "scrollableHeight": 2308
+    },
+    {
+      "page": "settings",
+      "renderMs": 169,
+      "privateMB": 147,
+      "shots": 3,
+      "scrollableHeight": 1833
+    },
+    {
+      "page": "pro-Windows",
+      "renderMs": 163,
+      "privateMB": 143,
+      "shots": 2,
+      "scrollableHeight": 2308
+    },
+    {
+      "page": "pro-Services",
+      "renderMs": 167,
+      "privateMB": 153,
+      "shots": 2,
+      "scrollableHeight": 3775
+    },
+    {
+      "page": "pro-Startup",
+      "renderMs": 162,
+      "privateMB": 153,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "pro-Cpu",
+      "renderMs": 151,
+      "privateMB": 169,
+      "shots": 2,
+      "scrollableHeight": 2986
+    },
+    {
+      "page": "pro-Gpu",
+      "renderMs": 175,
+      "privateMB": 160,
+      "shots": 1,
+      "scrollableHeight": 75
+    },
+    {
+      "page": "pro-Ram",
+      "renderMs": 153,
+      "privateMB": 166,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "pro-Bios",
+      "renderMs": 151,
+      "privateMB": 170,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "pro-Drivers",
+      "renderMs": 161,
+      "privateMB": 157,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "pro-Storage",
+      "renderMs": 156,
+      "privateMB": 154,
+      "shots": 2,
+      "scrollableHeight": 1113
+    },
+    {
+      "page": "pro-Network",
+      "renderMs": 155,
+      "privateMB": 151,
+      "shots": 2,
+      "scrollableHeight": 877
+    },
+    {
+      "page": "pro-Display",
+      "renderMs": 157,
+      "privateMB": 167,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "pro-Input",
+      "renderMs": 153,
+      "privateMB": 148,
+      "shots": 1,
+      "scrollableHeight": 229
+    },
+    {
+      "page": "pro-Privacy",
+      "renderMs": 154,
+      "privateMB": 154,
+      "shots": 2,
+      "scrollableHeight": 2001
+    },
+    {
+      "page": "pro-Security",
+      "renderMs": 158,
+      "privateMB": 144,
+      "shots": 1,
+      "scrollableHeight": 540
+    },
+    {
+      "page": "pro-Benchmark",
+      "renderMs": 169,
+      "privateMB": 151,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "pro-Profiles",
+      "renderMs": 159,
+      "privateMB": 164,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "pro-Monitoring",
+      "renderMs": 151,
+      "privateMB": 152,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "pro-Rejected",
+      "renderMs": 150,
+      "privateMB": 156,
+      "shots": 2,
+      "scrollableHeight": 2047
+    },
+    {
+      "page": "hardware-overview",
+      "renderMs": 163,
+      "privateMB": 154,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "hardware-processes",
+      "renderMs": 217,
+      "privateMB": 151,
+      "shots": 2,
+      "scrollableHeight": 1109
+    },
+    {
+      "page": "hardware-cpu",
+      "renderMs": 152,
+      "privateMB": 160,
+      "shots": 1,
+      "scrollableHeight": 183
+    },
+    {
+      "page": "hardware-gpu",
+      "renderMs": 152,
+      "privateMB": 167,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "hardware-ram",
+      "renderMs": 151,
+      "privateMB": 152,
+      "shots": 1,
+      "scrollableHeight": 72
+    },
+    {
+      "page": "hardware-board",
+      "renderMs": 151,
+      "privateMB": 161,
+      "shots": 1,
+      "scrollableHeight": 410
+    },
+    {
+      "page": "hardware-storage",
+      "renderMs": 152,
+      "privateMB": 166,
+      "shots": 1,
+      "scrollableHeight": 79
+    },
+    {
+      "page": "hardware-display",
+      "renderMs": 150,
+      "privateMB": 174,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "hardware-network",
+      "renderMs": 150,
+      "privateMB": 181,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "hardware-windows",
+      "renderMs": 150,
+      "privateMB": 165,
+      "shots": 1,
+      "scrollableHeight": 300
+    },
+    {
+      "page": "hardware-quality",
+      "renderMs": 152,
+      "privateMB": 174,
+      "shots": 1,
+      "scrollableHeight": 589
+    },
+    {
+      "page": "cc-cpu-clock",
+      "renderMs": 152,
+      "privateMB": 177,
+      "shots": 1,
+      "scrollableHeight": 163
+    },
+    {
+      "page": "cc-cpu-temp",
+      "renderMs": 151,
+      "privateMB": 184,
+      "shots": 1,
+      "scrollableHeight": 143
+    },
+    {
+      "page": "cc-cpu-power",
+      "renderMs": 150,
+      "privateMB": 176,
+      "shots": 1,
+      "scrollableHeight": 163
+    },
+    {
+      "page": "cc-gpu-vram",
+      "renderMs": 152,
+      "privateMB": 163,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "cc-ov-net",
+      "renderMs": 152,
+      "privateMB": 185,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "cc-boot-range",
+      "renderMs": 152,
+      "privateMB": 191,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "cc-core",
+      "renderMs": 152,
+      "privateMB": 185,
+      "shots": 1,
+      "scrollableHeight": 309
+    },
+    {
+      "page": "cc-process-open",
+      "renderMs": 170,
+      "privateMB": 180,
+      "shots": 1,
+      "scrollableHeight": 1173
+    },
+    {
+      "page": "plan-Balanced",
+      "renderMs": 170,
+      "privateMB": 166,
+      "shots": 3,
+      "scrollableHeight": 2289
+    },
+    {
+      "page": "plan-Performance",
+      "renderMs": 160,
+      "privateMB": 176,
+      "shots": 3,
+      "scrollableHeight": 4974
+    },
+    {
+      "page": "plan-Maximum",
+      "renderMs": 165,
+      "privateMB": 183,
+      "shots": 3,
+      "scrollableHeight": 6793
+    },
+    {
+      "page": "plan-Extreme",
+      "renderMs": 185,
+      "privateMB": 188,
+      "shots": 3,
+      "scrollableHeight": 7426
+    },
+    {
+      "page": "bench-quick",
+      "renderMs": 177,
+      "privateMB": 180,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "bench-lab",
+      "renderMs": 151,
+      "privateMB": 188,
+      "shots": 1,
+      "scrollableHeight": 186
+    },
+    {
+      "page": "bench-ingame",
+      "renderMs": 151,
+      "privateMB": 194,
+      "shots": 1,
+      "scrollableHeight": 688
+    },
+    {
+      "page": "health-summary",
+      "renderMs": 149,
+      "privateMB": 184,
+      "shots": 1,
+      "scrollableHeight": 160
+    },
+    {
+      "page": "health-problems",
+      "renderMs": 150,
+      "privateMB": 196,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "health-storage",
+      "renderMs": 151,
+      "privateMB": 193,
+      "shots": 1,
+      "scrollableHeight": 23
+    },
+    {
+      "page": "health-security",
+      "renderMs": 151,
+      "privateMB": 198,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "health-upgrade",
+      "renderMs": 150,
+      "privateMB": 196,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "drivers-manual-demo",
+      "renderMs": 153,
+      "privateMB": 199,
+      "shots": 1,
+      "scrollableHeight": 133
+    },
+    {
+      "page": "home-gains",
+      "renderMs": 149,
+      "privateMB": 182,
+      "shots": 1,
+      "scrollableHeight": 735
+    },
+    {
+      "page": "home-gains-product",
+      "renderMs": 151,
+      "privateMB": 188,
+      "shots": 1,
+      "scrollableHeight": 735
+    },
+    {
+      "page": "oc-cpu-guide-Light-msi",
+      "renderMs": 155,
+      "privateMB": 194,
+      "shots": 1,
+      "scrollableHeight": 68
+    },
+    {
+      "page": "oc-cpu-guide-High-msi",
+      "renderMs": 150,
+      "privateMB": 201,
+      "shots": 1,
+      "scrollableHeight": 617
+    },
+    {
+      "page": "oc-cpu-guide-High-asus",
+      "renderMs": 150,
+      "privateMB": 182,
+      "shots": 1,
+      "scrollableHeight": 575
+    },
+    {
+      "page": "oc-cpu-guide-Moderate-gigabyte",
+      "renderMs": 150,
+      "privateMB": 188,
+      "shots": 1,
+      "scrollableHeight": 507
+    },
+    {
+      "page": "oc-cpu-guide-High-asrock",
+      "renderMs": 150,
+      "privateMB": 192,
+      "shots": 1,
+      "scrollableHeight": 617
+    },
+    {
+      "page": "oc-cpu-page1",
+      "renderMs": 151,
+      "privateMB": 200,
+      "shots": 1,
+      "scrollableHeight": 55
+    },
+    {
+      "page": "oc-cpu-page3",
+      "renderMs": 151,
+      "privateMB": 181,
+      "shots": 1,
+      "scrollableHeight": 53
+    },
+    {
+      "page": "oc-cpu-page4",
+      "renderMs": 151,
+      "privateMB": 187,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "oc-gpu",
+      "renderMs": 153,
+      "privateMB": 192,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "games-explorer",
+      "renderMs": 149,
+      "privateMB": 186,
+      "shots": 2,
+      "scrollableHeight": 883
+    },
+    {
+      "page": "flow-cities2-demo",
+      "renderMs": 151,
+      "privateMB": 187,
+      "shots": 7,
+      "scrollableHeight": 5636
+    },
+    {
+      "page": "flow-cities2-fluid",
+      "renderMs": 151,
+      "privateMB": 192,
+      "shots": 1,
+      "scrollableHeight": 5636
+    },
+    {
+      "page": "flow-home-cs2",
+      "renderMs": 161,
+      "privateMB": 197,
+      "shots": 1,
+      "scrollableHeight": 861
+    },
+    {
+      "page": "pro-startup-boot",
+      "renderMs": 150,
+      "privateMB": 212,
+      "shots": 1,
+      "scrollableHeight": 0
+    },
+    {
+      "page": "flow-detective-report",
+      "renderMs": 150,
+      "privateMB": 189,
+      "shots": 6,
+      "scrollableHeight": 4506
+    },
+    {
+      "page": "flow-detective-lowvalue",
+      "renderMs": 150,
+      "privateMB": 197,
+      "shots": 0,
+      "scrollableHeight": 2303
+    },
+    {
+      "page": "flow-quickbench-result",
+      "renderMs": 150,
+      "privateMB": 176,
+      "shots": 1,
+      "scrollableHeight": 460
+    },
+    {
+      "page": "flow-apply-outcome",
+      "renderMs": 150,
+      "privateMB": 183,
+      "shots": 1,
+      "scrollableHeight": 718
+    },
+    {
+      "page": "flow-bench-graphical",
+      "renderMs": 177,
+      "privateMB": 195,
+      "shots": 2,
+      "scrollableHeight": 1516
+    },
+    {
+      "page": "flow-games-after",
+      "renderMs": 169,
+      "privateMB": 206,
+      "shots": 2,
+      "scrollableHeight": 883
+    },
+    {
+      "page": "flow-games-after-loaded",
+      "renderMs": 150,
+      "privateMB": 214,
+      "shots": 2,
+      "scrollableHeight": 883
+    },
+    {
+      "page": "flow-pro-single",
+      "renderMs": 151,
+      "privateMB": 205,
+      "shots": 1,
+      "scrollableHeight": 2218
+    },
+    {
+      "page": "flow-gpu-preference",
+      "renderMs": 151,
+      "privateMB": 204,
+      "shots": 1,
+      "scrollableHeight": 111
+    },
+    {
+      "page": "flow-restore-before",
+      "renderMs": 170,
+      "privateMB": 204,
+      "shots": 3,
+      "scrollableHeight": 2052
+    },
+    {
+      "page": "flow-restore-after",
+      "renderMs": 160,
+      "privateMB": 206,
+      "shots": 3,
+      "scrollableHeight": 2070
+    },
+    {
+      "page": "bench-quick-complete-mode",
+      "renderMs": 173,
+      "privateMB": 452,
+      "shots": 1,
+      "scrollableHeight": 1530
+    },
+    {
+      "page": "flow-lab-system",
+      "renderMs": 150,
+      "privateMB": 171,
+      "shots": 1,
+      "scrollableHeight": 251
+    },
+    {
+      "page": "flow-lab-inference",
+      "renderMs": 156,
+      "privateMB": 194,
+      "shots": 1,
+      "scrollableHeight": 251
+    },
+    {
+      "page": "games-reference-machine",
+      "renderMs": 149,
+      "privateMB": 196,
+      "shots": 1,
+      "scrollableHeight": 113
+    },
+    {
+      "page": "games-reference-machine-explorer",
+      "renderMs": 150,
+      "privateMB": 201,
+      "shots": 2,
+      "scrollableHeight": 1033
+    },
+    {
+      "page": "small-home",
+      "renderMs": 283,
+      "privateMB": 234,
+      "shots": 1,
+      "scrollableHeight": 1190
+    },
+    {
+      "page": "small-optimization",
+      "renderMs": 167,
+      "privateMB": 219,
+      "shots": 1,
+      "scrollableHeight": 8481
+    },
+    {
+      "page": "dark-home",
+      "renderMs": 176,
+      "privateMB": 224,
+      "shots": 1,
+      "scrollableHeight": 735
+    },
+    {
+      "page": "dark-optimization",
+      "renderMs": 172,
+      "privateMB": 226,
+      "shots": 1,
+      "scrollableHeight": 7596
+    },
+    {
+      "page": "dark-cities2",
+      "renderMs": 188,
+      "privateMB": 221,
+      "shots": 1,
+      "scrollableHeight": 4519
+    },
+    {
+      "page": "en-home",
+      "renderMs": 156,
+      "privateMB": 205,
+      "shots": 1,
+      "scrollableHeight": 735
+    }
+  ],
+  "bindingErrors": []
+}
