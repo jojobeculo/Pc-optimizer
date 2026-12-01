@@ -107,7 +107,7 @@ public static class UiTour
             catch (Exception ex) { report["pdfReportError"] = ex.ToString(); }
             report["health"] = new Dictionary<string, object?>
             {
-                ["status"] = shell.HealthPage.Status, ["power"] = shell.HealthPage.PowerScore, ["condition"] = shell.HealthPage.HealthScore,
+                ["status"] = shell.HealthPage.Status, ["power"] = Finite(shell.HealthPage.PowerScore), ["condition"] = Finite(shell.HealthPage.HealthScore),
                 ["scores"] = shell.HealthPage.Scores.Select(c => $"{c.Name}: {c.Health} · {c.RankText} · {c.TierText}").ToList(),
                 ["problems"] = shell.HealthPage.Problems.Select(p => $"[{p.Level}] {p.Title} ×{p.Count}").ToList(),
                 ["disks"] = shell.HealthPage.Disks.Select(d => $"{d.Name}: {d.HealthText} · {d.WearText} · {d.LinkText}").ToList(),
@@ -680,6 +680,9 @@ public static class UiTour
         using var fs = File.Create(path);
         enc.Save(fs);
     }
+
+    /// <summary>"Not rated" scores are NaN in the UI; JSON has no NaN, so they are written as null.</summary>
+    private static double? Finite(double d) => double.IsFinite(d) ? d : null;
 
     private static void DumpJson(string path, object? value)
     {
