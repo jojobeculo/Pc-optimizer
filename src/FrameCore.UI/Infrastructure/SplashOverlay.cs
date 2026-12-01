@@ -24,8 +24,8 @@ public sealed class SplashOverlay : Grid
     public double Exit { get => (double)GetValue(ExitProperty); set => SetValue(ExitProperty, value); }
 
     private readonly Border _paper = new();
-    private readonly BrandMark _mark = new() { Width = 176, Height = 176 };
-    private readonly TextBlock _name = new() { Text = "FrameCore", FontSize = 46, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly BrandMark _mark = new() { Width = 220, Height = 220 };
+    private readonly TextBlock _name = new() { Text = "FrameCore", FontSize = 52, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly TextBlock _tag = new() { FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
     private readonly StackPanel _words = new() { Margin = new Thickness(0, 22, 0, 0) };
     private readonly (Ellipse Shape, TranslateTransform Move, double X, double Y)[] _clouds;
@@ -40,19 +40,25 @@ public sealed class SplashOverlay : Grid
         _paper.SetResourceReference(Border.BackgroundProperty, "Brush.Bg0");
         Children.Add(_paper);
 
-        // Colour clouds: the component colours, very blurred, around the mark.
+        // Small colour clouds around the mark on a white page: radial gradients (soft like a blur, but free to draw and move).
         (string Color, double X, double Y, double Size)[] clouds =
-            [("#FF8A3D", -260, -170, 520), ("#4D94FF", 300, -40, 500), ("#A57BFF", -120, 230, 560), ("#12A89A", 330, 250, 340)];
+            [("#FF8A3D", -250, -150, 460), ("#4D94FF", 270, -70, 440), ("#A57BFF", -110, 200, 480), ("#12A89A", 280, 210, 320)];
         _clouds = new (Ellipse, TranslateTransform, double, double)[clouds.Length];
         for (var i = 0; i < clouds.Length; i++)
         {
             var c = clouds[i];
             var t = new TranslateTransform(c.X, c.Y);
+            var col = (Color)ColorConverter.ConvertFromString(c.Color);
+            var fill = new RadialGradientBrush
+            {
+                GradientStops = { new GradientStop(col, 0), new GradientStop(Color.FromArgb(150, col.R, col.G, col.B), 0.35), new GradientStop(Color.FromArgb(0, col.R, col.G, col.B), 1) },
+            };
+            fill.Freeze();
             var e = new Ellipse
             {
-                Width = c.Size, Height = c.Size, Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(c.Color)),
+                Width = c.Size, Height = c.Size, Fill = fill,
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-                RenderTransform = t, Effect = new BlurEffect { Radius = 150, RenderingBias = RenderingBias.Performance }, IsHitTestVisible = false,
+                RenderTransform = t, IsHitTestVisible = false,
             };
             _clouds[i] = (e, t, c.X, c.Y);
             Children.Add(e);
@@ -112,7 +118,7 @@ public sealed class SplashOverlay : Grid
             var (shape, move, x, y) = _clouds[i];
             var drift = 1 + (1 - EaseOutCubic(Clamp01(intro))) * 0.35 + open * 1.2;
             move.X = x * drift; move.Y = y * drift;
-            shape.Opacity = (0.30 + 0.12 * EaseOutCubic(Clamp01(intro))) * (1 - open);
+            shape.Opacity = (0.22 + 0.12 * EaseOutCubic(Clamp01(intro))) * (1 - open);
         }
         _paper.Opacity = 1 - EaseOutCubic(Clamp01((exit - 0.3) / 0.7));
         IsHitTestVisible = exit < 0.3;
