@@ -25,6 +25,10 @@ public sealed class SparkChart : FrameworkElement
         new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty FillProperty = DependencyProperty.Register(nameof(Fill), typeof(Brush), typeof(SparkChart),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    /// <summary>Soft halo under the line, drawn as a wide translucent stroke (no shader effect: free to render).</summary>
+    public static readonly DependencyProperty GlowProperty = DependencyProperty.Register(nameof(Glow), typeof(bool), typeof(SparkChart),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public bool Glow { get => (bool)GetValue(GlowProperty); set => SetValue(GlowProperty, value); }
     public static readonly DependencyProperty StrokeThicknessProperty = DependencyProperty.Register(nameof(StrokeThickness), typeof(double), typeof(SparkChart),
         new FrameworkPropertyMetadata(1.6, FrameworkPropertyMetadataOptions.AffectsRender));
     public double StrokeThickness { get => (double)GetValue(StrokeThicknessProperty); set => SetValue(StrokeThicknessProperty, value); }
@@ -121,6 +125,13 @@ public sealed class SparkChart : FrameworkElement
             }
             area.Freeze();
             dc.DrawGeometry(fill, null, area);
+        }
+        if (Glow && stroke is SolidColorBrush sc)
+        {
+            var halo = new SolidColorBrush(sc.Color) { Opacity = 0.16 };
+            dc.DrawGeometry(null, new Pen(halo, StrokeThickness * 5) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, geo);
+            var inner = new SolidColorBrush(sc.Color) { Opacity = 0.28 };
+            dc.DrawGeometry(null, new Pen(inner, StrokeThickness * 2.4) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, geo);
         }
         dc.DrawGeometry(null, new Pen(stroke, HeatScale ? Math.Max(2.2, StrokeThickness) : StrokeThickness) { LineJoin = PenLineJoin.Round }, geo);
 

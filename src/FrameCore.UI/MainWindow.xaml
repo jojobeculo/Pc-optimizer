@@ -132,7 +132,10 @@
                     <Rectangle Fill="{DynamicResource Brush.Bg0}"/>
                     <!-- A blurred snapshot of the page under the bar, redrawn only when the page scrolls or changes
                          (a live VisualBrush + blur re-rendered every frame and cost a whole CPU at idle) -->
-                    <Image x:Name="FrostImage" Stretch="Fill" RenderOptions.BitmapScalingMode="LowQuality"/>
+                    <!-- A rectangle (no size of its own): the bitmap must never make the bar taller -->
+                    <Rectangle>
+                        <Rectangle.Fill><ImageBrush x:Name="FrostBrush" Stretch="Fill"/></Rectangle.Fill>
+                    </Rectangle>
                     <Rectangle Fill="{DynamicResource Brush.Frost}"/>
                 </Grid>
 
@@ -153,12 +156,11 @@
                                     <TextBlock Text="CPU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Chart1}"/>
                                     <TextBlock Text="{Binding Home.CpuUsage}" FontSize="15" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}"/>
                                 </StackPanel>
-                                <i:SparkChart Width="86" Height="32" Values="{Binding Home.CpuHistory}" Capacity="60" Maximum="100" StrokeThickness="2" Stroke="{DynamicResource Brush.Chart1}"
+                                <i:SparkChart Width="86" Height="32" Values="{Binding Home.CpuHistory}" Capacity="60" Maximum="100" StrokeThickness="2" Glow="True" Stroke="{DynamicResource Brush.Chart1}"
                                               AutomationProperties.Name="{i:Loc live.cpu}">
                                     <i:SparkChart.Fill>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#66FF6B2C" Offset="0"/><GradientStop Color="#00FF6B2C" Offset="1"/></LinearGradientBrush>
                                     </i:SparkChart.Fill>
-                                    <i:SparkChart.Effect><DropShadowEffect Color="#FF6B2C" BlurRadius="12" ShadowDepth="1.5" Direction="270" Opacity="0.65"/></i:SparkChart.Effect>
                                 </i:SparkChart>
                             </StackPanel>
                         </Grid>
@@ -169,12 +171,11 @@
                                     <TextBlock Text="GPU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Chart2}"/>
                                     <TextBlock Text="{Binding Home.GpuUsage}" FontSize="15" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}"/>
                                 </StackPanel>
-                                <i:SparkChart Width="86" Height="32" Values="{Binding Home.GpuHistory}" Capacity="60" Maximum="100" StrokeThickness="2" Stroke="{DynamicResource Brush.Chart2}"
+                                <i:SparkChart Width="86" Height="32" Values="{Binding Home.GpuHistory}" Capacity="60" Maximum="100" StrokeThickness="2" Glow="True" Stroke="{DynamicResource Brush.Chart2}"
                                               AutomationProperties.Name="{i:Loc live.gpu}">
                                     <i:SparkChart.Fill>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#662F7BF6" Offset="0"/><GradientStop Color="#002F7BF6" Offset="1"/></LinearGradientBrush>
                                     </i:SparkChart.Fill>
-                                    <i:SparkChart.Effect><DropShadowEffect Color="#2F7BF6" BlurRadius="12" ShadowDepth="1.5" Direction="270" Opacity="0.65"/></i:SparkChart.Effect>
                                 </i:SparkChart>
                             </StackPanel>
                         </Grid>
@@ -185,12 +186,11 @@
                                     <TextBlock Text="RAM" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Chart3}"/>
                                     <TextBlock Text="{Binding Home.RamUsage}" FontSize="15" FontWeight="Bold" Typography.NumeralAlignment="Tabular" Foreground="{DynamicResource Brush.Text}"/>
                                 </StackPanel>
-                                <i:SparkChart Width="86" Height="32" Values="{Binding Home.RamHistory}" Capacity="60" Maximum="100" StrokeThickness="2" Stroke="{DynamicResource Brush.Chart3}"
+                                <i:SparkChart Width="86" Height="32" Values="{Binding Home.RamHistory}" Capacity="60" Maximum="100" StrokeThickness="2" Glow="True" Stroke="{DynamicResource Brush.Chart3}"
                                               AutomationProperties.Name="{i:Loc live.ram}">
                                     <i:SparkChart.Fill>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#668B5CF6" Offset="0"/><GradientStop Color="#008B5CF6" Offset="1"/></LinearGradientBrush>
                                     </i:SparkChart.Fill>
-                                    <i:SparkChart.Effect><DropShadowEffect Color="#8B5CF6" BlurRadius="12" ShadowDepth="1.5" Direction="270" Opacity="0.65"/></i:SparkChart.Effect>
                                 </i:SparkChart>
                             </StackPanel>
                         </Grid>

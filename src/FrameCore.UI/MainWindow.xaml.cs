@@ -81,7 +81,7 @@ public partial class MainWindow : Window
             result.Render(blurred);
             var cropped = new CroppedBitmap(result, new Int32Rect(pad, pad, pw, ph));
             cropped.Freeze();
-            FrostImage.Source = cropped;
+            FrostBrush.ImageSource = cropped;
         }
         catch (Exception ex) { FrameCore.Core.Log.Warn("Frost", ex.Message); }
     }
