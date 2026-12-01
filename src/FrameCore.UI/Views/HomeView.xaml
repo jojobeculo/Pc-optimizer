@@ -173,7 +173,7 @@
                     <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="{i:Loc home.live.more}" Command="{Binding GoCommand}" CommandParameter="hardware" Margin="0,-6,-8,0"/>
                     <TextBlock Text="{i:Loc home.live.title}" Style="{StaticResource Text.Section}" Margin="0"/>
                 </DockPanel>
-                <UniformGrid Columns="4" Margin="0,0,-12,14">
+                <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={StaticResource WidthToColumns}, ConverterParameter=960:2:4}" Margin="0,0,-12,14">
                     <Button Style="{StaticResource Button.Tile}" Margin="0,0,12,0" Command="{Binding GoCommand}" CommandParameter="hardware" AutomationProperties.Name="{i:Loc hw.cpu}">
                         <DockPanel>
                             <Grid DockPanel.Dock="Left" Width="70" Height="70" Margin="0,0,14,0">
@@ -236,7 +236,7 @@
                 <!-- Row 3: quick access to every service -->
                 <TextBlock Text="{i:Loc home.quick.title}" Style="{StaticResource Text.Section}" Margin="0,4,0,10"/>
                 <ItemsControl ItemsSource="{Binding Shortcuts}" Focusable="False" Margin="0,0,-12,14">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource Self}, Converter={StaticResource WidthToColumns}, ConverterParameter=960:2:4}"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Button Style="{StaticResource Button.Tile}" Margin="0,0,12,12" Padding="14,12" AutomationProperties.Name="{Binding Title}"
