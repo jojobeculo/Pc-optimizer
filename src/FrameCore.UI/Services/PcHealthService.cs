@@ -417,6 +417,8 @@ public static class PcHealthService
                 else h.LinkText = Loc.T("disk.link.unknown");
             }
             else if (d.Media == MediaKind.Ssd) { h.LinkText = Loc.T("disk.link.sata"); h.LinkKey = "Neutral"; }
+            else if (d.Media == MediaKind.Hdd) { h.LinkText = Loc.T("disk.link.hdd"); h.LinkKey = "Neutral"; }
+            else { h.LinkText = Loc.T("disk.link.none"); h.LinkKey = "Neutral"; }
 
             // Measured speed (benchmark file is written on the system drive).
             if (d.IsSystemDisk && bench?.Get("disk.seqRead") is { Measured: true } rd)
