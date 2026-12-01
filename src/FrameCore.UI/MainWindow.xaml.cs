@@ -1,6 +1,10 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace FrameCore.UI;
 
@@ -10,9 +14,76 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         FitToWorkArea();
-        // The frosted top bar shows exactly the part of the page that lies under it.
-        Frost.SizeChanged += (_, e) => FrostBrush.Viewbox = new Rect(0, 0, Math.Max(1, e.NewSize.Width), Math.Max(1, e.NewSize.Height));
+        // Frosted top bar: a blurred snapshot of the page part under it, refreshed only when something moves under it.
+        _frostTimer = new DispatcherTimer(DispatcherPriority.Render, Dispatcher) { Interval = TimeSpan.FromMilliseconds(40) };
+        _frostTimer.Tick += (_, _) => { _frostTimer.Stop(); RenderFrost(); };
+        Frost.SizeChanged += (_, _) => RefreshFrost();
+        Loaded += (_, _) => RefreshFrost(800);
+        PageSurface.AddHandler(System.Windows.Controls.ScrollViewer.ScrollChangedEvent, new System.Windows.Controls.ScrollChangedEventHandler((_, _) => RefreshFrost()));
+        DataContextChanged += (_, e) =>
+        {
+            if (e.NewValue is System.ComponentModel.INotifyPropertyChanged vm)
+                vm.PropertyChanged += (_, a) =>
+                {
+                    // New page: once it has appeared, and again after its entrance animation.
+                    if (a.PropertyName is "CurrentPage" or "CurrentKey") { RefreshFrost(250); RefreshFrost(700); }
+                };
+        };
         SourceInitialized += (_, _) => ApplyTitleBarTheme(((App)Application.Current).Resources["Brush.Bg0"] is System.Windows.Media.SolidColorBrush b && b.Color.R < 128);
+    }
+
+    private readonly DispatcherTimer _frostTimer;
+
+    /// <summary>Asks for a new frosted snapshot (coalesced: at most one every 40 ms while scrolling).</summary>
+    public void RefreshFrost(int delayMs = 0)
+    {
+        if (delayMs > 0)
+        {
+            var once = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromMilliseconds(delayMs) };
+            once.Tick += (_, _) => { once.Stop(); RefreshFrost(); };
+            once.Start();
+            return;
+        }
+        if (!_frostTimer.IsEnabled) _frostTimer.Start();
+    }
+
+    /// <summary>
+    /// Draws the page region under the top bar at half resolution, blurs it once, and shows the result as a plain bitmap:
+    /// nothing is recomputed per frame, so the effect costs nothing while the app sits idle.
+    /// </summary>
+    private void RenderFrost()
+    {
+        try
+        {
+            double w = Frost.ActualWidth, h = Frost.ActualHeight;
+            if (w < 4 || h < 4 || PageSurface.ActualWidth < 4) return;
+            const double scale = 0.5;
+            const int pad = 24;            // half-resolution pixels around the region, cropped away after the blur
+            const double radius = 20;
+            int pw = (int)Math.Ceiling(w * scale), ph = (int)Math.Ceiling(h * scale);
+            int cw = pw + 2 * pad, ch = ph + 2 * pad;
+            var dv = new DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                var p = pad / scale;
+                var page = new VisualBrush(PageSurface) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(-p, -p, w + 2 * p, h + 2 * p), Stretch = Stretch.Fill };
+                // Opaque base first: the blur then has real colour all around and never fades at the edges.
+                dc.DrawRectangle((Brush)FindResource("Brush.Bg0"), null, new Rect(0, 0, cw, ch));
+                dc.DrawRectangle(page, null, new Rect(0, 0, cw, ch));
+            }
+            var sharp = new RenderTargetBitmap(cw, ch, 96, 96, PixelFormats.Pbgra32);
+            sharp.Render(dv);
+            sharp.Freeze();
+            var blurred = new System.Windows.Controls.Image { Source = sharp, Width = cw, Height = ch, Stretch = Stretch.Fill, Effect = new BlurEffect { Radius = radius, KernelType = KernelType.Gaussian } };
+            blurred.Measure(new Size(cw, ch));
+            blurred.Arrange(new Rect(0, 0, cw, ch));
+            var result = new RenderTargetBitmap(cw, ch, 96, 96, PixelFormats.Pbgra32);
+            result.Render(blurred);
+            var cropped = new CroppedBitmap(result, new Int32Rect(pad, pad, pw, ph));
+            cropped.Freeze();
+            FrostImage.Source = cropped;
+        }
+        catch (Exception ex) { FrameCore.Core.Log.Warn("Frost", ex.Message); }
     }
 
     /// <summary>Never open larger than the screen (1366×768 laptops, 125–150 % scaling): shrink and center.</summary>

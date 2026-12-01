@@ -130,12 +130,9 @@
                         </LinearGradientBrush>
                     </Grid.OpacityMask>
                     <Rectangle Fill="{DynamicResource Brush.Bg0}"/>
-                    <Rectangle>
-                        <Rectangle.Fill>
-                            <VisualBrush x:Name="FrostBrush" Visual="{Binding ElementName=PageSurface}" ViewboxUnits="Absolute" Viewbox="0,0,1,1" Stretch="Fill"/>
-                        </Rectangle.Fill>
-                        <Rectangle.Effect><BlurEffect Radius="40" KernelType="Gaussian" RenderingBias="Performance"/></Rectangle.Effect>
-                    </Rectangle>
+                    <!-- A blurred snapshot of the page under the bar, redrawn only when the page scrolls or changes
+                         (a live VisualBrush + blur re-rendered every frame and cost a whole CPU at idle) -->
+                    <Image x:Name="FrostImage" Stretch="Fill" RenderOptions.BitmapScalingMode="LowQuality"/>
                     <Rectangle Fill="{DynamicResource Brush.Frost}"/>
                 </Grid>
 

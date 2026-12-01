@@ -67,7 +67,7 @@ public partial class App : Application
         var colors = dicts.FirstOrDefault(d => d.Source?.OriginalString.Contains("Colors.", StringComparison.Ordinal) == true);
         var next = new ResourceDictionary { Source = new Uri(theme == "Light" ? "Themes/Colors.Light.xaml" : "Themes/Colors.Dark.xaml", UriKind.Relative) };
         if (colors != null) dicts[dicts.IndexOf(colors)] = next; else dicts.Insert(0, next);
-        if (Current.MainWindow is MainWindow mw) mw.ApplyTitleBarTheme(theme != "Light");
+        if (Current.MainWindow is MainWindow mw) { mw.ApplyTitleBarTheme(theme != "Light"); mw.RefreshFrost(); }
     }
 
     /// <summary>Number of unexpected UI exceptions since start (reported by the automated tour).</summary>
