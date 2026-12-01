@@ -182,7 +182,7 @@ table{{width:100%;border-collapse:collapse;font-size:9pt}} td,th{{padding:5px 6p
         // ---- scores
         sb.Append($@"<h2><span class=""tile"" style=""background:#10B981""></span>{E(Loc.T("pdf.scores"))}</h2>
 <div class=""card""><div class=""rings"">{Ring(h.PowerScore, "#FF6B2C", Loc.T("health.power.title"))}{Ring(h.HealthScore, LevelColor(h.HealthKey), Loc.T("health.health.title"))}
-<div><div class=""v"" style=""font-size:12.5pt"">{E(h.SummaryLine)}</div><div class=""small"" style=""margin-top:6px"">{E(h.PowerText)}</div><div class=""small"">{E(h.HealthText)}</div></div></div></div>");
+<div><div class=""v"" style=""font-size:12.5pt"">{E(h.SummaryLine)}</div><div class=""small"" style=""margin-top:6px""><b>{E(Loc.T("health.power.title"))}</b> : {E(h.PowerText)}</div><div class=""small"" style=""margin-top:3px""><b>{E(Loc.T("health.health.title"))}</b> : {E(h.HealthText)}</div></div></div></div>");
         sb.Append(@"<div class=""grid"">");
         foreach (var c in h.Scores)
         {
