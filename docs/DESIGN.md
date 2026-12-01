@@ -20,10 +20,9 @@ désactive les animations.
 
 ## Évolutions 2.3
 
-- **Actions principales et choix sélectionnés** : pilule en dégradé chaud #CC4A0A → #D6336C (texte blanc, contraste ≥ 4,6:1) avec
-  une lueur orange floue derrière ; au survol le bouton grossit de 3 % et le dégradé coule doucement, à la pression il se
-  comprime. Le choix sélectionné d'un groupe (segments, niveaux d'optimisation) prend le même dégradé et grossit de 4 %. Plus
-  aucun contour noir.
+- **Actions principales** : dégradé chaud #CC4A0A → #D6336C (texte blanc, contraste ≥ 4,6:1) avec une lueur orange floue
+  derrière ; au survol le bouton grossit de 3 % et le dégradé coule doucement, à la pression il se comprime. Plus aucun contour
+  noir. (La forme et le traitement des choix sélectionnés ont changé en 2.3.1, voir plus bas.)
 - **Une couleur par composant**, partout (`Infrastructure/Palette.cs`) : processeur #FF6B2C, carte graphique #2F7BF6,
   mémoire #8B5CF6, stockage #12A89A, système #F5A300, réseau #0EA5E9. Les valeurs restent écrites en couleur de texte (contraste).
 - **Échelle de température** (`TempScale`) : bleu 30 °C → vert 50 → jaune 68 → orange 80 → rouge 90 → violet 98, avec des
@@ -31,6 +30,26 @@ désactive les animations.
 - **Lecture progressive** : l'essentiel d'abord (cartes), le détail derrière « Qu'est-ce que c'est ? » ou « Voir les N mesures ».
 - **Graphiques au survol** : repère vertical, point et info-bulle (valeur, « il y a 12 s » en direct, « à 12 s » pour une mesure).
 - **Réduire les animations** (Paramètres) coupe les animations de FrameCore en plus du réglage de Windows.
+
+## Évolutions 2.3.1 — plus aucune pilule
+
+- **Formes** : les contrôles sont des rectangles adoucis (8 px de rayon, 6 px pour les petits boutons, 5 px pour les
+  étiquettes) ; les cartes gardent 16 px. Aucun élément allongé aux bouts ronds (boutons, segments, étiquettes, interrupteur).
+- **Boutons** : l'action principale est un bloc en dégradé chaud avec un reflet sur sa moitié haute et une lueur colorée
+  dessous (grossit et s'anime au survol) ; les petites actions répétées dans une liste (Appliquer, Corriger…) sont teintées au
+  repos et ne se remplissent du dégradé qu'au survol ; les liens vers le web ont leur propre style (texte orange + flèche
+  « quitte l'application »), alignés sur le texte.
+- **Onglets de page** : mots posés sur un filet, l'onglet choisi est souligné d'une barre en dégradé qui pousse depuis la
+  gauche avec une lueur douce ; la graisse ne change jamais, rien ne bouge.
+- **Valeurs choisies** (segments, niveaux) : teinte chaude légère, bord en dégradé qui glisse, lueur dessous, +4 % de taille.
+  Seuls les boutons sont remplis du dégradé : un choix ne ressemble plus à un bouton à cliquer.
+- **Interrupteur** : piste rectangulaire, curseur carré blanc ; dégradé quand il est activé.
+- **Barre du haut flottante** : la page défile dessous et y apparaît floutée (verre dépoli). Le flou est une image calculée
+  une fois, à demi-résolution, et recalculée seulement quand la page bouge : coût nul au repos (un flou recalculé à chaque
+  image coûtait un processeur entier). Les courbes processeur / carte graphique / mémoire n'ont plus de cadre : un trait
+  lumineux de leur couleur et un dégradé dessous.
+- **Lisibilité** : textes secondaires 12,5 px et légendes 11,5 px (+0,5 px) ; accords « 1 modification / 2 modifications »
+  partout au lieu de « modification(s) ».
 
 ## Jetons (`src/FrameCore.UI/Themes`)
 
@@ -52,7 +71,7 @@ textes atteignent le niveau AA (4,5:1).
 | Rôle | Police | Taille / graisse |
 |---|---|---|
 | Titres de page, sections, grands chiffres | Inter | 30 / 19 px gras, chiffres 30–40 px gras tabulaires |
-| Texte, interface | Inter | 13,5 px (corps), 14,5 px (sous-titres), 12 px (secondaire), 11 px (légendes) |
+| Texte, interface | Inter | 13,5 px (corps), 14,5 px (sous-titres), 12,5 px (secondaire), 11,5 px (légendes) |
 | Valeurs techniques (registre, versions, journal) | Inter, chiffres tabulaires (Consolas dans les reproductions d'écrans BIOS) | 11–12 px |
 
 Une seule famille, embarquée (SIL OFL 1.1) pour un rendu identique hors ligne ; repli Segoe UI pour les glyphes absents.
@@ -60,7 +79,7 @@ Une seule famille, embarquée (SIL OFL 1.1) pour un rendu identique hors ligne ;
 ## Composants
 
 Boutons (principal, secondaire, discret, danger, petit, icône) avec survol, pression (léger rétrécissement), désactivé
-(opacité 42 %) ; cartes (standard, héros, interactive) ; segments pour les choix exclusifs ; interrupteurs ; jauge
+(opacité 45 %) ; cartes (standard, héros, interactive) ; segments pour les choix exclusifs ; interrupteurs ; jauge
 annulaire ; **progression par étapes** (un segment par étape réelle, rempli selon la fraction réelle, barre indéterminée
 quand la durée est inconnue) ; badges de confiance et de statut ; tableaux de données sobres.
 
