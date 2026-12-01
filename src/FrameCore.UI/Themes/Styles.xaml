@@ -732,7 +732,9 @@
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#E2560F" Offset="0"/><GradientStop Color="#D6336C" Offset="1"/></LinearGradientBrush>
                                 </Border.Background>
                             </Border>
-                            <Border x:Name="Knob" Width="16" Height="16" CornerRadius="4" HorizontalAlignment="Left" Margin="3,0,0,0" Background="{DynamicResource Brush.TextMuted}">
+                            <Border x:Name="Knob" Width="16" Height="16" CornerRadius="4" HorizontalAlignment="Left" Margin="3,0,0,0" Background="{DynamicResource Brush.Card}"
+                                    BorderBrush="{DynamicResource Brush.BorderStrong}" BorderThickness="1">
+                                <Border.Effect><DropShadowEffect BlurRadius="3" ShadowDepth="1" Direction="270" Opacity="0.18"/></Border.Effect>
                                 <Border.RenderTransform><TranslateTransform x:Name="KnobX"/></Border.RenderTransform>
                             </Border>
                         </Grid>
@@ -744,6 +746,7 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Knob" Property="Background" Value="#FFFFFF"/>
+                            <Setter TargetName="Knob" Property="BorderBrush" Value="Transparent"/>
                             <Setter TargetName="Track" Property="BorderBrush" Value="Transparent"/>
                             <Trigger.EnterActions>
                                 <BeginStoryboard>

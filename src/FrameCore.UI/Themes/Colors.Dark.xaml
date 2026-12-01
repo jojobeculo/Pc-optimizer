@@ -7,7 +7,7 @@
     <Color x:Key="Color.Shadow">#000000</Color>
     <SolidColorBrush x:Key="Brush.Shadow" Color="#000000"/>
     <!-- Tint laid over the blurred page under the floating top bar -->
-    <SolidColorBrush x:Key="Brush.Frost" Color="#A6141210"/>
+    <SolidColorBrush x:Key="Brush.Frost" Color="#8C141210"/>
     <SolidColorBrush x:Key="Brush.Bg0" Color="#141210"/>
     <SolidColorBrush x:Key="Brush.Bg1" Color="#191714"/>
     <SolidColorBrush x:Key="Brush.Card" Color="#201D1A"/>

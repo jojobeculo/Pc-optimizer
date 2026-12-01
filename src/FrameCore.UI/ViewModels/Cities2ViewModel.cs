@@ -126,12 +126,14 @@ public sealed partial class Cities2ViewModel : ObservableObject, IPageActivated
     [ObservableProperty] private string _machineText = "";
     [ObservableProperty] private string _verdictTitle = "";
     [ObservableProperty] private string _verdictText = "";
-    [ObservableProperty] private bool _analyzing;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowLiveCharts))] private bool _analyzing;
     [ObservableProperty] private double _analyzeProgress;
     [ObservableProperty] private string _analyzeStatus = "";
     [ObservableProperty] private string _fpsText = "—";
     [ObservableProperty] private string _lowText = "—";
-    [ObservableProperty] private bool _hasSession;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowLiveCharts))] private bool _hasSession;
+    /// <summary>The four small charts only once there is something to draw (during or after a measurement), never as empty grids.</summary>
+    public bool ShowLiveCharts => Analyzing || HasSession;
     [ObservableProperty] private double[] _liveRam = Array.Empty<double>();
     [ObservableProperty] private double[] _livePaging = Array.Empty<double>();
     [ObservableProperty] private double[] _liveCpu = Array.Empty<double>();

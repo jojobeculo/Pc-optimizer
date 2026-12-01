@@ -171,6 +171,23 @@
                 </StackPanel>
             </Border>
 
+            <!-- Sensors: what unlocks temperatures, fans and CPU power (overlay, benchmarks, health) -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Border Width="30" Height="30" CornerRadius="8" Background="#EF4444"><i:Icon Glyph="{StaticResource Icon.Thermo}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/></Border>
+                        <TextBlock Text="{i:Loc settings.sensors.title}" Style="{StaticResource Text.CardTitle}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Text="{i:Loc settings.sensors.why}" Style="{StaticResource Text.Muted}" Margin="0,0,0,10" MaxWidth="860" HorizontalAlignment="Left"/>
+                    <CheckBox Style="{StaticResource Toggle}" Content="{i:Loc settings.sensors}" IsChecked="{Binding AdvancedSensors}"/>
+                    <TextBlock Text="{i:Loc settings.sensors.note}" Style="{StaticResource Text.Caption}" Margin="50,4,0,4"/>
+                    <StackPanel Orientation="Horizontal" Margin="50,2,0,0">
+                        <TextBlock Text="{Binding PawnIoStatus}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                        <Button Content="PawnIO" Style="{StaticResource Button.Link}" Command="{Binding OpenPawnIoCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
@@ -178,13 +195,7 @@
                         <TextBlock Text="{i:Loc settings.safety}" Style="{StaticResource Text.CardTitle}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                     <CheckBox Style="{StaticResource Toggle}" Content="{i:Loc settings.restorePoint}" IsChecked="{Binding CreateRestorePoint}"/>
-                    <TextBlock Text="{i:Loc settings.restorePoint.note}" Style="{StaticResource Text.Caption}" Margin="50,4,0,10"/>
-                    <CheckBox Style="{StaticResource Toggle}" Content="{i:Loc settings.sensors}" IsChecked="{Binding AdvancedSensors}"/>
-                    <TextBlock Text="{i:Loc settings.sensors.note}" Style="{StaticResource Text.Caption}" Margin="50,4,0,4"/>
-                    <StackPanel Orientation="Horizontal" Margin="50,0,0,0">
-                        <TextBlock Text="{Binding PawnIoStatus}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
-                        <Button Content="PawnIO" Style="{StaticResource Button.Ghost}" Command="{Binding OpenPawnIoCommand}"/>
-                    </StackPanel>
+                    <TextBlock Text="{i:Loc settings.restorePoint.note}" Style="{StaticResource Text.Caption}" Margin="50,4,0,0"/>
                 </StackPanel>
             </Border>
 
@@ -201,7 +212,7 @@
                         <TextBox Text="{Binding PresentMonPath, UpdateSourceTrigger=PropertyChanged}" Tag="{i:Loc settings.presentmon.hint}" AutomationProperties.Name="{i:Loc settings.presentmon.hint}"/>
                     </DockPanel>
                     <TextBlock Text="{Binding PresentMonStatus}" Style="{StaticResource Text.Muted}" Margin="0,6,0,0"/>
-                    <Button Content="{i:Loc bench.pm.page}" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Command="{Binding OpenPresentMonCommand}"/>
+                    <Button Content="{i:Loc bench.pm.page}" Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Command="{Binding OpenPresentMonCommand}"/>
                 </StackPanel>
             </Border>
 

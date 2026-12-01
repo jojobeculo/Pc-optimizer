@@ -172,8 +172,21 @@
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc problems.days.30}" IsChecked="{Binding ProblemDays, Converter={StaticResource Eq}, ConverterParameter=30}"/>
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc problems.days.90}" IsChecked="{Binding ProblemDays, Converter={StaticResource Eq}, ConverterParameter=90}"/>
                     </WrapPanel>
-                    <TextBlock Text="{Binding ProblemsSummary}" Style="{StaticResource Text.CardTitle}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding ProblemsSummary}" Style="{StaticResource Text.CardTitle}" VerticalAlignment="Center" TextWrapping="Wrap"
+                               Visibility="{Binding NoProblems, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
                 </DockPanel>
+                <!-- Nothing recorded: say it plainly, in green, and what is still being watched -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,10" Visibility="{Binding NoProblems, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="12" Background="{DynamicResource Brush.SuccessSoft}" Margin="0,0,16,0" VerticalAlignment="Top">
+                            <i:Icon Glyph="{StaticResource Icon.CheckCircle}" Width="24" Height="24" Foreground="{DynamicResource Brush.Success}"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ProblemsSummary}" Style="{StaticResource Text.CardTitle}" FontSize="16"/>
+                            <TextBlock Text="{i:Loc problems.none.detail}" Style="{StaticResource Text.Muted}" Margin="0,3,0,0" MaxWidth="760" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
                 <ItemsControl ItemsSource="{Binding Problems}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>

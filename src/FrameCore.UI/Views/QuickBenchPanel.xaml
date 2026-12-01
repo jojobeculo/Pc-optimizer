@@ -357,7 +357,7 @@
         <Border Style="{StaticResource Card}">
             <StackPanel>
                 <TextBlock Text="{i:Loc quick.compare.desc}" Style="{StaticResource Text.Muted}" Margin="0,0,0,10"/>
-                <Grid Margin="0,0,0,12">
+                <Grid Margin="0,0,0,12" Visibility="{Binding CanCompare, Converter={StaticResource BoolToVis}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="12"/>

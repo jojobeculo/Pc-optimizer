@@ -170,7 +170,7 @@
                         <TextBlock Text="{Binding AnalyzeStatus}" Style="{StaticResource Text.Caption}" FontFamily="{StaticResource Font.Ui}" Margin="0,6,0,0"/>
                     </StackPanel>
                     <!-- Live / last session charts -->
-                    <UniformGrid Columns="4" Margin="-5,12,-5,0">
+                    <UniformGrid Columns="4" Margin="-5,12,-5,0" Visibility="{Binding ShowLiveCharts, Converter={StaticResource BoolToVis}}">
                         <Border Style="{StaticResource Inset}" Margin="5">
                             <StackPanel>
                                 <TextBlock Text="{i:Loc cs2.chart.ram}" Style="{StaticResource Text.Overline}"/>

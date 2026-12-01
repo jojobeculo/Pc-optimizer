@@ -146,6 +146,8 @@ public sealed partial class QuickBenchViewModel : ObservableObject
     public ObservableCollection<MetricRow> Metrics { get; } = new();
     public ObservableCollection<ComparisonRow> Comparison { get; } = new();
     public ObservableCollection<QuickRunRow> History { get; } = new();
+    /// <summary>The before/after pickers only make sense with two benchmarks or more.</summary>
+    public bool CanCompare => History.Count >= 2;
     public ObservableCollection<MetricRow> LabResults { get; } = new();
     public ObservableCollection<ComponentCard> Components { get; } = new();
     /// <summary>History chart: the measurements that can be charted, and the bars of the chosen one.</summary>
@@ -260,6 +262,7 @@ public sealed partial class QuickBenchViewModel : ObservableObject
         FillChartMetrics();
         BuildChart();
         OnPropertyChanged(nameof(HistoryListTitle));
+        OnPropertyChanged(nameof(CanCompare));
     }
 
     private QuickBenchResult? _shown;

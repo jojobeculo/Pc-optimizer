@@ -116,7 +116,7 @@
                         <TextBlock Text="{i:Loc bench.method.title}" Style="{StaticResource Text.CardTitle}"/>
                         <TextBlock Text="{i:Loc bench.method.desc}" Style="{StaticResource Text.Muted}" Margin="0,4,0,8"/>
                         <TextBlock Text="{i:Loc bench.honesty}" Style="{StaticResource Text.Body}"/>
-                        <Button Content="{i:Loc bench.pm.page}" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Command="{Binding OpenPresentMonPageCommand}" Margin="0,6,0,0"/>
+                        <Button Content="{i:Loc bench.pm.page}" Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Command="{Binding OpenPresentMonPageCommand}" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>

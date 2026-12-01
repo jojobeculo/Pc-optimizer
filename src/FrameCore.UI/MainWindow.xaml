@@ -120,7 +120,7 @@
 
             <!-- Floating top bar: what happened last, live CPU / GPU / RAM, global action. No frame: the page shows through, blurred. -->
             <Grid x:Name="TopBar" VerticalAlignment="Top">
-                <Grid x:Name="Frost" IsHitTestVisible="False" Margin="0,0,0,-16">
+                <Grid x:Name="Frost" IsHitTestVisible="False" Margin="0,0,0,-20">
                     <Grid.OpacityMask>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                             <GradientStop Color="#FF000000" Offset="0"/>
@@ -133,7 +133,7 @@
                         <Rectangle.Fill>
                             <VisualBrush x:Name="FrostBrush" Visual="{Binding ElementName=PageSurface}" ViewboxUnits="Absolute" Viewbox="0,0,1,1" Stretch="Fill"/>
                         </Rectangle.Fill>
-                        <Rectangle.Effect><BlurEffect Radius="28" KernelType="Gaussian" RenderingBias="Performance"/></Rectangle.Effect>
+                        <Rectangle.Effect><BlurEffect Radius="40" KernelType="Gaussian" RenderingBias="Performance"/></Rectangle.Effect>
                     </Rectangle>
                     <Rectangle Fill="{DynamicResource Brush.Frost}"/>
                 </Grid>
@@ -150,12 +150,6 @@
                                 Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource MinWidthVis}, ConverterParameter=1280}">
                         <!-- CPU: frameless, its line glows in its own colour over the frosted bar -->
                         <Grid Margin="0,0,24,0" VerticalAlignment="Center" ToolTip="{i:Loc live.cpu}">
-                            <Border Width="120" Height="28" HorizontalAlignment="Right" Margin="0,6,-8,-2" Opacity="0.22" IsHitTestVisible="False">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00FF6B2C" Offset="0"/><GradientStop Color="#FF6B2C" Offset="0.7"/><GradientStop Color="#00FF6B2C" Offset="1"/></LinearGradientBrush>
-                                </Border.Background>
-                                <Border.Effect><BlurEffect Radius="16"/></Border.Effect>
-                            </Border>
                             <StackPanel Orientation="Horizontal">
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,10,0" MinWidth="44">
                                     <TextBlock Text="CPU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Chart1}"/>
@@ -166,18 +160,12 @@
                                     <i:SparkChart.Fill>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#66FF6B2C" Offset="0"/><GradientStop Color="#00FF6B2C" Offset="1"/></LinearGradientBrush>
                                     </i:SparkChart.Fill>
-                                    <i:SparkChart.Effect><DropShadowEffect Color="#FF6B2C" BlurRadius="9" ShadowDepth="2" Direction="270" Opacity="0.5"/></i:SparkChart.Effect>
+                                    <i:SparkChart.Effect><DropShadowEffect Color="#FF6B2C" BlurRadius="12" ShadowDepth="1.5" Direction="270" Opacity="0.65"/></i:SparkChart.Effect>
                                 </i:SparkChart>
                             </StackPanel>
                         </Grid>
                         <!-- GPU: frameless, its line glows in its own colour over the frosted bar -->
                         <Grid Margin="0,0,24,0" VerticalAlignment="Center" ToolTip="{i:Loc live.gpu}">
-                            <Border Width="120" Height="28" HorizontalAlignment="Right" Margin="0,6,-8,-2" Opacity="0.22" IsHitTestVisible="False">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#002F7BF6" Offset="0"/><GradientStop Color="#2F7BF6" Offset="0.7"/><GradientStop Color="#002F7BF6" Offset="1"/></LinearGradientBrush>
-                                </Border.Background>
-                                <Border.Effect><BlurEffect Radius="16"/></Border.Effect>
-                            </Border>
                             <StackPanel Orientation="Horizontal">
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,10,0" MinWidth="44">
                                     <TextBlock Text="GPU" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Chart2}"/>
@@ -188,18 +176,12 @@
                                     <i:SparkChart.Fill>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#662F7BF6" Offset="0"/><GradientStop Color="#002F7BF6" Offset="1"/></LinearGradientBrush>
                                     </i:SparkChart.Fill>
-                                    <i:SparkChart.Effect><DropShadowEffect Color="#2F7BF6" BlurRadius="9" ShadowDepth="2" Direction="270" Opacity="0.5"/></i:SparkChart.Effect>
+                                    <i:SparkChart.Effect><DropShadowEffect Color="#2F7BF6" BlurRadius="12" ShadowDepth="1.5" Direction="270" Opacity="0.65"/></i:SparkChart.Effect>
                                 </i:SparkChart>
                             </StackPanel>
                         </Grid>
                         <!-- RAM: frameless, its line glows in its own colour over the frosted bar -->
                         <Grid Margin="0,0,24,0" VerticalAlignment="Center" ToolTip="{i:Loc live.ram}">
-                            <Border Width="120" Height="28" HorizontalAlignment="Right" Margin="0,6,-8,-2" Opacity="0.22" IsHitTestVisible="False">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#008B5CF6" Offset="0"/><GradientStop Color="#8B5CF6" Offset="0.7"/><GradientStop Color="#008B5CF6" Offset="1"/></LinearGradientBrush>
-                                </Border.Background>
-                                <Border.Effect><BlurEffect Radius="16"/></Border.Effect>
-                            </Border>
                             <StackPanel Orientation="Horizontal">
                                 <StackPanel VerticalAlignment="Center" Margin="0,0,10,0" MinWidth="44">
                                     <TextBlock Text="RAM" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Chart3}"/>
@@ -210,7 +192,7 @@
                                     <i:SparkChart.Fill>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#668B5CF6" Offset="0"/><GradientStop Color="#008B5CF6" Offset="1"/></LinearGradientBrush>
                                     </i:SparkChart.Fill>
-                                    <i:SparkChart.Effect><DropShadowEffect Color="#8B5CF6" BlurRadius="9" ShadowDepth="2" Direction="270" Opacity="0.5"/></i:SparkChart.Effect>
+                                    <i:SparkChart.Effect><DropShadowEffect Color="#8B5CF6" BlurRadius="12" ShadowDepth="1.5" Direction="270" Opacity="0.65"/></i:SparkChart.Effect>
                                 </i:SparkChart>
                             </StackPanel>
                         </Grid>

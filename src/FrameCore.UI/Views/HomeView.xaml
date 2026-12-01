@@ -109,17 +109,16 @@
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <Border Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
+                        <!-- Icon, kind and live value on one line; the name gets the full width below (long CPU names never break mid-word) -->
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding CpuUsage}" Style="{StaticResource Text.Metric}" FontSize="22" Margin="10,0,0,0"/>
-                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#FF6B2C" Margin="0,0,12,0" VerticalAlignment="Top">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding CpuUsage}" Style="{StaticResource Text.Metric}" FontSize="22" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#FF6B2C" Margin="0,0,10,0">
                                 <i:Icon Glyph="{StaticResource Icon.Chip}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                             </Border>
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc hw.cpu}" Style="{StaticResource Text.Caption}"/>
-                                <TextBlock Text="{Binding CpuName}" Style="{StaticResource Text.CardTitle}"/>
-                            </StackPanel>
+                            <TextBlock Text="{i:Loc hw.cpu}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <TextBlock Text="{Binding CpuDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,10"/>
+                        <TextBlock Text="{Binding CpuName}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,0"/>
+                        <TextBlock Text="{Binding CpuDetail}" Style="{StaticResource Text.Muted}" Margin="0,3,0,10"/>
                         <i:SparkChart Values="{Binding CpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart1}" Fill="{DynamicResource Brush.OrangeFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                         <WrapPanel Margin="0,10,0,0">
                             <TextBlock Text="{Binding CpuTemp}" Style="{StaticResource Text.Muted}" Margin="0,0,14,0"/>
@@ -129,17 +128,16 @@
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
+                        <!-- Icon, kind and live value on one line; the name gets the full width below (long CPU names never break mid-word) -->
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding GpuUsage}" Style="{StaticResource Text.Metric}" FontSize="22" Margin="10,0,0,0"/>
-                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#2F7BF6" Margin="0,0,12,0" VerticalAlignment="Top">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding GpuUsage}" Style="{StaticResource Text.Metric}" FontSize="22" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#2F7BF6" Margin="0,0,10,0">
                                 <i:Icon Glyph="{StaticResource Icon.Gpu}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                             </Border>
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc hw.gpu}" Style="{StaticResource Text.Caption}"/>
-                                <TextBlock Text="{Binding GpuName}" Style="{StaticResource Text.CardTitle}"/>
-                            </StackPanel>
+                            <TextBlock Text="{i:Loc hw.gpu}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <TextBlock Text="{Binding GpuDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,10"/>
+                        <TextBlock Text="{Binding GpuName}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,0"/>
+                        <TextBlock Text="{Binding GpuDetail}" Style="{StaticResource Text.Muted}" Margin="0,3,0,10"/>
                         <i:SparkChart Values="{Binding GpuHistory}" Height="54" Stroke="{DynamicResource Brush.Chart2}" Fill="{DynamicResource Brush.BlueFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                         <WrapPanel Margin="0,10,0,0">
                             <TextBlock Text="{Binding GpuTemp}" Style="{StaticResource Text.Muted}" Margin="0,0,14,0"/>
@@ -149,61 +147,57 @@
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
+                        <!-- Icon, kind and live value on one line; the name gets the full width below (long CPU names never break mid-word) -->
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding RamUsage}" Style="{StaticResource Text.Metric}" FontSize="22" Margin="10,0,0,0"/>
-                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#8B5CF6" Margin="0,0,12,0" VerticalAlignment="Top">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding RamUsage}" Style="{StaticResource Text.Metric}" FontSize="22" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#8B5CF6" Margin="0,0,10,0">
                                 <i:Icon Glyph="{StaticResource Icon.Ram}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                             </Border>
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc hw.ram}" Style="{StaticResource Text.Caption}"/>
-                                <TextBlock Text="{Binding RamTotal}" Style="{StaticResource Text.CardTitle}"/>
-                            </StackPanel>
+                            <TextBlock Text="{i:Loc hw.ram}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <TextBlock Text="{Binding RamDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,10"/>
+                        <TextBlock Text="{Binding RamTotal}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,0"/>
+                        <TextBlock Text="{Binding RamDetail}" Style="{StaticResource Text.Muted}" Margin="0,3,0,10"/>
                         <i:SparkChart Values="{Binding RamHistory}" Height="54" Stroke="{DynamicResource Brush.Chart3}" Fill="{DynamicResource Brush.PurpleFill}" GridBrush="{DynamicResource Brush.Grid}" Capacity="120"/>
                     </StackPanel>
                 </Border>
                 <Border Grid.Row="1" Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
+                        <!-- Icon, kind and live value on one line; the name gets the full width below (long CPU names never break mid-word) -->
                         <DockPanel>
-                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#12A89A" Margin="0,0,12,0" VerticalAlignment="Top">
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#12A89A" Margin="0,0,10,0">
                                 <i:Icon Glyph="{StaticResource Icon.Disk}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                             </Border>
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc hw.storage}" Style="{StaticResource Text.Caption}"/>
-                                <TextBlock Text="{Binding StorageTitle}" Style="{StaticResource Text.CardTitle}"/>
-                            </StackPanel>
+                            <TextBlock Text="{i:Loc hw.storage}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <TextBlock Text="{Binding StorageDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,10"/>
-                        <ProgressBar Value="{Binding SystemFreePercent, Mode=OneWay}" Maximum="100" Margin="44,0,0,0" Foreground="#12A89A"/>
+                        <TextBlock Text="{Binding StorageTitle}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,0"/>
+                        <TextBlock Text="{Binding StorageDetail}" Style="{StaticResource Text.Muted}" Margin="0,3,0,10"/>
+                        <ProgressBar Value="{Binding SystemFreePercent, Mode=OneWay}" Maximum="100" Foreground="#12A89A"/>
                     </StackPanel>
                 </Border>
                 <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
+                        <!-- Icon, kind and live value on one line; the name gets the full width below (long CPU names never break mid-word) -->
                         <DockPanel>
-                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#0EA5E9" Margin="0,0,12,0" VerticalAlignment="Top">
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#0EA5E9" Margin="0,0,10,0">
                                 <i:Icon Glyph="{StaticResource Icon.Monitor}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                             </Border>
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc hw.display}" Style="{StaticResource Text.Caption}"/>
-                                <TextBlock Text="{Binding DisplayTitle}" Style="{StaticResource Text.CardTitle}"/>
-                            </StackPanel>
+                            <TextBlock Text="{i:Loc hw.display}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <TextBlock Text="{Binding DisplayDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,0"/>
+                        <TextBlock Text="{Binding DisplayTitle}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,0"/>
+                        <TextBlock Text="{Binding DisplayDetail}" Style="{StaticResource Text.Muted}" Margin="0,3,0,0"/>
                     </StackPanel>
                 </Border>
                 <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}" Margin="7">
                     <StackPanel>
+                        <!-- Icon, kind and live value on one line; the name gets the full width below (long CPU names never break mid-word) -->
                         <DockPanel>
-                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#F5A300" Margin="0,0,12,0" VerticalAlignment="Top">
+                            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="9" Background="#F5A300" Margin="0,0,10,0">
                                 <i:Icon Glyph="{StaticResource Icon.Layers}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/>
                             </Border>
-                            <StackPanel>
-                                <TextBlock Text="{i:Loc hw.windows}" Style="{StaticResource Text.Caption}"/>
-                                <TextBlock Text="{Binding WindowsTitle}" Style="{StaticResource Text.CardTitle}"/>
-                            </StackPanel>
+                            <TextBlock Text="{i:Loc hw.windows}" Style="{StaticResource Text.Overline}" VerticalAlignment="Center"/>
                         </DockPanel>
-                        <TextBlock Text="{Binding WindowsDetail}" Style="{StaticResource Text.Muted}" Margin="44,4,0,0"/>
+                        <TextBlock Text="{Binding WindowsTitle}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,0"/>
+                        <TextBlock Text="{Binding WindowsDetail}" Style="{StaticResource Text.Muted}" Margin="0,3,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>

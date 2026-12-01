@@ -68,6 +68,7 @@ public sealed partial class HealthViewModel : ObservableObject, IPageActivated
 
     // ---- problems
     public ObservableCollection<ProblemItem> Problems { get; } = new();
+    public bool NoProblems => Problems.Count == 0;
     [ObservableProperty] private int _problemDays = 30;
     [ObservableProperty] private string _problemsSummary = "";
     partial void OnProblemDaysChanged(int value) => BuildProblems();
@@ -207,6 +208,7 @@ public sealed partial class HealthViewModel : ObservableObject, IPageActivated
         foreach (var p in PcHealthService.Problems(_events, IncidentRecorder.Load(), ProblemDays)) Problems.Add(p);
         var danger = Problems.Count(p => p.Level == "Danger");
         ProblemsSummary = Problems.Count == 0 ? Loc.T("problems.none", ProblemDays) : Loc.T("problems.summary", Problems.Sum(p => p.Count), ProblemDays, danger);
+        OnPropertyChanged(nameof(NoProblems));
     }
 
     [RelayCommand]
