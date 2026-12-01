@@ -286,7 +286,7 @@
                                         </StackPanel>
                                         <StackPanel>
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource Text.CardTitle}"/>
-                                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding TweakIds.Count, Mode=OneWay}"/> <Run Text="{Binding TweakIds.Count, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=pro.profiles.items}"/></TextBlock>
+                                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding TweakIds.Count, Mode=OneWay}"/> <Run Text="{i:Plural Count=TweakIds.Count, Key=pro.profiles.items}"/></TextBlock>
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>

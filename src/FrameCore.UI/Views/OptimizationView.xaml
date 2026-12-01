@@ -105,7 +105,7 @@
                         <TextBlock Text="{i:Loc profile.Balanced}" Style="{StaticResource Text.CardTitle}" FontSize="17" Margin="0,10,0,4"/>
                         <TextBlock Text="{i:Loc profile.Balanced.desc}" Style="{StaticResource Text.Muted}" MinHeight="54"/>
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,10,0,0">
-                            <Run Text="{Binding BalancedCount, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="{Binding BalancedCount, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=opt.changesProposed}"/>
+                            <Run Text="{Binding BalancedCount, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="{i:Plural Count=BalancedCount, Key=opt.changesProposed}"/>
                         </TextBlock>
                     </StackPanel>
                 </RadioButton>
@@ -116,7 +116,7 @@
                         <TextBlock Text="{i:Loc profile.Performance}" Style="{StaticResource Text.CardTitle}" FontSize="17" Margin="0,10,0,4"/>
                         <TextBlock Text="{i:Loc profile.Performance.desc}" Style="{StaticResource Text.Muted}" MinHeight="54"/>
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,10,0,0">
-                            <Run Text="{Binding PerformanceCount, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="{Binding PerformanceCount, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=opt.changesProposed}"/>
+                            <Run Text="{Binding PerformanceCount, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="{i:Plural Count=PerformanceCount, Key=opt.changesProposed}"/>
                         </TextBlock>
                     </StackPanel>
                 </RadioButton>
@@ -127,7 +127,7 @@
                         <TextBlock Text="{i:Loc profile.Maximum}" Style="{StaticResource Text.CardTitle}" FontSize="17" Margin="0,10,0,4"/>
                         <TextBlock Text="{i:Loc profile.Maximum.desc}" Style="{StaticResource Text.Muted}" MinHeight="54"/>
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,10,0,0">
-                            <Run Text="{Binding MaximumCount, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="{Binding MaximumCount, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=opt.changesProposedMax}"/>
+                            <Run Text="{Binding MaximumCount, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="{i:Plural Count=MaximumCount, Key=opt.changesProposedMax}"/>
                         </TextBlock>
                     </StackPanel>
                 </RadioButton>
@@ -144,7 +144,7 @@
                         <TextBlock Text="{i:Loc profile.Extreme}" Style="{StaticResource Text.CardTitle}" FontSize="17" Margin="0,10,0,4"/>
                         <TextBlock Text="{i:Loc profile.Extreme.card}" Style="{StaticResource Text.Muted}" MinHeight="54"/>
                         <TextBlock Style="{StaticResource Text.Caption}" Margin="0,10,0,0">
-                            <Run Text="{Binding ExtremeCount, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="{Binding ExtremeCount, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=opt.changesProposedExtreme}"/>
+                            <Run Text="{Binding ExtremeCount, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="{i:Plural Count=ExtremeCount, Key=opt.changesProposedExtreme}"/>
                         </TextBlock>
                     </StackPanel>
                 </RadioButton>
@@ -196,7 +196,7 @@
                     </DockPanel>
                 </Border>
                 <TextBlock Style="{StaticResource Text.Muted}" Margin="0,0,0,10">
-                    <Run Text="{Binding AlreadyApplied, Mode=OneWay}"/> <Run Text="{Binding AlreadyApplied, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=opt.alreadyApplied}"/>
+                    <Run Text="{Binding AlreadyApplied, Mode=OneWay}"/> <Run Text="{i:Plural Count=AlreadyApplied, Key=opt.alreadyApplied}"/>
                 </TextBlock>
                 <ItemsControl ItemsSource="{Binding Standard}" ItemTemplate="{StaticResource PlanItemTemplate}"/>
 

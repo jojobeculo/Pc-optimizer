@@ -36,13 +36,13 @@
                                 <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Success}" Text="{i:Loc home.allClear}"/>
                             </Border>
                             <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.DangerSoft}" Visibility="{Binding Critical, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Danger}"><Run Text="{Binding Critical, Mode=OneWay}"/> <Run Text="{Binding Critical, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=home.critical}"/></TextBlock>
+                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Danger}"><Run Text="{Binding Critical, Mode=OneWay}"/> <Run Text="{i:Plural Count=Critical, Key=home.critical}"/></TextBlock>
                             </Border>
                             <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.WarningSoft}" Visibility="{Binding Warnings, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Warning}"><Run Text="{Binding Warnings, Mode=OneWay}"/> <Run Text="{Binding Warnings, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=home.warnings}"/></TextBlock>
+                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Warning}"><Run Text="{Binding Warnings, Mode=OneWay}"/> <Run Text="{i:Plural Count=Warnings, Key=home.warnings}"/></TextBlock>
                             </Border>
                             <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.InfoSoft}" Visibility="{Binding Suggestions, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Info}"><Run Text="{Binding Suggestions, Mode=OneWay}"/> <Run Text="{Binding Suggestions, Mode=OneWay, Converter={StaticResource PluralWord}, ConverterParameter=home.suggestions}"/></TextBlock>
+                                <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource Brush.Info}"><Run Text="{Binding Suggestions, Mode=OneWay}"/> <Run Text="{i:Plural Count=Suggestions, Key=home.suggestions}"/></TextBlock>
                             </Border>
                         </WrapPanel>
                         <WrapPanel>
