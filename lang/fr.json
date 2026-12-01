@@ -1229,7 +1229,7 @@
  "health.rank.of": "Plus rapide que {0} % des {1} modèles connus de FrameCore",
  "health.rank.simple": "Mieux équipé que {0} % des PC de jeu (estimation)",
  "health.rank.title": "Classe",
- "health.rank.unknown": "Modèle non répertorié : classe non évaluée",
+ "health.rank.unknown": "Modèle pas encore dans la base de FrameCore : classe non évaluée (la forme reste mesurée).",
  "health.subtitle": "Le bilan de votre PC en un coup d'œil : sa classe, sa forme, les problèmes enregistrés par Windows, l'état de vos disques, la sécurité et ce qui vaut vraiment la peine d'être amélioré.",
  "health.summary.good": "Votre PC est en forme.",
  "health.summary.weak": "Point faible : {0} — {1}",

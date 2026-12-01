@@ -126,6 +126,7 @@
                                         <Ellipse Width="8" Height="8" Fill="{Binding HealthKey, Converter={StaticResource LevelBrush}, ConverterParameter=vivid}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                         <TextBlock Text="{Binding HealthText}" Style="{StaticResource Text.Caption}"/>
                                     </StackPanel>
+                                    <TextBlock Text="{Binding UnrankedText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="{Binding UnrankedText, Converter={StaticResource BoolToVis}}"/>
                                     <!-- Class among the models known to FrameCore -->
                                     <StackPanel Margin="0,10,0,0" Visibility="{Binding HasRank, Converter={StaticResource BoolToVis}}">
                                         <DockPanel>

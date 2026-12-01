@@ -190,6 +190,7 @@ table{{width:100%;border-collapse:collapse;font-size:9pt}} td,th{{padding:5px 6p
             var hex = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
             sb.Append($@"<div class=""card""><div style=""display:flex;justify-content:space-between;align-items:flex-start""><div><div class=""k""><span class=""dot"" style=""background:{hex}""></span>{E(c.Name)}</div>
 <div style=""font-weight:600;margin-top:3px"">{E(c.Model)}</div></div><div style=""text-align:right""><div class=""v"" style=""color:{LevelColor(c.HealthKey)}"">{F(c.Health)}</div><div class=""small"">{E(Loc.T("health.health.title"))}</div></div></div>");
+            if (c.UnrankedText.Length > 0) sb.Append($@"<div class=""small"" style=""margin-top:6px"">{E(c.UnrankedText)}</div>");
             if (c.HasRank) sb.Append($@"<div class=""small"" style=""margin-top:6px"">{E(Loc.T("health.rank.title"))} · {E(c.TierText)}</div>{Bar(c.RankFraction, hex)}<div class=""small"">{E(c.RankText)}</div>");
             foreach (var chk in c.Checks) sb.Append($@"<div class=""check""><span class=""{(chk.Ok ? "ok" : "ko")}"">{(chk.Ok ? "✓" : "✗")}</span> {E(chk.Text)}</div>");
             sb.Append("</div>");

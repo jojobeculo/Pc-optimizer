@@ -1229,7 +1229,7 @@
  "health.rank.of": "Faster than {0} % of the {1} models FrameCore knows",
  "health.rank.simple": "Better equipped than {0} % of gaming PCs (estimate)",
  "health.rank.title": "Class",
- "health.rank.unknown": "Model not listed: class not rated",
+ "health.rank.unknown": "Model not in FrameCore's database yet: class not rated (condition is still measured).",
  "health.subtitle": "Your PC at a glance: its class, its condition, the problems Windows recorded, the state of your drives, security, and what is really worth upgrading.",
  "health.summary.good": "Your PC is in good shape.",
  "health.summary.weak": "Weak spot: {0} — {1}",

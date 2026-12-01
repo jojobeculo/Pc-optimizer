@@ -410,10 +410,9 @@ public static class PcHealthService
                         : Loc.T("disk.link.ok", link.CurrentGen, link.CurrentWidth ?? 0, F(link.CurrentGBs ?? 0, "0.0"));
                     if (link.Downgraded) h.Alerts.Add(Loc.T("disk.alert.link"));
                 }
-                else if (links.Count > 1)
-                    h.LinkText = Loc.T("disk.link.several", links.Count, string.Join(" ; ", links.Select(l => l.CurrentGen is { } g
-                        ? $"PCIe {g}.0 x{l.CurrentWidth}" + (l.Downgraded ? " (" + Loc.T("disk.link.max", l.MaxGen ?? 0, l.MaxWidth ?? 0) + ")" : "")
-                        : "?")));
+                else if (links.Count(l => l.CurrentGen != null) > 1)
+                    h.LinkText = Loc.T("disk.link.several", links.Count, string.Join(" ; ", links.Where(l => l.CurrentGen != null).Select(l =>
+                        $"PCIe {l.CurrentGen}.0 x{l.CurrentWidth}" + (l.Downgraded ? " (" + Loc.T("disk.link.max", l.MaxGen ?? 0, l.MaxWidth ?? 0) + ")" : ""))));
                 else h.LinkText = Loc.T("disk.link.unknown");
             }
             else if (d.Media == MediaKind.Ssd) { h.LinkText = Loc.T("disk.link.sata"); h.LinkKey = "Neutral"; }

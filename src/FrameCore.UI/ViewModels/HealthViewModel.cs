@@ -25,6 +25,8 @@ public sealed partial class ScoreCard : ObservableObject
     public string HealthKey { get; init; } = "Success";
     public string HealthText { get; init; } = "";
     public string RankText { get; init; } = "";
+    /// <summary>Processor or graphics card missing from FrameCore's table: said plainly instead of an empty space.</summary>
+    public string UnrankedText { get; init; } = "";
     public bool HasRank { get; init; }
     public double RankFraction { get; init; }
     public string TierText { get; init; } = "";
@@ -120,7 +122,8 @@ public sealed partial class HealthViewModel : ObservableObject, IPageActivated
                     Tint = tint, TintSoft = soft, Health = c.Health, HealthKey = Level(c.Health), HealthText = Loc.T("health.level." + Level(c.Health)),
                     HasRank = c.Rank != null,
                     RankFraction = (c.Rank ?? 0) / 100.0,
-                    RankText = c.Rank is { } r ? (c.RankOf > 0 ? Loc.T("health.rank.of", r, c.RankOf) : Loc.T("health.rank.simple", r)) : Loc.T("health.rank.unknown"),
+                    RankText = c.Rank is { } r ? (c.RankOf > 0 ? Loc.T("health.rank.of", r, c.RankOf) : Loc.T("health.rank.simple", r)) : "",
+                    UnrankedText = c.Rank == null && c.Key is "Cpu" or "Gpu" ? Loc.T("health.rank.unknown") : "",
                     TierText = Loc.T("health.tier." + c.Tier),
                     Checks = c.Checks,
                 });
