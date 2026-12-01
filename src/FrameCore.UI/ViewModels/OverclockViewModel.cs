@@ -94,6 +94,15 @@ public sealed partial class OverclockViewModel : ObservableObject, IDiagnosticCo
         }
     }
 
+    // ------------------------------------------------------------------ 2.4: two paths, and the processor guide one page at a time
+    /// <summary>"cpu" (guide, done in the BIOS) or "gpu" (automatic, from Windows).</summary>
+    [ObservableProperty] private string _section = "cpu";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanNextCpuPage)), NotifyPropertyChangedFor(nameof(CanPreviousCpuPage))] private int _cpuPage = 1;
+    public bool CanNextCpuPage => CpuPage < 4;
+    public bool CanPreviousCpuPage => CpuPage > 1;
+    [RelayCommand] private void NextCpuPage() { if (CpuPage < 4) CpuPage++; }
+    [RelayCommand] private void PreviousCpuPage() { if (CpuPage > 1) CpuPage--; }
+
     partial void OnOcLevelChanged(string value) { OnPropertyChanged(nameof(IsCustomLevel)); OnPropertyChanged(nameof(OcLevelText)); }
 
     /// <summary>Runs the chosen level: NVIDIA = verified step search; AMD = the driver's automatic tuning (+ power limit in High).</summary>

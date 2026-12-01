@@ -549,8 +549,8 @@ public static class PcHealthService
             }
             else if (ratio > 1.6)
             {
-                var socket = p.Cpu.Socket ?? "";
-                var same = socket.Contains("AM4", StringComparison.OrdinalIgnoreCase) ? "Ryzen 7 5700X3D" : socket.Contains("AM5", StringComparison.OrdinalIgnoreCase) ? "Ryzen 7 7800X3D / 9800X3D" : null;
+                var cpuSocket = p.Cpu.Socket ?? "";
+                var same = cpuSocket.Contains("AM4", StringComparison.OrdinalIgnoreCase) ? "Ryzen 7 5700X3D" : cpuSocket.Contains("AM5", StringComparison.OrdinalIgnoreCase) ? "Ryzen 7 7800X3D / 9800X3D" : null;
                 list.Add(new UpgradeAdvice
                 {
                     Component = "Cpu", Budget = "medium", Impact = 70, Key = "cpu", Title = Loc.T("upgrade.cpu.title"),

@@ -934,17 +934,41 @@
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" Background="Transparent">
-                        <Border x:Name="Box" Width="18" Height="18" CornerRadius="5" BorderThickness="1.5" VerticalAlignment="Top" Margin="0,1,0,0"
-                                BorderBrush="{DynamicResource Brush.BorderStrong}" Background="{DynamicResource Brush.Inset}">
-                            <i:Icon x:Name="Mark" Glyph="{StaticResource Icon.Check}" Width="13" Height="13" StrokeWidth="3" Foreground="#FFFFFF" Visibility="Collapsed"/>
-                        </Border>
+                        <Grid Width="19" Height="19" VerticalAlignment="Top" Margin="0,1,0,0">
+                            <Border x:Name="Box" CornerRadius="5" BorderThickness="1.5" BorderBrush="{DynamicResource Brush.BorderStrong}" Background="{DynamicResource Brush.Card}"/>
+                            <!-- Checked: the brand gradient, a white tick, a faint warm halo -->
+                            <Border x:Name="Fill" CornerRadius="5" Opacity="0">
+                                <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#F26A1B" Offset="0"/><GradientStop Color="#D6336C" Offset="1"/></LinearGradientBrush></Border.Background>
+                                <Border.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="1" Direction="270" Color="#E2560F" Opacity="0.35"/></Border.Effect>
+                            </Border>
+                            <i:Icon x:Name="Mark" Glyph="{StaticResource Icon.Check}" Width="13" Height="13" StrokeWidth="3" Foreground="#FFFFFF" Opacity="0"
+                                    RenderTransformOrigin="0.5,0.5"><i:Icon.RenderTransform><ScaleTransform x:Name="MarkScale" ScaleX="0.6" ScaleY="0.6"/></i:Icon.RenderTransform></i:Icon>
+                        </Grid>
                         <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Top"/>
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Accent}"/>
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
-                            <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Box" Property="BorderBrush" Value="Transparent"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="Mark" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="Mark" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleX" To="0.6" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="MarkScale" Storyboard.TargetProperty="ScaleY" To="0.6" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>

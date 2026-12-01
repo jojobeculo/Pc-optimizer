@@ -87,7 +87,11 @@
                         <Border Width="30" Height="30" CornerRadius="8" Background="#2F7BF6"><i:Icon Glyph="{StaticResource Icon.Activity}" Width="17" Height="17" StrokeWidth="2.1" Foreground="#FFFFFF"/></Border>
                         <TextBlock Text="{i:Loc settings.overlay.title}" Style="{StaticResource Text.CardTitle}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <TextBlock Text="{i:Loc settings.overlay.desc}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <TextBlock Text="{i:Loc settings.overlay.short}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"/>
+                    <ToggleButton x:Name="OverlayMore" Style="{StaticResource Toggle.More}" Content="{i:Loc common.details}" Margin="-6,2,0,0"/>
+                    <TextBlock Text="{i:Loc settings.overlay.desc}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                               Visibility="{Binding IsChecked, ElementName=OverlayMore, Converter={StaticResource BoolToVis}}"/>
+                    <Border Height="10"/>
                     <CheckBox Style="{StaticResource Toggle}" Content="{i:Loc settings.overlay.enable}" IsChecked="{Binding OverlayEnabled}"/>
                     <TextBlock Text="{i:Loc settings.overlay.hotkey}" Style="{StaticResource Text.Caption}" Margin="50,4,0,12" TextWrapping="Wrap"/>
 
@@ -165,7 +169,9 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <Border Style="{StaticResource Banner}" Background="{DynamicResource Brush.InfoSoft}" Margin="0,8,0,0">
+                    <ToggleButton x:Name="NotesMore" Style="{StaticResource Toggle.More}" Content="{i:Loc settings.overlay.notesTitle}" Margin="-6,8,0,0"/>
+                    <Border Style="{StaticResource Banner}" Background="{DynamicResource Brush.InfoSoft}" Margin="0,4,0,0"
+                            Visibility="{Binding IsChecked, ElementName=NotesMore, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="{i:Loc settings.overlay.notes}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
                     </Border>
                 </StackPanel>
@@ -182,7 +188,7 @@
                     <CheckBox Style="{StaticResource Toggle}" Content="{i:Loc settings.sensors}" IsChecked="{Binding AdvancedSensors}"/>
                     <TextBlock Text="{i:Loc settings.sensors.note}" Style="{StaticResource Text.Caption}" Margin="50,4,0,4"/>
                     <StackPanel Orientation="Horizontal" Margin="50,2,0,0">
-                        <TextBlock Text="{Binding PawnIoStatus}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding PawnIoStatus}" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <Button Content="PawnIO" Style="{StaticResource Button.Link}" Command="{Binding OpenPawnIoCommand}"/>
                     </StackPanel>
                 </StackPanel>

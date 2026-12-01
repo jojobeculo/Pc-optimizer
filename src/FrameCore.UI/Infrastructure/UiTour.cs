@@ -154,8 +154,15 @@ public static class UiTour
                     guide.Level = level;
                     guide.Brand = guide.Brands.First(b => b.Id == brand);
                     if (level == "High") guide.SelectStepCommand.Execute(guide.Steps.FirstOrDefault(x => x.SettingId == "co"));
-                    pages.Add(await Visit(shell, window, dir, $"oc-cpu-guide-{level}-{brand}", () => shell.CurrentKey = "overclock", scrollShots: 2));
+                    pages.Add(await Visit(shell, window, dir, $"oc-cpu-guide-{level}-{brand}", () => { shell.CurrentKey = "overclock"; shell.Overclock.Section = "cpu"; shell.Overclock.CpuPage = 2; }, scrollShots: 2));
                 }
+                // The guided path, page by page, then the graphics card tab.
+                guide.Level = "Moderate";
+                guide.Brand = guide.Brands.First(b => b.Id == "msi");
+                foreach (var page in new[] { 1, 3, 4 })
+                    pages.Add(await Visit(shell, window, dir, $"oc-cpu-page{page}", () => { shell.CurrentKey = "overclock"; shell.Overclock.Section = "cpu"; shell.Overclock.CpuPage = page; }, scrollShots: 1));
+                pages.Add(await Visit(shell, window, dir, "oc-gpu", () => { shell.CurrentKey = "overclock"; shell.Overclock.Section = "gpu"; }, scrollShots: 2));
+                shell.Overclock.Section = "cpu"; shell.Overclock.CpuPage = 1;
                 report["cpuGuideDemo"] = new Dictionary<string, object?>
                 {
                     ["family"] = guide.FamilyTitle, ["steps"] = guide.Steps.Select(x => $"{x.Label} = {x.Value} [{x.Path}]").ToList(),

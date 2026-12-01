@@ -23,16 +23,28 @@
                 </DockPanel>
             </Border>
 
-            <!-- CPU -->
-            <TextBlock Text="{i:Loc oc.cpu.title}" Style="{StaticResource Text.Section}"/>
-            <Grid Margin="0,0,0,18">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
+            <!-- Two paths: the processor (a guide, done in the BIOS) and the graphics card (automatic, from Windows) -->
+            <Border Style="{StaticResource TabStrip}">
+                <WrapPanel>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc oc.tab.cpu}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=cpu}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc oc.tab.gpu}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=gpu}"/>
+                </WrapPanel>
+            </Border>
+
+            <!-- Processor: a short guided path, one page at a time (what you have → BIOS → Windows → stability) -->
+            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=cpu}">
+                <!-- Where you are in the path: four steps, the current one lit -->
+                <UniformGrid Columns="4" Margin="0,0,-10,14">
+                    <RadioButton Style="{StaticResource Segment}" Margin="0,0,10,0" IsChecked="{Binding CpuPage, Converter={StaticResource Eq}, ConverterParameter=1}"><TextBlock Text="{i:Loc oc.page.1}" TextTrimming="CharacterEllipsis"/></RadioButton>
+                    <RadioButton Style="{StaticResource Segment}" Margin="0,0,10,0" IsChecked="{Binding CpuPage, Converter={StaticResource Eq}, ConverterParameter=2}"><TextBlock Text="{i:Loc oc.page.2}" TextTrimming="CharacterEllipsis"/></RadioButton>
+                    <RadioButton Style="{StaticResource Segment}" Margin="0,0,10,0" IsChecked="{Binding CpuPage, Converter={StaticResource Eq}, ConverterParameter=3}"><TextBlock Text="{i:Loc oc.page.3}" TextTrimming="CharacterEllipsis"/></RadioButton>
+                    <RadioButton Style="{StaticResource Segment}" Margin="0,0,10,0" IsChecked="{Binding CpuPage, Converter={StaticResource Eq}, ConverterParameter=4}"><TextBlock Text="{i:Loc oc.page.4}" TextTrimming="CharacterEllipsis"/></RadioButton>
+                </UniformGrid>
+
+                <!-- 1. Your processor, what to expect, the goal -->
+                <StackPanel Visibility="{Binding CpuPage, Converter={StaticResource EqVis}, ConverterParameter=1}">
+                    <Border Style="{StaticResource Card.Hero}" Margin="0,0,0,12">
+                        <StackPanel>
                         <TextBlock Text="{Binding CpuReport.Adapter}" Style="{StaticResource Text.Caption}"/>
                         <TextBlock Text="{Binding CpuSupport}" Style="{StaticResource Text.CardTitle}" Margin="0,2,0,6"/>
                         <TextBlock Text="{Binding CpuReport.Summary}" Style="{StaticResource Text.Body}"/>
@@ -40,93 +52,50 @@
                         <ItemsControl ItemsSource="{Binding CpuReport.Notes}" Margin="0,8,0,0">
                             <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" Style="{StaticResource Text.Muted}" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="{i:Loc oc.cpu.bios}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,4" Visibility="{Binding CpuReport.BiosSteps.Count, Converter={StaticResource BoolToVis}}"/>
-                        <ItemsControl ItemsSource="{Binding CpuReport.BiosSteps}">
-                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='› {0}'}" Style="{StaticResource Text.Muted}" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <!-- Step-by-step procedure: small steps, a test after each, and the way back -->
-                        <StackPanel Visibility="{Binding CpuReport.Procedure.Count, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{i:Loc oc.cpu.procedure}" Style="{StaticResource Text.CardTitle}" Margin="0,10,0,4"/>
-                            <ItemsControl ItemsSource="{Binding CpuReport.Procedure}" AlternationCount="20">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <DockPanel Margin="0,3,0,0">
-                                            <TextBlock DockPanel.Dock="Left" Width="22" Style="{StaticResource Text.Muted}" FontWeight="SemiBold"
-                                                       Text="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource OneBased}}"/>
-                                            <TextBlock Text="{Binding}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"/>
-                                        </DockPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <WrapPanel Margin="0,8,0,0">
-                                <Button Style="{StaticResource Button.Small}" Content="{i:Loc oc.cpu.openCompleteBench}" Margin="0,0,6,6"
-                                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="benchmark"/>
-                            </WrapPanel>
                         </StackPanel>
-                        <TextBlock Text="{i:Loc oc.cpu.tools}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,4" Visibility="{Binding CpuReport.Tools.Count, Converter={StaticResource BoolToVis}}"/>
-                        <ItemsControl ItemsSource="{Binding CpuReport.Tools}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Style="{StaticResource Button.Link}" Content="{Binding Name}" ToolTip="{Binding Url}"
-                                                Command="{Binding DataContext.OpenUriCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Url}"/>
-                                        <TextBlock Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
-                                                   Text="{Binding Installed, Converter={StaticResource LocKey}, ConverterParameter=oc.installed.}"/>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Text="{i:Loc oc.stress.title}" Style="{StaticResource Text.CardTitle}"/>
-                        <TextBlock Text="{i:Loc oc.stress.desc}" Style="{StaticResource Text.Muted}" Margin="0,4,0,10"/>
-                        <WrapPanel>
-                            <RadioButton Style="{StaticResource Segment}" Content="1 min" IsChecked="{Binding StressMinutes, Converter={StaticResource Eq}, ConverterParameter=1}"/>
-                            <RadioButton Style="{StaticResource Segment}" Content="5 min" IsChecked="{Binding StressMinutes, Converter={StaticResource Eq}, ConverterParameter=5}"/>
-                            <RadioButton Style="{StaticResource Segment}" Content="15 min" IsChecked="{Binding StressMinutes, Converter={StaticResource Eq}, ConverterParameter=15}"/>
-                            <RadioButton Style="{StaticResource Segment}" Content="30 min" IsChecked="{Binding StressMinutes, Converter={StaticResource Eq}, ConverterParameter=30}"/>
-                        </WrapPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,8">
-                            <Button Content="{i:Loc oc.stress.start}" Style="{StaticResource Button.Primary}" Command="{Binding StartStressCommand}"
-                                    IsEnabled="{Binding StressRunning, Converter={StaticResource Not}}" Margin="0,0,8,0"/>
-                            <Button Content="{i:Loc common.stop}" Style="{StaticResource Button.Secondary}" Command="{Binding CancelStressCommand}"
-                                    IsEnabled="{Binding StressRunning}"/>
-                        </StackPanel>
-                        <ProgressBar Value="{Binding StressProgress, Mode=OneWay}" Maximum="100" Visibility="{Binding StressRunning, Converter={StaticResource BoolToVis}}"/>
-                        <TextBlock Text="{Binding StressStatus}" Style="{StaticResource Text.Muted}" Margin="0,6,0,0"/>
-                        <TextBlock Text="{Binding StressResult}" Style="{StaticResource Text.Body}" Margin="0,8,0,0"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <!-- CPU guide: levels with concrete BIOS values, illustrated for the chosen motherboard brand -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,18" DataContext="{Binding CpuGuide}">
-                <StackPanel>
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Visibility="{Binding Available, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{i:Loc cpuoc.brand}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <ComboBox ItemsSource="{Binding Brands}" SelectedItem="{Binding Brand}" DisplayMemberPath="Name" MinWidth="170" AutomationProperties.Name="{i:Loc cpuoc.brand}"/>
-                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12" DataContext="{Binding CpuGuide}">
                         <StackPanel>
                             <TextBlock Text="{i:Loc cpuoc.title}" Style="{StaticResource Text.CardTitle}" FontSize="16"/>
                             <TextBlock Text="{Binding FamilyTitle}" Style="{StaticResource Text.Caption}"/>
+                            <TextBlock Text="{Binding UnavailableText}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                       Visibility="{Binding Available, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                            <StackPanel Visibility="{Binding Available, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{i:Loc oc.goal}" Style="{StaticResource Text.Overline}" Margin="0,12,0,6"/>
+                                <WrapPanel Margin="0,0,0,4">
+                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc oc.level.Light}" IsChecked="{Binding Level, Converter={StaticResource Eq}, ConverterParameter=Light}"/>
+                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc oc.level.Moderate}" IsChecked="{Binding Level, Converter={StaticResource Eq}, ConverterParameter=Moderate}"/>
+                                    <RadioButton Style="{StaticResource Segment}" Content="{i:Loc oc.level.High}" IsChecked="{Binding Level, Converter={StaticResource Eq}, ConverterParameter=High}"/>
+                                </WrapPanel>
+                                <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap" FontSize="15"><Run Text="{i:Loc cpuoc.expected}"/> <Run Text="{Binding GainText, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                                <ToggleButton x:Name="NotesMore" Style="{StaticResource Toggle.More}" Content="{i:Loc common.details}" Margin="-6,6,0,0"/>
+                                <StackPanel Visibility="{Binding IsChecked, ElementName=NotesMore, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding Notes}" Margin="0,6,0,0">
+                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
                         </StackPanel>
-                    </DockPanel>
-                    <TextBlock Text="{Binding UnavailableText}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
-                               Visibility="{Binding Available, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
-                    <StackPanel Visibility="{Binding Available, Converter={StaticResource BoolToVis}}">
-                        <WrapPanel Margin="0,10,0,4">
-                            <RadioButton Style="{StaticResource Segment}" Content="{i:Loc oc.level.Light}" IsChecked="{Binding Level, Converter={StaticResource Eq}, ConverterParameter=Light}"/>
-                            <RadioButton Style="{StaticResource Segment}" Content="{i:Loc oc.level.Moderate}" IsChecked="{Binding Level, Converter={StaticResource Eq}, ConverterParameter=Moderate}"/>
-                            <RadioButton Style="{StaticResource Segment}" Content="{i:Loc oc.level.High}" IsChecked="{Binding Level, Converter={StaticResource Eq}, ConverterParameter=High}"/>
-                        </WrapPanel>
-                        <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap"><Run Text="{i:Loc cpuoc.expected}"/> <Run Text="{Binding GainText, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
-                        <TextBlock Text="{Binding BrandHelp}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,10"/>
-                        <Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- 2. In the BIOS: the settings of the chosen goal, on a drawing of your board's BIOS -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" DataContext="{Binding CpuGuide}" Visibility="{Binding DataContext.CpuPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EqVis}, ConverterParameter=2}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Visibility="{Binding Available, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{i:Loc cpuoc.brand}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <ComboBox ItemsSource="{Binding Brands}" SelectedItem="{Binding Brand}" DisplayMemberPath="Name" MinWidth="170" AutomationProperties.Name="{i:Loc cpuoc.brand}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{i:Loc oc.page.2.title}" Style="{StaticResource Text.CardTitle}" FontSize="16"/>
+                                <TextBlock Text="{Binding BrandHelp}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="{Binding UnavailableText}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"
+                                   Visibility="{Binding Available, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                        <Grid Visibility="{Binding Available, Converter={StaticResource BoolToVis}}">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <!-- Settings of the level: click one to see where it is -->
                             <StackPanel>
                                 <TextBlock Text="{i:Loc cpuoc.steps}" Style="{StaticResource Text.Overline}" Margin="0,0,0,6"/>
                                 <ItemsControl ItemsSource="{Binding Steps}" AlternationCount="30">
@@ -164,7 +133,6 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </StackPanel>
-                            <!-- Schematic BIOS screen of the selected brand -->
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="{i:Loc cpuoc.screen}" Style="{StaticResource Text.Overline}" Margin="0,0,0,6"/>
                                 <Border DataContext="{Binding Screen}" Background="#0B0D12" CornerRadius="8" BorderThickness="1.5" BorderBrush="{Binding Accent}" ClipToBounds="True"
@@ -219,7 +187,38 @@
                                     </StackPanel>
                                 </Border>
                                 <TextBlock Text="{Binding Disclaimer}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                                <!-- Windows side: check and alternative -->
+                            </StackPanel>
+                        </Grid>
+                        <Expander Header="{i:Loc cpuoc.expert}" Margin="0,10,0,0">
+                            <ItemsControl ItemsSource="{Binding Expert}" Margin="0,8,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource Brush.Grid}" BorderThickness="0,1,0,0" Padding="4,7">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{StaticResource Font.Mono}" FontSize="12" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Why}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Expander>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding CpuPage, Converter={StaticResource EqVis}, ConverterParameter=2}">
+                    <StackPanel>
+                        <TextBlock Text="{i:Loc oc.cpu.bios}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,4" Visibility="{Binding CpuReport.BiosSteps.Count, Converter={StaticResource BoolToVis}}"/>
+                        <ItemsControl ItemsSource="{Binding CpuReport.BiosSteps}">
+                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='› {0}'}" Style="{StaticResource Text.Muted}" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. In Windows: check that it took, and the software alternative -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12" DataContext="{Binding CpuGuide}" Visibility="{Binding DataContext.CpuPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EqVis}, ConverterParameter=3}">
+                    <StackPanel>
                                 <TextBlock Text="{i:Loc cpuoc.windows}" Style="{StaticResource Text.Overline}" Margin="0,14,0,6"/>
                                 <ItemsControl ItemsSource="{Binding WindowsScreens}">
                                     <ItemsControl.ItemTemplate>
@@ -257,34 +256,81 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                            </StackPanel>
-                        </Grid>
-                        <ItemsControl ItemsSource="{Binding Notes}" Margin="0,6,0,0">
-                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <!-- Expert settings -->
-                        <Expander Header="{i:Loc cpuoc.expert}" Margin="0,10,0,0">
-                            <ItemsControl ItemsSource="{Binding Expert}" Margin="0,8,0,0">
+                    </StackPanel>
+                </Border>
+
+                <!-- 4. Stability: the test, the step-by-step method and the tools -->
+                <StackPanel Visibility="{Binding CpuPage, Converter={StaticResource EqVis}, ConverterParameter=4}">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{i:Loc oc.stress.title}" Style="{StaticResource Text.CardTitle}"/>
+                        <TextBlock Text="{i:Loc oc.stress.desc}" Style="{StaticResource Text.Muted}" Margin="0,4,0,10"/>
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource Segment}" Content="1 min" IsChecked="{Binding StressMinutes, Converter={StaticResource Eq}, ConverterParameter=1}"/>
+                            <RadioButton Style="{StaticResource Segment}" Content="5 min" IsChecked="{Binding StressMinutes, Converter={StaticResource Eq}, ConverterParameter=5}"/>
+                            <RadioButton Style="{StaticResource Segment}" Content="15 min" IsChecked="{Binding StressMinutes, Converter={StaticResource Eq}, ConverterParameter=15}"/>
+                            <RadioButton Style="{StaticResource Segment}" Content="30 min" IsChecked="{Binding StressMinutes, Converter={StaticResource Eq}, ConverterParameter=30}"/>
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,8">
+                            <Button Content="{i:Loc oc.stress.start}" Style="{StaticResource Button.Primary}" Command="{Binding StartStressCommand}"
+                                    IsEnabled="{Binding StressRunning, Converter={StaticResource Not}}" Margin="0,0,8,0"/>
+                            <Button Content="{i:Loc common.stop}" Style="{StaticResource Button.Secondary}" Command="{Binding CancelStressCommand}"
+                                    IsEnabled="{Binding StressRunning}"/>
+                        </StackPanel>
+                        <ProgressBar Value="{Binding StressProgress, Mode=OneWay}" Maximum="100" Visibility="{Binding StressRunning, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{Binding StressStatus}" Style="{StaticResource Text.Muted}" Margin="0,6,0,0"/>
+                        <TextBlock Text="{Binding StressResult}" Style="{StaticResource Text.Body}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <StackPanel>
+                        <!-- Step-by-step procedure: small steps, a test after each, and the way back -->
+                        <StackPanel Visibility="{Binding CpuReport.Procedure.Count, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{i:Loc oc.cpu.procedure}" Style="{StaticResource Text.CardTitle}" Margin="0,10,0,4"/>
+                            <ItemsControl ItemsSource="{Binding CpuReport.Procedure}" AlternationCount="20">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border BorderBrush="{DynamicResource Brush.Grid}" BorderThickness="0,1,0,0" Padding="4,7">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1.4*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Name}" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,10,0"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding Value}" FontFamily="{StaticResource Font.Mono}" FontSize="12" TextWrapping="Wrap" Margin="0,0,10,0"/>
-                                                <TextBlock Grid.Column="2" Text="{Binding Why}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
-                                            </Grid>
-                                        </Border>
+                                        <DockPanel Margin="0,3,0,0">
+                                            <TextBlock DockPanel.Dock="Left" Width="22" Style="{StaticResource Text.Muted}" FontWeight="SemiBold"
+                                                       Text="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}, Converter={StaticResource OneBased}}"/>
+                                            <TextBlock Text="{Binding}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"/>
+                                        </DockPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                        </Expander>
-                    </StackPanel>
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Style="{StaticResource Button.Small}" Content="{i:Loc oc.cpu.openCompleteBench}" Margin="0,0,6,6"
+                                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="benchmark"/>
+                            </WrapPanel>
+                        </StackPanel>
+                        <TextBlock Text="{i:Loc oc.cpu.tools}" Style="{StaticResource Text.CardTitle}" Margin="0,12,0,4" Visibility="{Binding CpuReport.Tools.Count, Converter={StaticResource BoolToVis}}"/>
+                        <ItemsControl ItemsSource="{Binding CpuReport.Tools}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource Button.Link}" Content="{Binding Name}" ToolTip="{Binding Url}"
+                                                Command="{Binding DataContext.OpenUriCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Url}"/>
+                                        <TextBlock Style="{StaticResource Text.Caption}" VerticalAlignment="Center"
+                                                   Text="{Binding Installed, Converter={StaticResource LocKey}, ConverterParameter=oc.installed.}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </Border>
 
-            <!-- GPU -->
-            <TextBlock Text="{i:Loc oc.gpu.title}" Style="{StaticResource Text.Section}"/>
+                <!-- Previous / next -->
+                <DockPanel Margin="0,4,0,18">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="{i:Loc oc.next}" Command="{Binding NextCpuPageCommand}"
+                            Visibility="{Binding CanNextCpuPage, Converter={StaticResource BoolToVis}}"/>
+                    <Button Style="{StaticResource Button.Secondary}" Content="{i:Loc oc.previous}" Command="{Binding PreviousCpuPageCommand}" HorizontalAlignment="Left"
+                            Visibility="{Binding CanPreviousCpuPage, Converter={StaticResource BoolToVis}}"/>
+                </DockPanel>
+            </StackPanel>
+
+            <!-- Graphics card: detect, then one click for an automatic, tested overclock -->
+            <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=gpu}">
             <Border Style="{StaticResource Card}" Margin="0,0,0,12">
                 <StackPanel>
                     <TextBlock Text="{i:Loc oc.gpu.desc}" Style="{StaticResource Text.Muted}"/>
@@ -323,8 +369,8 @@
                         <ColumnDefinition Width="14"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <!-- Manual -->
-                    <Border Style="{StaticResource Card}">
+                    <!-- Manual (second: for those who know what they are doing) -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}">
                         <StackPanel>
                             <TextBlock Text="{i:Loc oc.manual.title}" Style="{StaticResource Text.CardTitle}"/>
                             <TextBlock Text="{Binding CurrentState}" Style="{StaticResource Text.Muted}" Margin="0,4,0,10"/>
@@ -361,8 +407,8 @@
                             </ItemsControl>
                         </StackPanel>
                     </Border>
-                    <!-- Automatic -->
-                    <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <!-- Automatic (first: pick a level, one click, FrameCore raises and tests in small steps) -->
+                    <Border Grid.Column="0" Style="{StaticResource Card.Hero}">
                         <StackPanel>
                             <TextBlock Text="{i:Loc oc.auto.title}" Style="{StaticResource Text.CardTitle}"/>
                             <!-- Level: light / moderate / high / custom, with the concrete values for this card -->
@@ -458,6 +504,7 @@
                     </ItemsControl>
                 </StackPanel>
             </Border>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>
