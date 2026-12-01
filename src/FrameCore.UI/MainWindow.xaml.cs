@@ -33,26 +33,40 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => ApplyTitleBarTheme(((App)Application.Current).Resources["Brush.Bg0"] is System.Windows.Media.SolidColorBrush b && b.Color.R < 128);
     }
 
-    /// <summary>Opening: the mark weaves itself, then flies apart to reveal the app (about 2 s, never blocks it).</summary>
+    /// <summary>
+    /// Opening: the mark weaves itself, then flies apart to reveal the app (about 2 s, never blocks it). It starts from the
+    /// first frame actually on screen (ContentRendered), so no part of it is played before the window is visible.
+    /// </summary>
     private void StartSplash()
     {
         var splash = new FrameCore.UI.Infrastructure.SplashOverlay();
         SplashHost.Children.Add(splash);
-        var rendered = new TaskCompletionSource();
-        ContentRendered += (_, _) => rendered.TrySetResult();
-        Loaded += async (_, _) =>
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var started = false;
+        async void Play()
         {
+            if (started) return;
+            started = true;
             try
             {
+                FrameCore.Core.Log.Info("Splash", $"window on screen after {clock.ElapsedMilliseconds} ms, opening starts");
+                await Task.Delay(60);
                 await splash.PlayIntroAsync();
-                await Task.WhenAny(rendered.Task, Task.Delay(4000));
-                await Task.Delay(120);
+                await Task.Delay(260);   // the woven mark holds a moment
                 await splash.PlayExitAsync();
+                FrameCore.Core.Log.Info("Splash", $"opening played in full ({clock.ElapsedMilliseconds} ms)");
             }
             catch (Exception ex) { FrameCore.Core.Log.Warn("Splash", ex.Message); }
             finally { SplashHost.Children.Remove(splash); RefreshFrost(); }
-        };
+        }
+        ContentRendered += (_, _) => Play();
+        // Safety net: if ContentRendered never comes (unusual window states), the opening still plays and gets out of the way.
+        Loaded += async (_, _) => { await Task.Delay(1500); Play(); };
+        SplashPlaying = true;
     }
+
+    /// <summary>True when the opening was started for this window (reported by the launch check).</summary>
+    public bool SplashPlaying { get; private set; }
 
     /// <summary>For the automated tour: shows one exact moment of the opening animation.</summary>
     public FrameCore.UI.Infrastructure.SplashOverlay ShowSplashFrame(double intro, double exit)

@@ -25,7 +25,7 @@ public sealed class SplashOverlay : Grid
 
     private readonly Border _paper = new();
     private readonly BrandMark _mark = new() { Width = 270, Height = 270 };
-    private readonly TextBlock _name = new() { Text = "FrameCore", FontSize = 46, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly TextBlock _name = new() { Text = "FrameCore", FontSize = 46, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center };
     private readonly TextBlock _tag = new() { FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 6, 0, 0) };
     private readonly StackPanel _words = new() { Margin = new Thickness(0, 10, 0, 0) };
     private readonly (Ellipse Shape, TranslateTransform Move, double X, double Y)[] _clouds;
@@ -107,7 +107,7 @@ public sealed class SplashOverlay : Grid
             s.ScaleX = scale; s.ScaleY = scale;
             var op = Clamp01(p * 1.6) * (1 - leave);
             _mark.FrameElements[i].Opacity = op;
-            _mark.GlowElements[i].Opacity = 0.4 * op;
+            _mark.GlowElements[i].Opacity = BrandMark.GlowOpacity * op;
         }
         if (_mark.CoreElement is { } core)
         {

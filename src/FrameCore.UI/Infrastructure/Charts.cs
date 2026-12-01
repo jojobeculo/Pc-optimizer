@@ -8,11 +8,19 @@ namespace FrameCore.UI.Infrastructure;
 /// Lightweight area/line chart drawn in OnRender (no charting dependency). Bind Values to a new array to refresh.
 /// Hovering shows the value under the mouse and how long ago it was measured; HeatScale colours the curve with the
 /// temperature scale (blue → purple) instead of a single colour.
+/// Live charts glide (<see cref="Flow"/>): when a new sample arrives the picture first stays where it is, then slides one
+/// step to the left over the time until the next sample, so the curve moves continuously instead of jumping every second.
+/// The slide is an animated transform the render thread applies: the curve itself is drawn once per sample.
 /// </summary>
 public sealed class SparkChart : FrameworkElement
 {
     public static readonly DependencyProperty ValuesProperty = DependencyProperty.Register(nameof(Values), typeof(IReadOnlyList<double>), typeof(SparkChart),
-        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender,
+            (d, e) => ((SparkChart)d).OnValuesChanged(e.OldValue as IReadOnlyList<double>, e.NewValue as IReadOnlyList<double>)));
+    public static readonly DependencyProperty FlowProperty = DependencyProperty.Register(nameof(Flow), typeof(bool), typeof(SparkChart),
+        new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+    /// <summary>Continuous glide between samples, with a live dot on the newest value (on by default; off = still picture).</summary>
+    public bool Flow { get => (bool)GetValue(FlowProperty); set => SetValue(FlowProperty, value); }
     public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(nameof(Maximum), typeof(double), typeof(SparkChart),
         new FrameworkPropertyMetadata(100.0, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty MinimumProperty = DependencyProperty.Register(nameof(Minimum), typeof(double), typeof(SparkChart),
@@ -93,8 +101,44 @@ public sealed class SparkChart : FrameworkElement
         return (min, max);
     }
 
-    private double StepX(int count) => ActualWidth / (Math.Max(Capacity, count) - 1);
-    private double OffsetX(int count) => (Math.Max(Capacity, count) - count) * StepX(count);
+    // Gliding chart: one extra step on the left (the oldest point starts just outside, so the slide never shows an empty
+    // edge) and a small margin on the right for the live dot.
+    private bool Gliding => Flow && Motion.Enabled;
+    private double RightPad => Gliding ? Math.Ceiling(StrokeThickness * 2.6) : 0;
+    private double StepX(int count) => (ActualWidth - RightPad) / Math.Max(1, Math.Max(Capacity, count) - 1 - (Gliding ? 1 : 0));
+    private double OffsetX(int count) => (Math.Max(Capacity, count) - count - (Gliding ? 1 : 0)) * StepX(count);
+
+    private readonly TranslateTransform _slide = new();
+    private long _lastSampleTicks;
+
+    private static bool Same(double a, double b) => (double.IsNaN(a) && double.IsNaN(b)) || Math.Abs(a - b) < 1e-9;
+
+    /// <summary>New array = previous one plus one sample (dropping the oldest when full)?</summary>
+    private static bool OneSampleLater(IReadOnlyList<double> old, IReadOnlyList<double> now) =>
+        old.Count >= 2 && now.Count >= 3 && (now.Count == old.Count || now.Count == old.Count + 1)
+        && Same(now[^2], old[^1]) && Same(now[^3], old[^2]);
+
+    private void OnValuesChanged(IReadOnlyList<double>? old, IReadOnlyList<double>? now)
+    {
+        var t = System.Diagnostics.Stopwatch.GetTimestamp();
+        var interval = _lastSampleTicks == 0 ? 1.0 : (t - _lastSampleTicks) / (double)System.Diagnostics.Stopwatch.Frequency;
+        _lastSampleTicks = t;
+        if (!Gliding || old == null || now == null || ActualWidth <= 0 || !OneSampleLater(old, now))
+        {
+            _slide.BeginAnimation(TranslateTransform.XProperty, null);
+            _slide.X = 0;
+            return;
+        }
+        var step = StepX(now.Count);
+        // Keep the picture exactly where it is (whatever is left of the previous glide + the step the new sample adds),
+        // then glide to rest in the time the next sample is expected to take.
+        var from = Math.Min(_slide.X + step, step * 2);
+        var duration = TimeSpan.FromSeconds(Math.Clamp(interval, 0.3, 3.0));
+        var glide = new System.Windows.Media.Animation.DoubleAnimation(from, 0, duration);
+        // A few pixels per second: 30 frames a second is already continuous to the eye and halves the cost.
+        System.Windows.Media.Animation.Timeline.SetDesiredFrameRate(glide, 30);
+        _slide.BeginAnimation(TranslateTransform.XProperty, glide);
+    }
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -110,9 +154,15 @@ public sealed class SparkChart : FrameworkElement
         if (values == null || values.Count < 2 || values.All(double.IsNaN)) return;
         var reveal = Math.Clamp(Reveal, 0, 1);
         if (reveal <= 0) return;
+        var glide = Gliding;
         if (reveal < 1) dc.PushClip(new RectangleGeometry(new Rect(-20, -20, w * reveal + 20, h + 40)));
+        if (glide) { dc.PushClip(new RectangleGeometry(new Rect(0, -30, w, h + 60))); dc.PushTransform(_slide); }
         try { DrawSeries(dc, values, w, h); }
-        finally { if (reveal < 1) dc.Pop(); }
+        finally
+        {
+            if (glide) { dc.Pop(); dc.Pop(); }
+            if (reveal < 1) dc.Pop();
+        }
     }
 
     private void DrawSeries(DrawingContext dc, IReadOnlyList<double> values, double w, double h)
@@ -159,10 +209,20 @@ public sealed class SparkChart : FrameworkElement
         }
         dc.DrawGeometry(null, new Pen(stroke, HeatScale ? Math.Max(2.2, StrokeThickness) : StrokeThickness) { LineJoin = PenLineJoin.Round }, geo);
 
+        // Live dot on the newest value (gliding charts): it slides in from the right edge with the curve.
+        if (Gliding && !double.IsNaN(values[^1]))
+        {
+            var p = new Point(offset + (values.Count - 1) * step, Y(values[^1]));
+            var dot = HeatScale ? TempScale.BrushAt(values[^1]) : stroke as SolidColorBrush ?? Brushes.Gray;
+            var halo = new SolidColorBrush(dot.Color) { Opacity = 0.22 };
+            dc.DrawEllipse(halo, null, p, StrokeThickness * 2.6, StrokeThickness * 2.6);
+            dc.DrawEllipse(dot, null, p, StrokeThickness * 1.3, StrokeThickness * 1.3);
+        }
+
         // Hover: vertical guide + dot on the value under the mouse.
         if (_hover >= 0 && _hover < values.Count && !double.IsNaN(values[_hover]))
         {
-            var x = Math.Round(offset + _hover * step) + 0.5;
+            var x = offset + _hover * step;
             var guide = GridBrush ?? Brushes.Gray;
             dc.DrawLine(new Pen(guide, 1) { DashStyle = DashStyles.Dash }, new Point(x, 0), new Point(x, h));
             var dotBrush = HeatScale ? TempScale.BrushAt(values[_hover]) : (Stroke as SolidColorBrush ?? Brushes.Gray);
@@ -191,7 +251,7 @@ public sealed class SparkChart : FrameworkElement
         var values = Values;
         if (values == null || values.Count < 2) return;
         var step = StepX(values.Count);
-        var i = (int)Math.Round((e.GetPosition(this).X - OffsetX(values.Count)) / Math.Max(1e-6, step));
+        var i = (int)Math.Round((e.GetPosition(this).X - _slide.X - OffsetX(values.Count)) / Math.Max(1e-6, step));
         i = Math.Clamp(i, 0, values.Count - 1);
         if (i != _hover)
         {

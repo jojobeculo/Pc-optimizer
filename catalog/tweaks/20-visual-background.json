@@ -62,8 +62,8 @@
     "en": "Disable animations"
    },
    "description": {
-    "fr": "Désactive les effets d'animation de Windows (Accessibilité > Effets visuels).",
-    "en": "Turns off Windows animation effects (Accessibility > Visual effects)."
+    "fr": "Désactive les effets d'animation de Windows (Accessibilité > Effets visuels). Les animations de FrameCore restent actives : elles ont leur propre réglage dans Paramètres.",
+    "en": "Turns off Windows animation effects (Accessibility > Visual effects). FrameCore's own animations stay on: they have their own setting."
    },
    "impact": {
     "fr": "Interface plus réactive (suppression des délais d'animation). Pas d'effet sur les FPS.",

@@ -81,6 +81,8 @@ public sealed class AppSettings
     public string Theme { get; set; } = "Light";
     /// <summary>Version of the visual design the settings were last saved with (3 = warm Nordic redesign of 2.2).</summary>
     public int DesignVersion { get; set; }
+    /// <summary>1 = animations follow FrameCore's own setting only (2.3.1).</summary>
+    public int MotionVersion { get; set; }
     public bool CreateRestorePoint { get; set; } = true;
     public bool CheckForUpdates { get; set; }
     public string? UpdateManifestUrl { get; set; }

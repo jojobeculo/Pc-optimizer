@@ -8,13 +8,13 @@ using System.Windows.Media.Animation;
 namespace FrameCore.UI.Infrastructure;
 
 /// <summary>
-/// Small, purposeful animations. Everything is skipped when Windows "Animation effects" is turned off
-/// (SPI_GETCLIENTAREAANIMATION) and nothing ever delays a real operation: animations only decorate values
-/// that are already known.
+/// Small, purposeful animations. They follow FrameCore's own "Reduce animations" setting only, not Windows "Animation
+/// effects": FrameCore's own "Disable animations" tweak turns the Windows one off, and that used to silence the whole app
+/// (2.3.1). Nothing ever delays a real operation: animations only decorate values that are already known.
 /// </summary>
 public static class Motion
 {
-    public static bool Enabled => SystemParameters.ClientAreaAnimation && !Dialogs.Headless && !UserReduced;
+    public static bool Enabled => !Dialogs.Headless && !UserReduced;
     /// <summary>"Reduce animations" in FrameCore's settings (2.3).</summary>
     public static bool UserReduced { get; set; }
 

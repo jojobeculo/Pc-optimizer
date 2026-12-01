@@ -2473,7 +2473,7 @@
  "settings.presentmon.hint": "Path to PresentMon.exe (optional)",
  "settings.privacy": "Free, no account, no ads, no telemetry: all data stays on this PC.",
  "settings.reduceMotion": "Reduce animations",
- "settings.reduceMotion.note": "Turns off FrameCore's fade-ins, counters and animated bars (useful on a modest PC or if motion bothers you).",
+ "settings.reduceMotion.note": "Turns off FrameCore's animated opening, fade-ins, counters, gauges and moving charts. Separate from Windows animations, which the optimization may turn off.",
  "settings.report": "Diagnostic report",
  "settings.report.desc": "To give to a friend or technician. Nothing is sent automatically.",
  "settings.report.html": "Export HTML",

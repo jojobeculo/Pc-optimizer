@@ -110,6 +110,45 @@ jobs:
           Get-Process FrameCore -ErrorAction SilentlyContinue | Stop-Process -Force
           Get-Content "$dir\report.json" -ErrorAction SilentlyContinue | Select-Object -First 120
 
+      - name: Real launch, exactly as a user opens it (the opening is filmed from the screen)
+        # No tour mode: the normal start path. Frames are grabbed from the real screen every ~80 ms, and the app log must
+        # say the opening started on the first frame and played in full.
+        if: success() || failure()
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Get-Process FrameCore -ErrorAction SilentlyContinue | Stop-Process -Force
+          $cfg = "$env:LOCALAPPDATA\FrameCore\settings.json"
+          if (Test-Path $cfg) {
+            $j = Get-Content $cfg -Raw | ConvertFrom-Json
+            $j | Add-Member -NotePropertyName reduceMotion -NotePropertyValue $false -Force
+            $j | ConvertTo-Json -Depth 20 | Set-Content $cfg -Encoding utf8
+          }
+          $out = "$pwd\out\tour"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $p = Start-Process -FilePath publish\FrameCore\FrameCore.exe -PassThru
+          $clock = [System.Diagnostics.Stopwatch]::StartNew()
+          $i = 0
+          while ($clock.ElapsedMilliseconds -lt 6500) {
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $small = New-Object System.Drawing.Bitmap $bmp, ([int]($b.Width / 2)), ([int]($b.Height / 2))
+            $small.Save(("{0}\launch-{1:D3}-{2:D5}ms.png" -f $out, $i, $clock.ElapsedMilliseconds), [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose(); $small.Dispose()
+            $i++
+            Start-Sleep -Milliseconds 40
+          }
+          "frames: $i"
+          Start-Sleep -Seconds 2
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          $log = Get-ChildItem "$env:LOCALAPPDATA\FrameCore\Logs\*.log" | Sort-Object LastWriteTime | Select-Object -Last 1
+          $lines = Get-Content $log.FullName | Select-String -Pattern "Splash"
+          $lines
+          $lines | Out-File "$out\launch-log.txt" -Encoding utf8
+
       - name: Publish the tour screenshots to a review branch (ci-shots/<branch>)
         # Screenshots as JPEG + the tour reports, force-pushed to one orphan branch per working branch, so the design can
         # be reviewed without downloading the artifact. Pushes made with GITHUB_TOKEN never start another workflow run.
@@ -133,6 +172,7 @@ jobs:
             $img.Dispose()
           }
           Copy-Item "$src\report.json" $dst -ErrorAction SilentlyContinue
+          Copy-Item "$src\launch-log.txt" $dst -ErrorAction SilentlyContinue
           Copy-Item "$src\*.pdf" $dst -ErrorAction SilentlyContinue
           Copy-Item "$src\*.html" $dst -ErrorAction SilentlyContinue
           Copy-Item "$pwd\out\user-tour\report.json" (Join-Path $dst 'user-report.json') -ErrorAction SilentlyContinue

@@ -38,7 +38,7 @@
                 <!-- Brand -->
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,22">
                     <i:BrandMark Width="40" Height="40" Core="False" Glow="False" Margin="-4,0,-2,0"/>
-                    <TextBlock Text="FrameCore" FontFamily="{StaticResource Font.Display}" FontSize="20" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="FrameCore" FontFamily="{StaticResource Font.Display}" FontSize="20" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
 
                 <!-- Rights + version -->

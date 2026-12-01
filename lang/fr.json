@@ -2473,7 +2473,7 @@
  "settings.presentmon.hint": "Chemin de PresentMon.exe (facultatif)",
  "settings.privacy": "Gratuit, sans compte, sans publicité, sans télémétrie : toutes les données restent sur ce PC.",
  "settings.reduceMotion": "Réduire les animations",
- "settings.reduceMotion.note": "Coupe les apparitions, les compteurs et les barres animés de FrameCore (utile sur un PC modeste ou si le mouvement vous gêne).",
+ "settings.reduceMotion.note": "Coupe l'ouverture animée, les apparitions, les compteurs, les jauges et les courbes animées de FrameCore. Indépendant des animations de Windows, que l'optimisation peut couper.",
  "settings.report": "Rapport de diagnostic",
  "settings.report.desc": "À transmettre à un ami ou un technicien. Rien n'est envoyé automatiquement.",
  "settings.report.html": "Exporter en HTML",

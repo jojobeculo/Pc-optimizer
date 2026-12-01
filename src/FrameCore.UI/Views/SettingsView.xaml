@@ -270,7 +270,7 @@
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0">
                                 <i:BrandMark Width="64" Height="64"/>
                                 <StackPanel VerticalAlignment="Center" Margin="14,0,0,0">
-                                    <TextBlock Text="FrameCore" FontFamily="{StaticResource Font.Display}" FontSize="24" FontWeight="Bold" Foreground="#1C1A17"/>
+                                    <TextBlock Text="FrameCore" FontFamily="{StaticResource Font.Display}" FontSize="24" FontWeight="SemiBold" Foreground="#1C1A17"/>
                                     <TextBlock Foreground="#57514A" FontSize="12.5"><Run Text="{Binding Version, Mode=OneWay}"/> · <Run Text="{i:Loc splash.tagline}"/></TextBlock>
                                 </StackPanel>
                             </StackPanel>

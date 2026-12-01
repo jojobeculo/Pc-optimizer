@@ -32,12 +32,21 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, ex) => Log.Error("App", "Unhandled", ex.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, ex) => { Log.Error("App", "Unobserved task", ex.Exception); ex.SetObserved(); };
 
+        var freshInstall = !System.IO.File.Exists(AppPaths.SettingsFile);
         var settings = AppSettings.Load();
         Loc.Instance.LoadDirectory(AppPaths.LangDir);
         Loc.Instance.SetLanguage(settings.Language);
         // 2.2 redesign: the new warm light theme is shown once to everyone (the former default was dark); the choice stays in Settings.
         if (settings.DesignVersion < 3) { settings.Theme = "Light"; settings.DesignVersion = 3; try { settings.Save(); } catch { } }
         ApplyTheme(settings.Theme);
+        if (settings.MotionVersion < 1)
+        {
+            // 2.3.1: FrameCore's animations no longer follow Windows "Animation effects" (FrameCore's own tweak turns those off).
+            // A first install still starts from the Windows choice, so someone who turned motion off keeps it off here.
+            if (freshInstall && !SystemParameters.ClientAreaAnimation) settings.ReduceMotion = true;
+            settings.MotionVersion = 1;
+            try { settings.Save(); } catch { }
+        }
         Motion.UserReduced = settings.ReduceMotion;
         MotionReplay.RegisterTabReplay();
         Log.Info("App", $"FrameCore {AppInfo.Version} starting (elevated={AppInfo.IsElevated}, os={Environment.OSVersion.Version})");
