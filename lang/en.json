@@ -1222,6 +1222,8 @@
  "health.loading": "Analysing…",
  "health.power.text": "{0}/100 — mostly the graphics card and processor, compared with known models.",
  "health.power.title": "PC class",
+ "health.power.unknown": "not rated, because your processor or graphics card is not in FrameCore's database yet. Condition is still measured.",
+ "health.power.unrated": "not rated",
  "health.rank.of": "Faster than {0} % of the {1} models FrameCore knows",
  "health.rank.simple": "Better equipped than {0} % of gaming PCs (estimate)",
  "health.rank.title": "Class",

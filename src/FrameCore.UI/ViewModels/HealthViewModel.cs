@@ -54,7 +54,8 @@ public sealed partial class HealthViewModel : ObservableObject, IPageActivated
 
     // ---- summary
     public ObservableCollection<ScoreCard> Scores { get; } = new();
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(PowerFraction))] private double _powerScore = double.NaN;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PowerFraction)), NotifyPropertyChangedFor(nameof(HasPower))] private double _powerScore = double.NaN;
+    public bool HasPower => !double.IsNaN(PowerScore);
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HealthFraction))] private double _healthScore = double.NaN;
     public double PowerFraction => PowerScore / 100;
     public double HealthFraction => HealthScore / 100;
@@ -127,7 +128,7 @@ public sealed partial class HealthViewModel : ObservableObject, IPageActivated
             PowerScore = score.Power ?? double.NaN;
             HealthScore = score.Health;
             HealthKey = Level(score.Health);
-            PowerText = score.Power is { } pw ? Loc.T("health.power.text", pw) : Loc.T("health.rank.unknown");
+            PowerText = score.Power is { } pw ? Loc.T("health.power.text", pw) : Loc.T("health.power.unknown");
             HealthText = Loc.T("health.health.text." + HealthKey);
             var weakest = score.Components.OrderBy(c => c.Health).First();
             SummaryLine = weakest.Health >= 90 ? Loc.T("health.summary.good") : Loc.T("health.summary.weak", Loc.T("health.comp." + weakest.Key), weakest.Checks.FirstOrDefault(x => !x.Ok)?.Text ?? "");

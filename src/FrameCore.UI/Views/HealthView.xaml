@@ -64,9 +64,13 @@
                         <StackPanel Margin="0,0,28,0">
                             <Grid Width="132" Height="132">
                                 <i:GaugeRing Value="{Binding PowerFraction}" Thickness="12" Track="{DynamicResource Brush.Inset}" Fill="{DynamicResource Brush.AccentGradient}"/>
-                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasPower, Converter={StaticResource BoolToVis}}">
                                     <TextBlock HorizontalAlignment="Center" Style="{StaticResource Text.Metric}" FontSize="34" i:Motion.CountTo="{Binding PowerScore}" i:Motion.CountFormat="0"/>
                                     <TextBlock HorizontalAlignment="Center" Text="/ 100" Style="{StaticResource Text.Caption}"/>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasPower, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                    <TextBlock HorizontalAlignment="Center" Text="—" Style="{StaticResource Text.Metric}" FontSize="34" Foreground="{DynamicResource Brush.TextMuted}"/>
+                                    <TextBlock HorizontalAlignment="Center" Text="{i:Loc health.power.unrated}" Style="{StaticResource Text.Caption}"/>
                                 </StackPanel>
                             </Grid>
                             <TextBlock Text="{i:Loc health.power.title}" Style="{StaticResource Text.CardTitle}" HorizontalAlignment="Center" Margin="0,8,0,0"/>

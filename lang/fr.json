@@ -1222,6 +1222,8 @@
  "health.loading": "Analyse en cours…",
  "health.power.text": "{0}/100 — surtout la carte graphique et le processeur, comparés aux modèles connus.",
  "health.power.title": "Classe du PC",
+ "health.power.unknown": "non évaluée, car votre processeur ou votre carte graphique n'est pas encore dans la base de FrameCore. La forme, elle, est bien mesurée.",
+ "health.power.unrated": "non évaluée",
  "health.rank.of": "Plus rapide que {0} % des {1} modèles connus de FrameCore",
  "health.rank.simple": "Mieux équipé que {0} % des PC de jeu (estimation)",
  "health.rank.title": "Classe",

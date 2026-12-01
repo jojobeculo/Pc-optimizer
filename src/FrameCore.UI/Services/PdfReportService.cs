@@ -96,7 +96,7 @@ public static class PdfReportService
         return $@"<svg width=""{size}"" height=""{size}"" viewBox=""0 0 {size} {size}"">
   <g transform=""rotate(135 {size / 2} {size / 2})"">
     <circle cx=""{size / 2}"" cy=""{size / 2}"" r=""{r.ToString(inv)}"" fill=""none"" stroke=""#EFE9E0"" stroke-width=""11"" stroke-linecap=""round"" stroke-dasharray=""{arc.ToString(inv)} {c.ToString(inv)}""/>
-    <circle cx=""{size / 2}"" cy=""{size / 2}"" r=""{r.ToString(inv)}"" fill=""none"" stroke=""{color}"" stroke-width=""11"" stroke-linecap=""round"" stroke-dasharray=""{dash.ToString(inv)} {c.ToString(inv)}""/>
+    <circle cx=""{size / 2}"" cy=""{size / 2}"" r=""{r.ToString(inv)}"" fill=""none"" stroke=""{color}"" stroke-width=""11"" stroke-linecap=""round"" stroke-dasharray=""{dash.ToString(inv)} {c.ToString(inv)}"" opacity=""{(v > 0 ? 1 : 0)}""/>
   </g>
   <text x=""50%"" y=""50%"" text-anchor=""middle"" dominant-baseline=""central"" font-size=""34"" font-weight=""700"" fill=""#1C1A17"">{(double.IsNaN(value) ? "—" : F(value))}</text>
   <text x=""50%"" y=""{size - 16}"" text-anchor=""middle"" font-size=""11"" fill=""#6B645B"">{E(label)}</text>
