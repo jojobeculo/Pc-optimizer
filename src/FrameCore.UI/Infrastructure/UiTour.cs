@@ -84,6 +84,7 @@ public static class UiTour
                 focusCounts[nav] = await KeyboardWalk(window);
             }
             report["accessibilityIssues"] = a11y.Distinct().ToList();
+            report["manualDrivers"] = shell.Drivers.ManualDrivers.Select(m => $"{m.Title}: {m.Device} [{m.State}] {m.Installed} → {m.Where} ({m.Url})").ToList();
             report["keyboardFocusStops"] = focusCounts;
 
             foreach (var cat in shell.Pro.Categories.Select(c => c.Key).ToList())

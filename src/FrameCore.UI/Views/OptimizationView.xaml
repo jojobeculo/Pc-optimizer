@@ -171,7 +171,12 @@
 
             <DockPanel Margin="4,4,0,20" MaxWidth="900" HorizontalAlignment="Left">
                 <i:Icon DockPanel.Dock="Left" Glyph="{StaticResource Icon.Shield}" Width="16" Height="16" Foreground="{DynamicResource Brush.Success}" Margin="0,1,10,0" VerticalAlignment="Top"/>
-                <TextBlock Text="{i:Loc opt.safety}" Style="{StaticResource Text.Muted}"/>
+                <StackPanel>
+                    <TextBlock Text="{i:Loc opt.safety.short}" Style="{StaticResource Text.Body}" FontWeight="Medium"/>
+                    <ToggleButton x:Name="SafetyMore" Style="{StaticResource Toggle.More}" Content="{i:Loc common.details}" Margin="-6,2,0,0"/>
+                    <TextBlock Text="{i:Loc opt.safety}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,0"
+                               Visibility="{Binding IsChecked, ElementName=SafetyMore, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
             </DockPanel>
             <TextBlock Text="{i:Loc opt.pickLevel}" Style="{StaticResource Text.Muted}" Visibility="{Binding HasPlan, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
 

@@ -34,6 +34,18 @@ public sealed partial class DriversViewModel : ObservableObject, IDiagnosticCons
     public ObservableCollection<LinkInfo> OfficialSources { get; } = new();
     /// <summary>Driver versions seen changing between diagnostics on this PC.</summary>
     public ObservableCollection<string> History { get; } = new();
+    /// <summary>Drivers FrameCore cannot install: where to get them and how (graphics card, AMD chipset, maker audio / network).</summary>
+    public ObservableCollection<ManualDriver> ManualDrivers { get; } = new();
+
+    /// <summary>True once Windows Update has been asked (the "installable" list then means something, even empty).</summary>
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Summary))] private bool _searched;
+    public int ManualToDo => ManualDrivers.Count(m => m.NeedsAction);
+    public int SelectedCount => Updates.Count(u => u.IsSelected);
+    public bool CanInstall => SelectedCount > 0;
+    public string Summary => !Searched ? Loc.T("drivers.summary.notYet", ManualToDo)
+        : Updates.Count == 0 && ManualToDo == 0 ? Loc.T("drivers.summary.allGood")
+        : Loc.T("drivers.summary.found", Updates.Count, ManualToDo);
+    public bool AllGood => Searched && Updates.Count == 0 && ManualToDo == 0;
 
     public DriversViewModel(ShellViewModel shell) => _shell = shell;
 
@@ -50,6 +62,9 @@ public sealed partial class DriversViewModel : ObservableObject, IDiagnosticCons
         Filter();
         Findings.Clear();
         foreach (var f in r.Findings.Where(f => f.Category == "Drivers")) Findings.Add(f);
+        ManualDrivers.Clear();
+        foreach (var m in DriverGuide.Build(_all, r.Profile)) ManualDrivers.Add(m);
+        OnPropertyChanged(nameof(ManualToDo)); OnPropertyChanged(nameof(Summary)); OnPropertyChanged(nameof(AllGood));
         OfficialSources.Clear();
         foreach (var s in _all.Where(d => d.OfficialUrl != null && d.Category is "Gpu" or "Chipset" or "Audio" or "Ethernet" or "WiFi")
                      .Select(d => new LinkInfo($"{Loc.T("drivers.cat." + d.Category)} — {d.OfficialSource}", d.OfficialUrl!)).DistinctBy(l => l.Label))
@@ -73,11 +88,22 @@ public sealed partial class DriversViewModel : ObservableObject, IDiagnosticCons
         try
         {
             var list = await Task.Run(WindowsUpdateDrivers.Search);
-            foreach (var u in list) Updates.Add(new DriverUpdateRow { Update = u });
-            WuStatus = list.Count == 0 ? Loc.T("drivers.wu.none") : Loc.T("drivers.wu.found", list.Count);
+            foreach (var u in list)
+            {
+                // Everything Windows Update offers is ticked: it only offers a driver ranked better than the one in place.
+                var row = new DriverUpdateRow { Update = u, IsSelected = true };
+                row.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DriverUpdateRow.IsSelected)) { OnPropertyChanged(nameof(SelectedCount)); OnPropertyChanged(nameof(CanInstall)); } };
+                Updates.Add(row);
+            }
+            WuStatus = list.Count == 0 ? Loc.T("drivers.wu.none") : "";
+            Searched = true;
         }
         catch (Exception ex) { WuStatus = Loc.T("drivers.wu.error", ex.Message); }
-        finally { Searching = false; }
+        finally
+        {
+            Searching = false;
+            OnPropertyChanged(nameof(SelectedCount)); OnPropertyChanged(nameof(CanInstall)); OnPropertyChanged(nameof(Summary)); OnPropertyChanged(nameof(AllGood));
+        }
     }
 
     [RelayCommand]

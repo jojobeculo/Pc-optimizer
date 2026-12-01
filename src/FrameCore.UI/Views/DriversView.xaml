@@ -12,8 +12,125 @@
             </StackPanel>
             <TextBlock Text="{i:Loc drivers.subtitle}" Style="{StaticResource Text.Subtitle}" Margin="0,4,0,18"/>
 
+            <!-- 1. One question, one button: are my drivers up to date? -->
+            <Border Style="{StaticResource Card.Hero}" Margin="0,0,0,14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <Button Style="{StaticResource Button.Primary}" Command="{Binding SearchWindowsUpdateCommand}" IsEnabled="{Binding Searching, Converter={StaticResource Not}}" MinWidth="200">
+                            <StackPanel Orientation="Horizontal">
+                                <i:Icon Glyph="{StaticResource Icon.Refresh}" Width="15" Height="15" StrokeWidth="2.2" Foreground="#FFFFFF" Margin="0,0,8,0"/>
+                                <TextBlock Text="{i:Loc drivers.check}"/>
+                            </StackPanel>
+                        </Button>
+                        <ProgressBar IsIndeterminate="{Binding Searching}" Height="3" Margin="0,8,0,0" Visibility="{Binding Searching, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{i:Loc drivers.hero.title}" Style="{StaticResource Text.CardTitle}" FontSize="17"/>
+                        <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <TextBlock Text="{Binding WuStatus}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding WuStatus, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
             <ItemsControl ItemsSource="{Binding Findings}" ItemTemplate="{StaticResource FindingTemplate}"/>
-            <Border Style="{StaticResource Card}" Visibility="{Binding History.Count, Converter={StaticResource BoolToVis}}">
+
+            <!-- 2. What FrameCore installs for you (Windows Update, signed by Microsoft), all ticked, one button -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14" Visibility="{Binding Updates.Count, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Command="{Binding InstallSelectedCommand}" VerticalAlignment="Top"
+                                IsEnabled="{Binding CanInstall}">
+                            <TextBlock><Run Text="{i:Loc drivers.installN}"/> (<Run Text="{Binding SelectedCount, Mode=OneWay}"/>)</TextBlock>
+                        </Button>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Brush.SuccessSoft}"><i:Icon Glyph="{StaticResource Icon.Check}" Width="16" Height="16" StrokeWidth="2.4" Foreground="{DynamicResource Brush.Success}"/></Border>
+                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{i:Loc drivers.auto.title}" Style="{StaticResource Text.CardTitle}"/>
+                                <TextBlock Text="{i:Loc drivers.auto.sub}" Style="{StaticResource Text.Caption}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Updates}" Margin="0,12,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Inset}" Margin="0,0,0,6">
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="Medium" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{i:Loc drivers.policy}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. What you install yourself: where, and how, for each important component -->
+            <TextBlock Text="{i:Loc drivers.manual.title}" Style="{StaticResource Text.Section}"/>
+            <TextBlock Text="{i:Loc drivers.manual.sub}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,-4,0,10"/>
+            <ItemsControl ItemsSource="{Binding ManualDrivers}" Margin="0,0,0,14">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="16,12">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip="{Binding Url}"
+                                            Command="{Binding DataContext.OpenUriCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Url}"
+                                            Visibility="{Binding Url, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding OpenText}"/>
+                                            <i:Icon Glyph="{StaticResource Icon.External}" Width="12" Height="12" Margin="6,1,0,0" Foreground="{DynamicResource Brush.TextMuted}"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Border x:Name="Chip" DockPanel.Dock="Right" CornerRadius="10" Padding="9,3" VerticalAlignment="Center" Background="{DynamicResource Brush.SuccessSoft}">
+                                        <TextBlock x:Name="ChipText" Text="{Binding StateText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Success}"/>
+                                    </Border>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding Title}"/>
+                                        <TextBlock Text="{Binding Device}" FontWeight="SemiBold" FontSize="14.5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Device}"/>
+                                        <TextBlock Text="{Binding Installed}" Style="{StaticResource Text.Caption}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <ToggleButton x:Name="How" Style="{StaticResource Toggle.More}" Content="{i:Loc drivers.manual.how}" Margin="-6,4,0,0"/>
+                                <Border Style="{StaticResource Inset}" Margin="0,4,0,0" Visibility="{Binding IsChecked, ElementName=How, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,4"><Run Text="{i:Loc drivers.manual.where}"/> <Run Text="{Binding Where, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                                        <ItemsControl ItemsSource="{Binding Steps}">
+                                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,2,0,0"/></DataTemplate></ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding State}" Value="check">
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Brush.WarningSoft}"/>
+                                <Setter TargetName="ChipText" Property="Foreground" Value="{DynamicResource Brush.Warning}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="generic">
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Brush.WarningSoft}"/>
+                                <Setter TargetName="ChipText" Property="Foreground" Value="{DynamicResource Brush.Warning}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="old">
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Brush.DangerSoft}"/>
+                                <Setter TargetName="ChipText" Property="Foreground" Value="{DynamicResource Brush.Danger}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding State}" Value="missing">
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource Brush.DangerSoft}"/>
+                                <Setter TargetName="ChipText" Property="Foreground" Value="{DynamicResource Brush.Danger}"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- 4. Everything else, folded: history, tools, the full list -->
+            <ToggleButton x:Name="MoreDrivers" Style="{StaticResource Toggle.More}" Content="{i:Loc drivers.more}" Margin="-6,0,0,8"/>
+            <StackPanel Visibility="{Binding IsChecked, ElementName=MoreDrivers, Converter={StaticResource BoolToVis}}">
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14" Visibility="{Binding History.Count, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                         <i:Icon Glyph="{StaticResource Icon.Clock}" Width="16" Height="16" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,8,0"/>
@@ -24,56 +141,10 @@
                     </ItemsControl>
                 </StackPanel>
             </Border>
-
-            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                <StackPanel>
-                    <TextBlock Text="{i:Loc drivers.wu.title}" Style="{StaticResource Text.Section}"/>
-                    <TextBlock Text="{i:Loc drivers.wu.desc}" Style="{StaticResource Text.Muted}"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,14,0,6">
-                        <Button Content="{i:Loc drivers.wu.search}" Style="{StaticResource Button.Primary}" Command="{Binding SearchWindowsUpdateCommand}"
-                                IsEnabled="{Binding Searching, Converter={StaticResource Not}}" Margin="0,0,8,0"/>
-                        <Button Content="{i:Loc drivers.wu.install}" Style="{StaticResource Button.Secondary}" Command="{Binding InstallSelectedCommand}"
-                                Visibility="{Binding Updates.Count, Converter={StaticResource BoolToVis}}"/>
-                    </StackPanel>
-                    <TextBlock Text="{Binding WuStatus}" Style="{StaticResource Text.Muted}" Visibility="{Binding WuStatus, Converter={StaticResource BoolToVis}}"/>
-                    <ItemsControl ItemsSource="{Binding Updates}" Margin="0,8,0,0">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Style="{StaticResource Inset}" Margin="0,0,0,6">
-                                    <StackPanel Orientation="Horizontal">
-                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" VerticalAlignment="Top" Margin="0,2,10,0"/>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.CardTitle}"/>
-                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Muted}"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <TextBlock Text="{i:Loc drivers.policy}" Style="{StaticResource Text.Caption}" Margin="0,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                <StackPanel>
-                    <TextBlock Text="{i:Loc drivers.official.title}" Style="{StaticResource Text.Section}"/>
-                    <TextBlock Text="{i:Loc drivers.official.desc}" Style="{StaticResource Text.Muted}" Margin="0,0,0,8"/>
-                    <ItemsControl ItemsSource="{Binding OfficialSources}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Content="{Binding Label}" ToolTip="{Binding Url}"
-                                        Command="{Binding DataContext.OpenUriCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Url}"/>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <Button Content="{i:Loc drivers.deviceManager}" Style="{StaticResource Button.Small}" Command="{Binding OpenDeviceManagerCommand}" Margin="0,0,8,0"/>
-                        <Button Content="{i:Loc drivers.rollback.title}" Style="{StaticResource Button.Small}" Command="{Binding OpenRollbackHelpCommand}"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <Button Content="{i:Loc drivers.deviceManager}" Style="{StaticResource Button.Small}" Command="{Binding OpenDeviceManagerCommand}" Margin="0,0,8,0"/>
+                <Button Content="{i:Loc drivers.rollback.title}" Style="{StaticResource Button.Small}" Command="{Binding OpenRollbackHelpCommand}"/>
+            </StackPanel>
             <Border Style="{StaticResource Card}">
                 <StackPanel>
                     <TextBlock Text="{i:Loc drivers.installed}" Style="{StaticResource Text.Section}"/>
@@ -110,6 +181,7 @@
                     </DataGrid>
                 </StackPanel>
             </Border>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>
