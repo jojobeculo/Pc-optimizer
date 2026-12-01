@@ -162,6 +162,41 @@ public static class UiTour
                 shell.Drivers.SetManual(real);
             }
 
+            // "Potential gain" on Home: the VM is balanced for what FrameCore can measure (nothing to advise), so the list an
+            // older gaming PC gets (GTX 1660 SUPER with a Ryzen 7 5800X3D, 16 GB in one stick without XMP, Windows on a hard
+            // disk) is computed by the same code for the captures; the real list is put back afterwards.
+            {
+                var realUpgrades = shell.HealthPage.Upgrades.ToList();
+                var older = new Core.Hardware.MachineProfile
+                {
+                    Cpu = new Core.Hardware.CpuInfo { Vendor = Core.Hardware.CpuVendor.Amd, Name = "AMD Ryzen 7 5800X3D 8-Core Processor", Socket = "AM4" },
+                    Gpus = { new Core.Hardware.GpuInfo { Name = "NVIDIA GeForce GTX 1660 SUPER", DedicatedVramBytes = 6L << 30 } },
+                    Memory = new Core.Hardware.MemoryInfo
+                    {
+                        TotalBytes = 16L << 30, Channels = Core.Hardware.ChannelMode.Single, Xmp = Core.Hardware.XmpState.LikelyDisabled,
+                        Modules = { new Core.Hardware.MemoryModule { CapacityBytes = 16L << 30, Type = "DDR4", ConfiguredSpeedMts = 2133, RatedSpeedMts = 3200 } },
+                    },
+                    Storage = { new Core.Hardware.StorageDevice { FriendlyName = "ST1000DM010", IsSystemDisk = true, Media = Core.Hardware.MediaKind.Hdd } },
+                };
+                var advice = Services.PcHealthService.Upgrades(older, shell.Services.Games, new Services.HealthSummary(),
+                    Array.Empty<BenchmarkManager.Detective.StabilityEvent>(), Array.Empty<Services.Incident>(), Array.Empty<StorageManager.NvmeLink>(), null);
+                shell.HealthPage.Upgrades.Clear();
+                foreach (var demoAdvice in advice) shell.HealthPage.Upgrades.Add(demoAdvice);
+                report["gainsDemo"] = advice.Select(adv => $"{adv.Rank}. {adv.Title} [{adv.ImpactKey}{(adv.Bottleneck ? ", bottleneck" : "")}] {string.Join(" ; ", adv.Products.Select(pr => pr.Name + " " + pr.Price))}").ToList();
+                shell.CurrentKey = "home";
+                await Settle();
+                await shell.Home.OpenGainsCommand.ExecuteAsync(null);
+                pages.Add(await Visit(shell, window, dir, "home-gains", () => { }, scrollShots: 1));
+                if (advice.Count > 1)
+                {
+                    shell.Home.SelectGainCommand.Execute(advice.FirstOrDefault(adv => adv.Products.Count > 0) ?? advice[1]);
+                    pages.Add(await Visit(shell, window, dir, "home-gains-product", () => { }, scrollShots: 1));
+                }
+                shell.Home.CloseGainsCommand.Execute(null);
+                shell.HealthPage.Upgrades.Clear();
+                foreach (var kept in realUpgrades) shell.HealthPage.Upgrades.Add(kept);
+            }
+
             // CPU overclocking guide: the test VM has a server CPU (no guide), so a desktop Ryzen 5 7600 profile is shown
             // for the screenshots only (nothing is read from or written to this machine), then the real profile is restored.
             {

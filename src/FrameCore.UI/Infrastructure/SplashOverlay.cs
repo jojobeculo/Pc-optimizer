@@ -87,6 +87,8 @@ public sealed class SplashOverlay : Grid
         // The blurred glows likewise: blurred once, then turned, scaled and faded as bitmaps.
         // (The mark is drawn in 100-unit space and enlarged 2.7 times by its Viewbox: cached at 3x so it stays smooth.)
         foreach (var glow in _mark.GlowElements) if (glow != null) glow.CacheMode = new BitmapCache(3);
+        // The ribbons too, at 4x (sharp up to 150 % display scaling): only turned, scaled and faded while they weave.
+        foreach (var frame in _mark.FrameElements) if (frame != null) frame.CacheMode = new BitmapCache(4);
         Update();
     }
 
