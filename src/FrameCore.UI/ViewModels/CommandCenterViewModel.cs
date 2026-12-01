@@ -154,7 +154,26 @@ public sealed partial class HardwareViewModel
     private Dictionary<long, float[]> _older = new();
     private DateTime _olderReadAt;
 
-    partial void OnRangeChanged(string value) { if (_shell.Monitoring.Last is { } s) RefreshCharts(s); }
+    private bool _rangeByUser, _settingRange;
+    partial void OnRangeChanged(string value)
+    {
+        if (!_settingRange) _rangeByUser = true;
+        if (_shell.Monitoring.Last is { } s) RefreshCharts(s);
+    }
+
+    /// <summary>
+    /// Until the user picks a range: the shortest one that holds what has been measured, so the curve fills the chart
+    /// instead of being a sliver on its right edge just after FrameCore starts.
+    /// </summary>
+    private void AutoRange()
+    {
+        if (_rangeByUser) return;
+        var n = _shell.Monitoring.History.RecentCount;
+        var pick = n < 90 ? "1m" : n < 900 ? "10m" : "1h";
+        if (pick == Range) return;
+        _settingRange = true;
+        try { Range = pick; } finally { _settingRange = false; }
+    }
 
     /// <summary>One measure over the chosen range, ready to draw (seconds per point for the hover text).</summary>
     private (double[] Values, double SecondsPerPoint, int Capacity) SeriesFor(Metric m)

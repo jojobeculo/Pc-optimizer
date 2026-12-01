@@ -178,7 +178,16 @@ public static class UiTour
 
             shell.CurrentKey = "games";
             await WaitUntil(() => shell.Games.Ready, TimeSpan.FromSeconds(60));
-            shell.Games.ShowExplorer = true;
+            // "Explore the games" from the top of the page: the page must glide down to the list by itself.
+            shell.Games.ShowExplorer = false;
+            await Settle();
+            FindPageScroller(window)?.ScrollToTop();
+            await Settle();
+            shell.Games.ToggleExplorerCommand.Execute(null);
+            await Task.Delay(900);
+            await Settle();
+            report["explorerAutoScroll"] = FindPageScroller(window)?.VerticalOffset;
+            Save(window, Path.Combine(dir, "games-explorer-opened.png"));
             shell.Games.Selected = shell.Games.Rows.FirstOrDefault();
             pages.Add(await Visit(shell, window, dir, "games-explorer", () => { }, scrollShots: 3));
             report["gamesEstimated"] = shell.Games.Rows.Count(r => r.Estimate.Fps != null);

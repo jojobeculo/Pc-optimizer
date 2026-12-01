@@ -51,6 +51,8 @@ public static class DriverGuide
             var state = basic ? "missing" : inbox ? "generic" : age > 365 ? "old" : age > 180 ? "check" : "ok";
             // Windows' own driver is fine for a mouse or a USB hub, not worth a card for Bluetooth; for audio and network the maker's is better.
             if (inbox && d.Category is "Bluetooth") continue;
+            // A Microsoft device (virtual machine adapters, Surface parts): there is no other driver than Windows'.
+            if (vendor == "microsoft" && !basic) continue;
             var (where, url, kind) = Source(d, vendor, boardUrl, boardName, makerTool);
             var steps = Steps(kind, d, boardName, makerTool);
             list.Add(new ManualDriver

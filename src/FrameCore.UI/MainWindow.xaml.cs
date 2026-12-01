@@ -20,6 +20,7 @@ public partial class MainWindow : Window
         Frost.SizeChanged += (_, _) => RefreshFrost();
         Loaded += (_, _) => RefreshFrost(800);
         if (FrameCore.UI.Infrastructure.Motion.Enabled) StartSplash();
+        else FrameCore.UI.Infrastructure.SplashOverlay.MarkIntroFinished();
         PageSurface.AddHandler(System.Windows.Controls.ScrollViewer.ScrollChangedEvent, new System.Windows.Controls.ScrollChangedEventHandler((_, _) => RefreshFrost()));
         DataContextChanged += (_, e) =>
         {
@@ -57,6 +58,7 @@ public partial class MainWindow : Window
                 System.Windows.Media.CompositionTarget.Rendering += Count;
                 var played = System.Diagnostics.Stopwatch.StartNew();
                 await splash.PlayIntroAsync();
+                FrameCore.UI.Infrastructure.SplashOverlay.MarkIntroFinished();
                 await Task.Delay(260);   // the woven mark holds a moment
                 await splash.PlayExitAsync();
                 System.Windows.Media.CompositionTarget.Rendering -= Count;
@@ -64,13 +66,25 @@ public partial class MainWindow : Window
                 FrameCore.Core.Log.Info("Splash", $"opening played in full ({clock.ElapsedMilliseconds} ms): {frames} frames in {played.ElapsedMilliseconds} ms, {fps:0} fps, render tier {System.Windows.Media.RenderCapability.Tier >> 16}");
             }
             catch (Exception ex) { FrameCore.Core.Log.Warn("Splash", ex.Message); }
-            finally { SplashHost.Children.Remove(splash); RefreshFrost(); }
+            finally
+            {
+                FrameCore.UI.Infrastructure.SplashOverlay.MarkIntroFinished();
+                SplashHost.Children.Remove(splash);
+                _splashActive = false;
+                RefreshFrost();
+                // The page under the opening appears now: its rings, counters and curves fill in front of the user.
+                FrameCore.UI.Infrastructure.MotionReplay.Replay(PageSurface);
+            }
         }
         ContentRendered += (_, _) => Play();
         // Safety net: if ContentRendered never comes (unusual window states), the opening still plays and gets out of the way.
         Loaded += async (_, _) => { await Task.Delay(1500); Play(); };
         SplashPlaying = true;
+        _splashActive = true;
     }
+
+    /// <summary>While the opening covers the window the frosted bar is not redrawn (invisible, and costly on the UI thread).</summary>
+    private bool _splashActive;
 
     /// <summary>True when the opening was started for this window (reported by the launch check).</summary>
     public bool SplashPlaying { get; private set; }
@@ -92,6 +106,7 @@ public partial class MainWindow : Window
     /// <summary>Asks for a new frosted snapshot (coalesced: at most one every 40 ms while scrolling).</summary>
     public void RefreshFrost(int delayMs = 0)
     {
+        if (_splashActive) return;
         if (delayMs > 0)
         {
             var once = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromMilliseconds(delayMs) };

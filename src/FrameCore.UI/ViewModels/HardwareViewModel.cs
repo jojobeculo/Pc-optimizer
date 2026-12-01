@@ -77,6 +77,7 @@ public sealed partial class HardwareViewModel : ObservableObject, IDiagnosticCon
     public void OnActivated()
     {
         RefreshFindings();
+        AutoRange();
         if (_shell.Monitoring.Last is { } s) { UpdateInstruments(s); RefreshCharts(s); }
         if (Section == "processes") RefreshProcesses();
     }

@@ -128,6 +128,8 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public async Task StartupAsync()
     {
+        // Nothing heavy while the mark weaves itself (about 1.2 s): the opening gets the UI thread to itself.
+        await Task.WhenAny(Infrastructure.SplashOverlay.IntroFinished, Task.Delay(3000));
         // Live measures from the first second (processor, memory, disks, network); the graphics card joins once the
         // diagnostic has identified it.
         Monitoring.Start();

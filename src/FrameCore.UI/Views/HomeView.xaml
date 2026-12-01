@@ -105,6 +105,20 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
+                                <!-- No game found: say what FrameCore still does for games, and where -->
+                                <DockPanel Margin="0,6,0,0" Visibility="{Binding Games.Recent.Count, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                    <Border DockPanel.Dock="Left" Width="52" Height="52" CornerRadius="14" Background="{StaticResource Tint.games}" VerticalAlignment="Top">
+                                        <i:Icon Glyph="{StaticResource Icon.Games}" Width="26" Height="26" StrokeWidth="2" Foreground="#FFFFFF"/>
+                                    </Border>
+                                    <StackPanel Margin="14,0,0,0">
+                                        <TextBlock Text="{i:Loc home.games.emptyTitle}" FontWeight="SemiBold" FontSize="15"/>
+                                        <TextBlock Text="{i:Loc home.games.emptyText}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,2,0,12"/>
+                                        <WrapPanel>
+                                            <Button Style="{StaticResource Button.Secondary}" Content="{i:Loc home.games.emptyFps}" Command="{Binding GoCommand}" CommandParameter="games" Margin="0,0,8,8"/>
+                                            <Button Style="{StaticResource Button.Ghost}" Content="{i:Loc home.games.emptyBench}" Command="{Binding GoCommand}" CommandParameter="benchmark" Margin="0,0,8,8"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </DockPanel>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -198,8 +212,14 @@
                     <Button Style="{StaticResource Button.Tile}" Margin="0,0,12,0" Command="{Binding GoCommand}" CommandParameter="hardware" AutomationProperties.Name="{i:Loc cc.i.ov.temp}">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,10,0">
-                                <i:Thermometer Width="44" Height="76" Value="{Binding CpuTempValue}"/>
-                                <i:Thermometer Width="44" Height="76" Value="{Binding GpuTempValue}"/>
+                                <StackPanel Margin="0,0,4,0">
+                                    <i:Thermometer Width="28" Height="58" ShowScale="False" Value="{Binding CpuTempValue}"/>
+                                    <TextBlock Text="CPU" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" FontSize="10.5"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <i:Thermometer Width="28" Height="58" ShowScale="False" Value="{Binding GpuTempValue}"/>
+                                    <TextBlock Text="GPU" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" FontSize="10.5"/>
+                                </StackPanel>
                             </StackPanel>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{i:Loc cc.i.ov.temp}" FontWeight="SemiBold" Foreground="#EF4444"/>

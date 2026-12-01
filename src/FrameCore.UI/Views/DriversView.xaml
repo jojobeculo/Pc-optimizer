@@ -71,6 +71,12 @@
             <!-- 3. What you install yourself: where, and how, for each important component -->
             <TextBlock Text="{i:Loc drivers.manual.title}" Style="{StaticResource Text.Section}"/>
             <TextBlock Text="{i:Loc drivers.manual.sub}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,-4,0,10"/>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14" Visibility="{Binding ManualDrivers.Count, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Brush.SuccessSoft}"><i:Icon Glyph="{StaticResource Icon.Check}" Width="16" Height="16" StrokeWidth="2.4" Foreground="{DynamicResource Brush.Success}"/></Border>
+                    <TextBlock Text="{i:Loc drivers.manual.none}" Style="{StaticResource Text.Body}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="10,0,0,0"/>
+                </StackPanel>
+            </Border>
             <ItemsControl ItemsSource="{Binding ManualDrivers}" Margin="0,0,0,14">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>

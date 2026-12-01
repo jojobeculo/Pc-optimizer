@@ -158,6 +158,8 @@ public sealed class Thermometer : FrameworkElement
     public double Value { get => (double)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
     public double Minimum { get; set; } = 20;
     public double Maximum { get; set; } = 105;
+    /// <summary>The 30/50/70/90 °C ticks on the right (needs about 70 px of width); off for small thermometers side by side.</summary>
+    public bool ShowScale { get; set; } = true;
 
     private void OnValue(double v)
     {
@@ -176,14 +178,14 @@ public sealed class Thermometer : FrameworkElement
     protected override void OnRender(DrawingContext dc)
     {
         double w = ActualWidth, h = ActualHeight;
-        if (w < 20 || h < 50) return;
+        if (w < 20 || h < 40) return;
         var track = TryFindResource("Brush.Inset") as Brush ?? Brushes.LightGray;
         var edge = TryFindResource("Brush.Border") as Brush ?? Brushes.Gray;
         var muted = TryFindResource("Brush.TextMuted") as Brush ?? Brushes.Gray;
         var font = TryFindResource("Font.Ui") as FontFamily ?? new FontFamily("Segoe UI");
         var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        const double tube = 14, bulb = 26;
-        var cx = 14 + bulb / 2;
+        double tube = ShowScale ? 14 : 10, bulb = ShowScale ? 26 : 20;
+        var cx = ShowScale ? 14 + bulb / 2 : w / 2;
         var bulbCenter = new Point(cx, h - bulb / 2 - 1);
         var top = 4.0; var bottom = bulbCenter.Y - bulb / 2 + 4;
         var tubeRect = new Rect(cx - tube / 2, top, tube, bottom - top + 6);
@@ -200,7 +202,7 @@ public sealed class Thermometer : FrameworkElement
             dc.DrawRoundedRectangle(fill, null, new Rect(cx - tube / 2 + 3, y, tube - 6, bottom - y + 8), (tube - 6) / 2, (tube - 6) / 2);
         }
         dc.DrawEllipse(fill, null, bulbCenter, bulb / 2 - 3, bulb / 2 - 3);
-        foreach (var t in new[] { 30, 50, 70, 90 })
+        foreach (var t in ShowScale ? new[] { 30, 50, 70, 90 } : Array.Empty<int>())
         {
             var y = Math.Round(Y(t)) + 0.5;
             dc.DrawLine(new Pen(muted, 1), new Point(cx + tube / 2 + 4, y), new Point(cx + tube / 2 + 10, y));

@@ -67,19 +67,24 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="{i:Loc quick.title}" Style="{StaticResource Text.Section}" Margin="0"/>
-                    <TextBlock Text="{i:Loc quick.desc.simple}" Style="{StaticResource Text.Muted}" Margin="0,4,0,12" MaxWidth="640" HorizontalAlignment="Left" TextWrapping="Wrap"/>
+                    <TextBlock Text="{i:Loc quick.hero.title}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{i:Loc quick.hero.desc}" Style="{StaticResource Text.Body}" Margin="0,4,0,14" MaxWidth="640" HorizontalAlignment="Left" TextWrapping="Wrap"/>
                     <WrapPanel>
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc quick.mode.standard}" IsChecked="{Binding Mode, Converter={StaticResource Eq}, ConverterParameter=standard}" IsEnabled="{Binding Running, Converter={StaticResource Not}}"/>
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc quick.mode.express}" IsChecked="{Binding Mode, Converter={StaticResource Eq}, ConverterParameter=express}" IsEnabled="{Binding Running, Converter={StaticResource Not}}"/>
                         <RadioButton Style="{StaticResource Segment}" Content="{i:Loc quick.mode.complete}" IsChecked="{Binding Mode, Converter={StaticResource Eq}, ConverterParameter=complete}" IsEnabled="{Binding Running, Converter={StaticResource Not}}"
                                      ToolTip="{i:Loc quick.mode.complete.tip}"/>
                     </WrapPanel>
-                    <TextBlock Text="{Binding ModeDescription}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" Margin="2,2,0,10"/>
-                    <DockPanel MaxWidth="460" HorizontalAlignment="Left">
-                        <TextBlock DockPanel.Dock="Left" Text="{i:Loc bench.label}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{i:Loc bench.label}" Tag="{i:Loc quick.labelHint}" MinWidth="300"/>
-                    </DockPanel>
+                    <TextBlock Text="{Binding ModeDescription}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" Margin="2,2,0,4"/>
+                    <!-- Naming the run (« avant », « après ») is for comparisons: folded -->
+                    <ToggleButton x:Name="QuickOptions" Style="{StaticResource Toggle.More}" Content="{i:Loc quick.options}" Margin="-6,0,0,0" HorizontalAlignment="Left"/>
+                    <StackPanel Visibility="{Binding IsChecked, ElementName=QuickOptions, Converter={StaticResource BoolToVis}}" Margin="0,4,0,0">
+                        <TextBlock Text="{i:Loc quick.desc.simple}" Style="{StaticResource Text.Caption}" MaxWidth="640" HorizontalAlignment="Left" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <DockPanel MaxWidth="460" HorizontalAlignment="Left">
+                            <TextBlock DockPanel.Dock="Left" Text="{i:Loc bench.label}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{i:Loc bench.label}" Tag="{i:Loc quick.labelHint}" MinWidth="300"/>
+                        </DockPanel>
+                    </StackPanel>
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
                     <Button Style="{StaticResource Button.Primary}" Command="{Binding StartCommand}" IsEnabled="{Binding Running, Converter={StaticResource Not}}" MinWidth="190">

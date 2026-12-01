@@ -15,7 +15,7 @@
 
         <!-- One instrument tile: ring (use), level meter (clock, power), thermometer, horizontal meter (video memory) -->
         <DataTemplate x:Key="InstrumentTile">
-            <Button Style="{StaticResource Button.Tile}" i:Shape.Selected="{Binding IsSelected}" Width="208" Height="176" Margin="0,0,12,12"
+            <Button Style="{StaticResource Button.Tile}" i:Shape.Selected="{Binding IsSelected}" MinWidth="150" Height="176" Margin="0,0,12,12"
                     Command="{Binding DataContext.SelectInstrumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
                     AutomationProperties.Name="{Binding Label}">
                 <Grid>
@@ -190,7 +190,7 @@
 
             <Border Style="{StaticResource TabStrip}">
                 <WrapPanel>
-                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc cc.tab.overview}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=overview}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc cc.tab.overviewShort}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=overview}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc cc.tab.processes}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=processes}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.cpu}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=cpu}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.gpu}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=gpu}"/>
@@ -198,9 +198,9 @@
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.storage}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=storage}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.display}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=display}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.network}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=network}"/>
-                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.board}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=board}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc cc.tab.board}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=board}"/>
                     <RadioButton Style="{StaticResource Tab}" Content="{i:Loc hw.windows}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=windows}"/>
-                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc dq.title}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=quality}"/>
+                    <RadioButton Style="{StaticResource Tab}" Content="{i:Loc cc.tab.quality}" IsChecked="{Binding Section, Converter={StaticResource Eq}, ConverterParameter=quality}"/>
                 </WrapPanel>
             </Border>
 
@@ -316,8 +316,9 @@
 
             <!-- Processor -->
             <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=cpu}">
-                <ItemsControl ItemsSource="{Binding CpuInstruments}" ItemTemplate="{StaticResource InstrumentTile}" Focusable="False">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl ItemsSource="{Binding CpuInstruments}" ItemTemplate="{StaticResource InstrumentTile}" Focusable="False" Margin="0,0,-12,0">
+                    <!-- One row, the tiles share the width whatever their number (4 for the processor, 5 for the graphics card) -->
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InstrumentDetail}" Focusable="False"/>
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12">
@@ -356,8 +357,9 @@
 
             <!-- Graphics card -->
             <StackPanel Visibility="{Binding Section, Converter={StaticResource EqVis}, ConverterParameter=gpu}">
-                <ItemsControl ItemsSource="{Binding GpuInstruments}" ItemTemplate="{StaticResource InstrumentTile}" Focusable="False">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl ItemsSource="{Binding GpuInstruments}" ItemTemplate="{StaticResource InstrumentTile}" Focusable="False" Margin="0,0,-12,0">
+                    <!-- One row, the tiles share the width whatever their number (4 for the processor, 5 for the graphics card) -->
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InstrumentDetail}" Focusable="False"/>
                 <ToggleButton Style="{StaticResource Toggle.More}" Content="{i:Loc cc.technical}" IsChecked="{Binding ShowTechnical}" Margin="-6,0,0,8"/>
@@ -405,8 +407,9 @@
                         <TextBlock Text="{Binding XmpGuide}" Style="{StaticResource Text.Body}" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Border>
-                <ItemsControl ItemsSource="{Binding RamInstruments}" ItemTemplate="{StaticResource InstrumentTile}" Focusable="False">
-                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl ItemsSource="{Binding RamInstruments}" ItemTemplate="{StaticResource InstrumentTile}" Focusable="False" Margin="0,0,-12,0">
+                    <!-- One row, the tiles share the width whatever their number (4 for the processor, 5 for the graphics card) -->
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 </ItemsControl>
                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InstrumentDetail}" Focusable="False"/>
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12">

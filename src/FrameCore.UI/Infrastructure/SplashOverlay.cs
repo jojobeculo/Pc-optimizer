@@ -141,5 +141,14 @@ public sealed class SplashOverlay : Grid
     }
 
     public Task PlayIntroAsync() => Animate(IntroProperty, 1150);
+
+    private static readonly TaskCompletionSource IntroDone = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    /// <summary>
+    /// Completes when the mark has finished weaving (or at once when there is no opening). The start-up work (diagnostic,
+    /// live measures, process list) waits for it: during the intro the UI thread draws the opening and nothing else,
+    /// so it stays fluid even on a modest PC.
+    /// </summary>
+    public static Task IntroFinished => IntroDone.Task;
+    public static void MarkIntroFinished() => IntroDone.TrySetResult();
     public Task PlayExitAsync() => Animate(ExitProperty, 800);
 }

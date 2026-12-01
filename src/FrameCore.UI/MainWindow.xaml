@@ -103,7 +103,9 @@
                                                 <i:Icon Glyph="{Binding Glyph}" Width="15" Height="15" StrokeWidth="2.3" Foreground="#FFFFFF"/>
                                             </Border>
                                             <i:OutlinedText Margin="11,0,0,0" VerticalAlignment="Center" Text="{Binding TitleKey, Converter={StaticResource LocKey}}"
-                                                            FontSize="15" FontWeight="Black" Fill="#A1122D" Stroke="#0B0B0B" StrokeThickness="0.75"/>
+                                                            FontSize="15" FontWeight="Bold" Stroke="#000000" StrokeThickness="0.4">
+                                                <i:OutlinedText.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#B3173A" Offset="0"/><GradientStop Color="#7A0C22" Offset="1"/></LinearGradientBrush></i:OutlinedText.Fill>
+                                            </i:OutlinedText>
                                         </StackPanel>
                                     </RadioButton>
                                 </Grid>

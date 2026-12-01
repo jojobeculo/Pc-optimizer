@@ -553,40 +553,50 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Grid>
+                        <!-- Brushed steel plate -->
                         <Border x:Name="Plate" CornerRadius="9">
                             <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#E9E6E3" Offset="0"/><GradientStop Color="#C9C4BF" Offset="1"/></LinearGradientBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#EEECEA" Offset="0"/><GradientStop Color="#D3CFCB" Offset="0.48"/><GradientStop Color="#BCB7B2" Offset="1"/></LinearGradientBrush>
                             </Border.Background>
                         </Border>
-                        <!-- Texture: fine diagonal grain, red-orange, tiled -->
-                        <Border CornerRadius="9" Opacity="0.55" IsHitTestVisible="False">
+                        <Border CornerRadius="9" IsHitTestVisible="False" Opacity="0.7">
                             <Border.Background>
-                                <DrawingBrush TileMode="Tile" Viewport="0,0,7,7" ViewportUnits="Absolute" Stretch="None">
+                                <DrawingBrush TileMode="Tile" Viewport="0,0,40,3" ViewportUnits="Absolute" Stretch="None">
                                     <DrawingBrush.Drawing>
-                                        <GeometryDrawing Geometry="M0,7 L7,0">
-                                            <GeometryDrawing.Pen><Pen Thickness="0.8" Brush="#55E24A1A"/></GeometryDrawing.Pen>
-                                        </GeometryDrawing>
+                                        <GeometryDrawing Geometry="M0,0.5 L40,0.5"><GeometryDrawing.Pen><Pen Thickness="0.6" Brush="#14000000"/></GeometryDrawing.Pen></GeometryDrawing>
                                     </DrawingBrush.Drawing>
                                 </DrawingBrush>
                             </Border.Background>
                         </Border>
-                        <Border x:Name="Glow" CornerRadius="9" Opacity="0.55" IsHitTestVisible="False">
+                        <!-- Heat rising from the right -->
+                        <Border x:Name="Glow" CornerRadius="9" Opacity="0.75" IsHitTestVisible="False">
                             <Border.Background>
-                                <RadialGradientBrush Center="1,1" GradientOrigin="1,1" RadiusX="0.9" RadiusY="1.6">
-                                    <GradientStop Color="#99FF5A1F" Offset="0"/><GradientStop Color="#33E0336C" Offset="0.5"/><GradientStop Color="#00E0336C" Offset="1"/>
+                                <RadialGradientBrush Center="1,0.85" GradientOrigin="1,0.85" RadiusX="0.75" RadiusY="1.5">
+                                    <GradientStop Color="#CCFF5A14" Offset="0"/><GradientStop Color="#66DC2626" Offset="0.45"/><GradientStop Color="#00B91C1C" Offset="1"/>
                                 </RadialGradientBrush>
                             </Border.Background>
                         </Border>
-                        <Border x:Name="Edge" CornerRadius="9" BorderThickness="1.2" Opacity="0.75" IsHitTestVisible="False">
+                        <!-- Three racing stripes, slanted, on the right -->
+                        <Border CornerRadius="9" ClipToBounds="True" IsHitTestVisible="False">
+                            <Canvas HorizontalAlignment="Right" Width="58" Height="44">
+                                <Canvas.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#FF000000" Offset="0.55"/></LinearGradientBrush></Canvas.OpacityMask>
+                                <Path Data="M 14 44 L 22 44 L 36 0 L 28 0 Z"><Path.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#B91C1C" Offset="0"/><GradientStop Color="#F97316" Offset="1"/></LinearGradientBrush></Path.Fill></Path>
+                                <Path Data="M 27 44 L 32 44 L 46 0 L 41 0 Z" Opacity="0.8"><Path.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#B91C1C" Offset="0"/><GradientStop Color="#F97316" Offset="1"/></LinearGradientBrush></Path.Fill></Path>
+                                <Path Data="M 37 44 L 40 44 L 54 0 L 51 0 Z" Opacity="0.6"><Path.Fill><LinearGradientBrush StartPoint="0,1" EndPoint="0,0"><GradientStop Color="#B91C1C" Offset="0"/><GradientStop Color="#F97316" Offset="1"/></LinearGradientBrush></Path.Fill></Path>
+                            </Canvas>
+                        </Border>
+                        <!-- Light catching the top edge, then the bordeaux-to-orange rim -->
+                        <Border CornerRadius="9" BorderThickness="0,1,0,0" BorderBrush="#B3FFFFFF" Margin="1" IsHitTestVisible="False"/>
+                        <Border x:Name="Edge" CornerRadius="9" BorderThickness="1.2" Opacity="0.85" IsHitTestVisible="False">
                             <Border.BorderBrush>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#6B0F1A" Offset="0"/><GradientStop Color="#C2410C" Offset="0.6"/><GradientStop Color="#F97316" Offset="1"/></LinearGradientBrush>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#5A0A16" Offset="0"/><GradientStop Color="#9F1239" Offset="0.5"/><GradientStop Color="#F97316" Offset="1"/></LinearGradientBrush>
                             </Border.BorderBrush>
                         </Border>
                         <ContentPresenter Margin="9,0,8,0" VerticalAlignment="Center"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Glow" Property="Opacity" Value="0.9"/>
+                            <Setter TargetName="Glow" Property="Opacity" Value="1"/>
                             <Setter TargetName="Edge" Property="Opacity" Value="1"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
