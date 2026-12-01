@@ -41,6 +41,7 @@
     <Content Include="..\..\catalog\**\*.json" LinkBase="catalog" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\lang\*.json" LinkBase="lang" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Resource Include="Assets\framecore.png" />
+    <Resource Include="Assets\brand-mark.svg" />
     <Resource Include="Assets\framecore.ico" />
     <Resource Include="Assets\Fonts\*.ttf" />
     <Content Include="Assets\Licenses\*.txt" LinkBase="licenses" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

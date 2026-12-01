@@ -212,6 +212,21 @@ public static class UiTour
             try { await shell.Overlay.CaptureForTourAsync(Path.Combine(dir, "overlay.png")); report["overlay"] = File.Exists(Path.Combine(dir, "overlay.png")); }
             catch (Exception ex) { report["overlayError"] = ex.ToString(); }
 
+            // 2.3.1 opening animation: three exact moments (frames arriving, woven mark, frames flying apart).
+            if (window is MainWindow mw)
+            {
+                try
+                {
+                    var splash = mw.ShowSplashFrame(0.42, 0);
+                    await Task.Delay(400); Save(window, Path.Combine(dir, "splash-1-arrive.png"));
+                    splash.Intro = 1; await Task.Delay(300); Save(window, Path.Combine(dir, "splash-2-logo.png"));
+                    splash.Exit = 0.42; await Task.Delay(300); Save(window, Path.Combine(dir, "splash-3-open.png"));
+                    mw.HideSplash(splash);
+                    report["splash"] = true;
+                }
+                catch (Exception ex) { report["splashError"] = ex.ToString(); }
+            }
+
             // Windows start-up time (read only): what Windows recorded, with or without administrator rights.
             await WaitUntil(() => shell.Diagnostic?.StartupTask.IsCompleted ?? true, TimeSpan.FromSeconds(60));
             await Settle();

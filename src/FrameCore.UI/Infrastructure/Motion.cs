@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -82,6 +83,14 @@ public static class Motion
     }
 
     private static void OnCountCurrentChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => Render((TextBlock)d, (double)e.NewValue);
+
+    /// <summary>Counts the number up again from zero (page shown again).</summary>
+    public static void ReplayCount(TextBlock tb, TimeSpan delay)
+    {
+        var target = GetCountTo(tb);
+        if (!Enabled || double.IsNaN(target)) return;
+        tb.BeginAnimation(CountCurrentProperty, new DoubleAnimation(0, target, TimeSpan.FromMilliseconds(700)) { BeginTime = delay, EasingFunction = Ease });
+    }
     private static void Render(TextBlock tb, double v) => tb.Text = v.ToString(GetCountFormat(tb), CultureInfo.CurrentCulture);
 
     // ---------------------------------------------------------------- horizontal bar growing to a fraction
@@ -115,6 +124,65 @@ public static class Motion
     }
 }
 
+public static class MotionReplay
+{
+    /// <summary>
+    /// Every time a page (or a tab of a page) comes into view, its gauges and charts start again from zero: rings sweep,
+    /// bars grow, numbers count up, curves draw themselves from the left, progress bars fill. Only what is visible plays,
+    /// one after the other (40 ms apart), and nothing plays when animations are reduced.
+    /// </summary>
+    public static void Replay(DependencyObject root)
+    {
+        if (!Motion.Enabled || root == null) return;
+        var order = 0;
+        var stack = new Stack<DependencyObject>();
+        stack.Push(root);
+        while (stack.Count > 0)
+        {
+            var d = stack.Pop();
+            if (d is UIElement { IsVisible: false }) continue;
+            var delay = TimeSpan.FromMilliseconds(Math.Min(order, 10) * 40);
+            switch (d)
+            {
+                case GaugeRing ring: ring.Replay(delay); order++; break;
+                case SparkChart chart: chart.Replay(delay); order++; break;
+                case ProgressBar bar when !bar.IsIndeterminate && bar.Value > 0:
+                    if (bar.Template?.FindName("PART_Indicator", bar) is FrameworkElement ind)
+                    {
+                        var st = new ScaleTransform(0, 1);
+                        ind.RenderTransformOrigin = new Point(0, 0.5);
+                        ind.RenderTransform = st;
+                        st.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(700)) { BeginTime = delay, EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+                        order++;
+                    }
+                    break;
+                case TextBlock tb when !double.IsNaN(Motion.GetCountTo(tb)):
+                    Motion.ReplayCount(tb, delay); order++; break;
+                case FrameworkElement fe when !double.IsNaN(Motion.GetFraction(fe)) && fe.RenderTransform is ScaleTransform sx:
+                    sx.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0, Math.Clamp(Motion.GetFraction(fe), 0, 1), TimeSpan.FromMilliseconds(650)) { BeginTime = delay, EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+                    order++; break;
+                case FrameworkElement fe when !double.IsNaN(Motion.GetFractionY(fe)) && fe.RenderTransform is ScaleTransform sy:
+                    sy.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0, Math.Clamp(Motion.GetFractionY(fe), 0.02, 1), TimeSpan.FromMilliseconds(650)) { BeginTime = delay, EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+                    order++; break;
+            }
+            var n = VisualTreeHelper.GetChildrenCount(d);
+            for (var i = n - 1; i >= 0; i--) stack.Push(VisualTreeHelper.GetChild(d, i));
+        }
+    }
+
+    /// <summary>Tabs of a page (Style "Tab"): replay the page once the new section is laid out.</summary>
+    public static void RegisterTabReplay()
+    {
+        EventManager.RegisterClassHandler(typeof(RadioButton), ToggleButton.CheckedEvent, new RoutedEventHandler((s, _) =>
+        {
+            if (s is not RadioButton rb || !rb.IsLoaded || rb.Style == null || !ReferenceEquals(rb.Style, Application.Current.TryFindResource("Tab"))) return;
+            DependencyObject? p = rb;
+            while (p != null && p is not UserControl) p = VisualTreeHelper.GetParent(p);
+            if (p != null) rb.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => Replay(p));
+        }));
+    }
+}
+
 /// <summary>Page host that cross-fades and slides content when the page changes.</summary>
 public sealed class TransitionContentControl : ContentControl
 {
@@ -122,6 +190,7 @@ public sealed class TransitionContentControl : ContentControl
     {
         base.OnContentChanged(oldContent, newContent);
         if (!Motion.Enabled) return;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => MotionReplay.Replay(this));
         var t = new TranslateTransform(14, 0);
         RenderTransform = t;
         BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });

@@ -73,6 +73,18 @@ public static class PdfReportService
         return Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe", "", null) as string;
     }
 
+    private static string ResourceText(string relative)
+    {
+        try
+        {
+            var info = Application.GetResourceStream(new Uri("pack://application:,,,/" + relative));
+            if (info == null) return "";
+            using var r = new StreamReader(info.Stream);
+            return r.ReadToEnd();
+        }
+        catch { return ""; }
+    }
+
     private static string Resource64(string relative)
     {
         try
@@ -139,7 +151,7 @@ public static class PdfReportService
         var regular = Resource64("Assets/Fonts/Inter-400.ttf");
         var semibold = Resource64("Assets/Fonts/Inter-600.ttf");
         var bold = Resource64("Assets/Fonts/Inter-700.ttf");
-        var logo = Resource64("Assets/framecore.png");
+        var mark = ResourceText("Assets/brand-mark.svg");
         sb.Append($@"<!DOCTYPE html><html lang=""{E(Loc.Instance.CurrentLanguage)}""><head><meta charset=""utf-8""><title>{E(Loc.T("pdf.title"))}</title><style>
 @font-face{{font-family:Inter;src:url(data:font/ttf;base64,{regular}) format('truetype');font-weight:400}}
 @font-face{{font-family:Inter;src:url(data:font/ttf;base64,{semibold}) format('truetype');font-weight:600}}
@@ -147,11 +159,14 @@ public static class PdfReportService
 @page{{size:A4;margin:14mm 13mm}}
 *{{box-sizing:border-box}}
 body{{font-family:Inter,'Segoe UI',sans-serif;color:#1C1A17;font-size:10.5pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-.cover{{background:linear-gradient(135deg,#FFF6EC,#FFFFFF);border:1px solid #EADFD0;border-radius:18px;padding:22px 26px;display:flex;align-items:center;gap:18px}}
-.cover img{{width:58px;height:58px;border-radius:14px}}
+.cover{{position:relative;overflow:hidden;background:#FFFFFF;border:1px solid #EADFD0;border-radius:18px;padding:22px 28px 22px 18px;display:flex;align-items:center;gap:14px}}
+.cover:before{{content:'';position:absolute;inset:0;background:radial-gradient(circle at 6% 8%,rgba(255,138,61,.30),transparent 36%),radial-gradient(circle at 97% 22%,rgba(77,148,255,.24),transparent 38%),radial-gradient(circle at 58% 130%,rgba(165,123,255,.24),transparent 46%),radial-gradient(circle at 88% 120%,rgba(18,168,154,.14),transparent 30%)}}
+.cover>*{{position:relative}}
+.cover .mark{{width:84px;height:84px;flex:none}} .cover .mark svg{{width:84px;height:84px}}
+.cover .brand{{font-size:9pt;font-weight:700;color:#57514A;letter-spacing:.2px;margin-bottom:4px}}
 .cover h1{{margin:0;font-size:22pt;font-weight:700;letter-spacing:-0.5px}}
 .cover .sub{{color:#57514A;margin-top:3px}}
-.grad{{height:5px;border-radius:3px;background:linear-gradient(90deg,#FF8A1F,#FF4F6D);margin:14px 0 18px}}
+.grad{{height:4px;border-radius:2px;background:linear-gradient(90deg,#FF7A2C,#2F7BF6 52%,#8B5CF6);margin:14px 0 18px}}
 h2{{font-size:13.5pt;margin:22px 0 10px;display:flex;align-items:center;gap:9px;page-break-after:avoid}}
 h2 .tile{{width:22px;height:22px;border-radius:6px;display:inline-block}}
 .rings{{display:flex;gap:26px;align-items:center}}
@@ -175,7 +190,7 @@ table{{width:100%;border-collapse:collapse;font-size:9pt}} td,th{{padding:5px 6p
 </style></head><body>");
 
         // ---- cover
-        sb.Append($@"<div class=""cover"">{(logo.Length > 0 ? $@"<img src=""data:image/png;base64,{logo}"">" : "")}<div><h1>{E(Loc.T("pdf.title"))}</h1>
+        sb.Append($@"<div class=""cover"">{(mark.Length > 0 ? $@"<div class=""mark"">{mark}</div>" : "")}<div><div class=""brand"">FrameCore</div><h1>{E(Loc.T("pdf.title"))}</h1>
 <div class=""sub"">{E(p.Cpu.Name)} · {E(p.PrimaryGpu?.Name)} · {F(p.Memory.TotalBytes / 1073741824.0)} Go RAM</div>
 <div class=""sub"">{E(Loc.T("pdf.generated", DateTime.Now.ToString("f", CultureInfo.CurrentCulture), AppInfo.Version))}</div></div></div><div class=""grad""></div>");
 

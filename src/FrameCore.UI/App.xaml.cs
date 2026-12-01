@@ -39,6 +39,7 @@ public partial class App : Application
         if (settings.DesignVersion < 3) { settings.Theme = "Light"; settings.DesignVersion = 3; try { settings.Save(); } catch { } }
         ApplyTheme(settings.Theme);
         Motion.UserReduced = settings.ReduceMotion;
+        MotionReplay.RegisterTabReplay();
         Log.Info("App", $"FrameCore {AppInfo.Version} starting (elevated={AppInfo.IsElevated}, os={Environment.OSVersion.Version})");
 
         var services = new AppServices(settings);

@@ -19,6 +19,10 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
+                    <!-- Brand motif: the woven frames, large and faint, at the right of the hero (wide windows only) -->
+                    <i:BrandMark Grid.Column="1" Width="190" Height="190" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,-24,-8,-24"
+                                 Opacity="0.16" Glow="False" Core="False"
+                                 Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource MinWidthVis}, ConverterParameter=1280}"/>
                     <Grid Width="150" Height="150" Margin="0,0,24,0" ToolTip="{i:Loc home.gauge.tip}">
                         <i:GaugeRing Value="{Binding OptimizedFraction}" Thickness="13" Track="{DynamicResource Brush.Inset}" Fill="{DynamicResource Brush.AccentGradient}"/>
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">

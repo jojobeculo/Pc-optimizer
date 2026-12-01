@@ -1,5 +1,7 @@
 # FrameCore
 
+![FrameCore](docs/brand/banner.png)
+
 **Centre de contrôle des performances Windows 11 pour le jeu — gratuit, local, réversible.**
 
 FrameCore analyse votre PC (processeur, carte graphique, mémoire, carte mère, stockage, écrans, réseau, Windows),

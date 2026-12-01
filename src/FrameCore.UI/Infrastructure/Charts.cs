@@ -25,6 +25,18 @@ public sealed class SparkChart : FrameworkElement
         new FrameworkPropertyMetadata(Brushes.MediumPurple, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty FillProperty = DependencyProperty.Register(nameof(Fill), typeof(Brush), typeof(SparkChart),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    /// <summary>Share of the width drawn (0 → 1): the curve draws itself from the left when its page is shown.</summary>
+    public static readonly DependencyProperty RevealProperty = DependencyProperty.Register(nameof(Reveal), typeof(double), typeof(SparkChart),
+        new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
+    public double Reveal { get => (double)GetValue(RevealProperty); set => SetValue(RevealProperty, value); }
+
+    public void Replay(TimeSpan delay)
+    {
+        if (!Motion.Enabled) return;
+        BeginAnimation(RevealProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(800))
+        { BeginTime = delay, EasingFunction = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut } });
+    }
+
     /// <summary>Soft halo under the line, drawn as a wide translucent stroke (no shader effect: free to render).</summary>
     public static readonly DependencyProperty GlowProperty = DependencyProperty.Register(nameof(Glow), typeof(bool), typeof(SparkChart),
         new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -96,6 +108,15 @@ public sealed class SparkChart : FrameworkElement
         }
         var values = Values;
         if (values == null || values.Count < 2 || values.All(double.IsNaN)) return;
+        var reveal = Math.Clamp(Reveal, 0, 1);
+        if (reveal <= 0) return;
+        if (reveal < 1) dc.PushClip(new RectangleGeometry(new Rect(-20, -20, w * reveal + 20, h + 40)));
+        try { DrawSeries(dc, values, w, h); }
+        finally { if (reveal < 1) dc.Pop(); }
+    }
+
+    private void DrawSeries(DrawingContext dc, IReadOnlyList<double> values, double w, double h)
+    {
         var (min, max) = Scale(values);
         var step = StepX(values.Count);
         var offset = OffsetX(values.Count);

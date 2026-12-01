@@ -51,6 +51,21 @@ désactive les animations.
 - **Lisibilité** : textes secondaires 12,5 px et légendes 11,5 px (+0,5 px) ; accords « 1 modification / 2 modifications »
   partout au lieu de « modification(s) ».
 
+## Marque (2.3.1)
+
+- **Le signe** : trois cadres arrondis entrelacés — orange processeur, bleu carte graphique, violet mémoire — tournés à 120°
+  comme une turbine, autour d'un cœur lumineux. Chaque cadre passe au-dessus d'un autre et sous le troisième (tressage
+  alterné) : le cadre qui passe dessous est simplement interrompu, ce qui marche sur n'importe quel fond.
+- **Une seule géométrie** (`build/brand/make_brand.py`) produit tout : l'icône Windows (dessin renforcé jusqu'à 24 px), le
+  PNG, le SVG, les images de l'installateur, la bannière du README et `BrandGeometry.g.cs`, que l'application dessine en
+  vectoriel (`BrandMark`) : barre latérale, ouverture, carte « À propos », motif de l'accueil, rapport PDF.
+- **Fond** : blanc chaud, nuages flous des couleurs des composants (orange, bleu, violet, sarcelle) ; jamais d'aplat sombre.
+- **Ouverture** (`SplashOverlay`) : les trois cadres arrivent de trois directions en tournant et se tressent, le nom
+  apparaît ; quand la fenêtre est prête, ils s'envolent en grossissant et les nuages s'ouvrent sur l'application
+  (≈ 2 s, jamais bloquant, supprimée si les animations sont réduites).
+- **Arrivée sur une page ou un onglet** : anneaux, barres, compteurs, courbes et barres de progression repartent de zéro
+  et se remplissent les uns après les autres (40 ms d'écart).
+
 ## Jetons (`src/FrameCore.UI/Themes`)
 
 | Fichier | Contenu |

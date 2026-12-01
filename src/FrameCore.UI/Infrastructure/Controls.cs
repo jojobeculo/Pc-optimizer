@@ -51,6 +51,15 @@ public sealed class GaugeRing : FrameworkElement
     public Brush Track { get => (Brush)GetValue(TrackProperty); set => SetValue(TrackProperty, value); }
     public Brush Fill { get => (Brush)GetValue(FillProperty); set => SetValue(FillProperty, value); }
 
+    /// <summary>Sweeps again from zero (page shown again: the ring "fills up" in front of the user).</summary>
+    public void Replay(TimeSpan delay)
+    {
+        var target = double.IsNaN(Value) ? 0 : Math.Clamp(Value, 0, 1);
+        if (!Motion.Enabled || target <= 0) return;
+        BeginAnimation(DisplayedProperty, new DoubleAnimation(0, target, TimeSpan.FromMilliseconds(950))
+        { BeginTime = delay, EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
     private static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var g = (GaugeRing)d;

@@ -19,6 +19,7 @@ public partial class MainWindow : Window
         _frostTimer.Tick += (_, _) => { _frostTimer.Stop(); RenderFrost(); };
         Frost.SizeChanged += (_, _) => RefreshFrost();
         Loaded += (_, _) => RefreshFrost(800);
+        if (FrameCore.UI.Infrastructure.Motion.Enabled) StartSplash();
         PageSurface.AddHandler(System.Windows.Controls.ScrollViewer.ScrollChangedEvent, new System.Windows.Controls.ScrollChangedEventHandler((_, _) => RefreshFrost()));
         DataContextChanged += (_, e) =>
         {
@@ -31,6 +32,37 @@ public partial class MainWindow : Window
         };
         SourceInitialized += (_, _) => ApplyTitleBarTheme(((App)Application.Current).Resources["Brush.Bg0"] is System.Windows.Media.SolidColorBrush b && b.Color.R < 128);
     }
+
+    /// <summary>Opening: the mark weaves itself, then flies apart to reveal the app (about 2 s, never blocks it).</summary>
+    private void StartSplash()
+    {
+        var splash = new FrameCore.UI.Infrastructure.SplashOverlay();
+        SplashHost.Children.Add(splash);
+        var rendered = new TaskCompletionSource();
+        ContentRendered += (_, _) => rendered.TrySetResult();
+        Loaded += async (_, _) =>
+        {
+            try
+            {
+                await splash.PlayIntroAsync();
+                await Task.WhenAny(rendered.Task, Task.Delay(4000));
+                await Task.Delay(120);
+                await splash.PlayExitAsync();
+            }
+            catch (Exception ex) { FrameCore.Core.Log.Warn("Splash", ex.Message); }
+            finally { SplashHost.Children.Remove(splash); RefreshFrost(); }
+        };
+    }
+
+    /// <summary>For the automated tour: shows one exact moment of the opening animation.</summary>
+    public FrameCore.UI.Infrastructure.SplashOverlay ShowSplashFrame(double intro, double exit)
+    {
+        var splash = new FrameCore.UI.Infrastructure.SplashOverlay { Intro = intro, Exit = exit };
+        SplashHost.Children.Add(splash);
+        return splash;
+    }
+
+    public void HideSplash(FrameCore.UI.Infrastructure.SplashOverlay splash) => SplashHost.Children.Remove(splash);
 
     private readonly DispatcherTimer _frostTimer;
 

@@ -2504,6 +2504,7 @@
  "severity.Info": "Info",
  "severity.Suggestion": "Improvement",
  "severity.Warning": "To fix",
+ "splash.tagline": "Windows optimisation for gaming, measured and reversible",
  "startType.Automatic": "Automatic",
  "startType.AutomaticDelayed": "Automatic (delayed)",
  "startType.Boot": "Boot (driver)",
