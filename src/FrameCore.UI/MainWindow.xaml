@@ -94,7 +94,8 @@
         </Border>
 
         <!-- ===================== Content ===================== -->
-        <Grid Grid.Column="1">
+        <!-- Clipped: the blur of the frosted bar must not bleed onto the side bar or past the window edge -->
+        <Grid Grid.Column="1" ClipToBounds="True">
             <!-- Page surface: everything that scrolls. The top bar floats over it and shows it blurred, like frosted glass. -->
             <Border x:Name="PageSurface" Background="{DynamicResource Brush.Bg0}">
                 <Grid Background="{DynamicResource Brush.PageGlow}">
