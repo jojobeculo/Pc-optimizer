@@ -1465,6 +1465,7 @@
  "home.health": "Overall status",
  "home.health.critical": "Important problems detected",
  "home.health.good": "Everything looks fine",
+ "home.health.pending": "Analysing…",
  "home.health.suggestions": "Good shape, improvements available",
  "home.health.warnings": "A few things to fix",
  "home.lastChange": "{0} — {1}",

@@ -45,7 +45,8 @@ public sealed partial class HomeViewModel : ObservableObject, IDiagnosticConsume
     [ObservableProperty] private int _suggestions;
     /// <summary>Diagnostic done and nothing to report: one green tag instead of three zero counters.</summary>
     [ObservableProperty] private bool _allClear;
-    [ObservableProperty] private string _healthTitle = "";
+    /// <summary>Until the first diagnostic: "Analysing…" rather than an empty title over a 0/0 ring.</summary>
+    [ObservableProperty] private string _healthTitle = Loc.T("home.health.pending");
     [ObservableProperty] private string _healthLevel = "Neutral";
     [ObservableProperty] private string _lastOptimization = "";
 

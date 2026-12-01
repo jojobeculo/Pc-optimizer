@@ -130,7 +130,10 @@
                             <DockPanel>
                                 <Grid DockPanel.Dock="Left" Width="104" Height="104" Margin="0,0,18,0" ToolTip="{i:Loc home.gauge.tip}">
                                     <i:GaugeRing Value="{Binding OptimizedFraction}" Thickness="10" Track="{DynamicResource Brush.Inset}" Fill="{DynamicResource Brush.AccentGradient}"/>
-                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource Text.Metric}" FontSize="24">
+                                    <TextBlock Text="…" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource Text.Metric}" FontSize="24" Foreground="{DynamicResource Brush.TextFaint}"
+                                               Visibility="{Binding HasDiagnostic, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource Text.Metric}" FontSize="24"
+                                               Visibility="{Binding HasDiagnostic, Converter={StaticResource BoolToVis}}">
                                         <Run Text="{Binding OptimizedCount, Mode=OneWay}"/><Run Text="/" Foreground="{DynamicResource Brush.TextFaint}"/><Run Text="{Binding OptimizableCount, Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}"/>
                                     </TextBlock>
                                 </Grid>
