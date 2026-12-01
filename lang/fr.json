@@ -1931,7 +1931,7 @@
  "oc.subtitle": "Réglages matériels uniquement via les API officielles des constructeurs, avec tests de stabilité et retour arrière.",
  "oc.tab.cpu": "Processeur",
  "oc.tab.gpu": "Carte graphique",
- "oc.test.desc": "Calcul Direct3D 11 déterministe (résultats comparés à chaque passe) et copies VRAM vérifiées ; les réinitialisations du pilote (TDR) sont détectées.",
+ "oc.test.desc": "Fait travailler la carte graphique pendant 2 minutes et vérifie qu'elle ne commet aucune erreur de calcul ni plantage du pilote.",
  "oc.test.fail": "Instabilité détectée : {0}",
  "oc.test.pass": "Stable pendant le test · score calcul {0} passes/s · bande passante VRAM {1} Go/s",
  "oc.test.run": "Lancer (2 min)",
@@ -2363,7 +2363,7 @@
  "quick.mode.short.standard": "Standard",
  "quick.mode.standard": "Standard · ≈ 4 à 5 min",
  "quick.needDiagnostic": "Attendez la fin du diagnostic.",
- "quick.needTwo": "Il faut au moins deux benchmarks rapides pour comparer.",
+ "quick.needTwo": "Faites un test avant et un après une optimisation : FrameCore vous dira ce qui a vraiment changé, et seulement si l'écart est réel.",
  "quick.options": "Options et détails du test",
  "quick.osChanged": "mise à jour Windows entre les deux mesures",
  "quick.share.after": "Après",
@@ -3021,5 +3021,7 @@
  "xmp.guide.msi": "MSI : redémarrez, appuyez sur Suppr → bouton « XMP » / « A-XMP » / « EXPO » en haut de l'écran (EZ Mode) → profil 1 → F10.",
  "xmp.guide.oem": "PC de marque ou portable : le BIOS ne propose souvent pas ce réglage ; la mémoire tourne à la vitesse validée par le constructeur. Rien à faire si l'option n'existe pas.",
  "xmp.guide.title": "Activer le profil mémoire (XMP / EXPO) — procédure guidée",
- "upgrade.bottleneck.also": "Ça freine aussi votre PC en jeu."
+ "upgrade.bottleneck.also": "Ça freine aussi votre PC en jeu.",
+ "oc.gpu.basicDriver": "Le pilote de votre carte graphique n'est pas installé : Windows utilise son pilote de base, qui ne permet aucun réglage. Installez d'abord le pilote du fabricant.",
+ "oc.gpu.toDrivers": "Voir la page Pilotes"
 }

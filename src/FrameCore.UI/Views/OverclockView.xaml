@@ -353,7 +353,6 @@
                                     <TextBlock Text="{Binding GpuName}" FontWeight="SemiBold"/>
                                     <TextBlock Style="{StaticResource Text.Caption}">
                                         <Run Text="{Binding Vendor, Mode=OneWay}"/> · <Run Text="{Binding Available, Mode=OneWay, Converter={StaticResource LocKey}, ConverterParameter=oc.gpu.available.}"/>
-                                        <Run Text="{Binding UnavailableReason, Mode=OneWay}"/>
                                     </TextBlock>
                                 </StackPanel>
                             </DataTemplate>
@@ -365,9 +364,12 @@
             <StackPanel Visibility="{Binding SelectedGpu, Converter={StaticResource BoolToVis}}">
                 <Border Style="{StaticResource Card}" Margin="0,0,0,12" Visibility="{Binding SelectedGpu.Available, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
                     <StackPanel>
-                        <TextBlock Text="{Binding SelectedGpu.UnavailableReason}" Style="{StaticResource Text.Body}"/>
+                        <TextBlock Text="{Binding SelectedGpu.UnavailableReason}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"/>
                         <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Content="{Binding SelectedGpu.OfficialTool}"
-                                Command="{Binding OpenUriCommand}" CommandParameter="{Binding SelectedGpu.OfficialToolUrl}"/>
+                                Command="{Binding OpenUriCommand}" CommandParameter="{Binding SelectedGpu.OfficialToolUrl}"
+                                Visibility="{Binding SelectedGpu.OfficialTool, Converter={StaticResource BoolToVis}}"/>
+                        <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Left" Content="{i:Loc oc.gpu.toDrivers}" Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="drivers"
+                                Visibility="{Binding SelectedGpu.OfficialTool, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
                     </StackPanel>
                 </Border>
 

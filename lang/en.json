@@ -1931,7 +1931,7 @@
  "oc.subtitle": "Hardware tuning only through official vendor APIs, with stability tests and rollback.",
  "oc.tab.cpu": "Processor",
  "oc.tab.gpu": "Graphics card",
- "oc.test.desc": "Deterministic Direct3D 11 computation (results compared every pass) and verified VRAM copies; driver resets (TDR) are detected.",
+ "oc.test.desc": "Works the graphics card for 2 minutes and checks it makes no calculation error and no driver crash.",
  "oc.test.fail": "Instability detected: {0}",
  "oc.test.pass": "Stable during the test · compute score {0} passes/s · VRAM bandwidth {1} GB/s",
  "oc.test.run": "Run (2 min)",
@@ -2363,7 +2363,7 @@
  "quick.mode.short.standard": "Standard",
  "quick.mode.standard": "Standard · ≈ 4–5 min",
  "quick.needDiagnostic": "Wait for the diagnostic to finish.",
- "quick.needTwo": "At least two quick benchmarks are needed to compare.",
+ "quick.needTwo": "Run one test before and one after an optimisation: FrameCore tells you what really changed, and only when the difference is real.",
  "quick.options": "Options and test details",
  "quick.osChanged": "Windows update between the two runs",
  "quick.share.after": "After",
@@ -3021,5 +3021,7 @@
  "xmp.guide.msi": "MSI: reboot, press Del → \"XMP\" / \"A-XMP\" / \"EXPO\" button at the top (EZ Mode) → profile 1 → F10.",
  "xmp.guide.oem": "Branded PC or laptop: the BIOS often has no such option; memory runs at the speed validated by the manufacturer. Nothing to do if the option is absent.",
  "xmp.guide.title": "Enable the memory profile (XMP / EXPO) — guided procedure",
- "upgrade.bottleneck.also": "It also holds your PC back in games."
+ "upgrade.bottleneck.also": "It also holds your PC back in games.",
+ "oc.gpu.basicDriver": "Your graphics card's driver is not installed: Windows uses its basic driver, which allows no tuning. Install the maker's driver first.",
+ "oc.gpu.toDrivers": "Open the Drivers page"
 }

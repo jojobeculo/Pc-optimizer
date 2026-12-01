@@ -205,11 +205,15 @@ public sealed partial class OverclockViewModel : ObservableObject, IDiagnosticCo
             foreach (var c in caps) GpuCaps.Add(c);
             var unsupported = _shell.Diagnostic?.Profile.Gpus.Where(g => !g.IsSoftware && !g.IsIntegrated && g.Vendor is not (GpuVendor.Nvidia or GpuVendor.Amd)).ToList() ?? new();
             foreach (var g in unsupported)
-                GpuCaps.Add(new GpuTuningCapabilities
-                {
-                    GpuName = g.Name, Vendor = g.Vendor.ToString(), Available = false, UnavailableReason = Loc.T("oc.gpu.intelUnavailable"),
-                    OfficialTool = "Intel Graphics Software", OfficialToolUrl = "https://www.intel.com/content/www/us/en/products/docs/discrete-gpus/arc/software/graphics-software.html",
-                });
+                GpuCaps.Add(g.Vendor == GpuVendor.Intel
+                    ? new GpuTuningCapabilities
+                    {
+                        GpuName = g.Name, Vendor = g.Vendor.ToString(), Available = false, UnavailableReason = Loc.T("oc.gpu.intelUnavailable"),
+                        OfficialTool = "Intel Graphics Software", OfficialToolUrl = "https://www.intel.com/content/www/us/en/products/docs/discrete-gpus/arc/software/graphics-software.html",
+                    }
+                    // Windows' basic display driver (no maker driver installed, or a virtual machine): nothing to tune until
+                    // the card's own driver is in place, and no maker tool to point to.
+                    : new GpuTuningCapabilities { GpuName = g.Name, Vendor = g.Vendor.ToString(), Available = false, UnavailableReason = Loc.T("oc.gpu.basicDriver") });
             SelectedGpu = GpuCaps.FirstOrDefault(c => c.Available) ?? GpuCaps.FirstOrDefault();
             GpuLoaded = true;
             GpuStatus = GpuCaps.Count == 0 ? Loc.T("oc.gpu.none") : "";
